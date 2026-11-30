@@ -19,7 +19,7 @@
 sequenceDiagram
     actor U as 사용자
     participant S as Lesson02AdvisorRagService
-    participant A as Spring AI QuestionAnswerAdvisor
+    participant A as QuestionAnswerAdvisor
     participant V as SimpleVectorStore
     participant C as ChatModelCallAdvisor
     participant M as 외부 모델
