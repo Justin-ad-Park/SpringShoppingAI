@@ -192,8 +192,13 @@ HTTP 400을 기대합니다.<br>
 
 첫 실습은 외부 오류를 업무용 응답으로 변환하는 예외 처리를 아직 추가하지 않았습니다.<br>
 따라서 제공 업체의 401 등이 클라이언트에는 일반 500으로 보일 수 있습니다.<br>
-서버 로그에서 원인을 확인합니다.<br>
-로그를 공유할 때는 키와 민감한 질문 내용을 제외하세요.<br>
+서버 로그에서 원인을 확인합니다.
+
+> [!TIP]
+> **[💡 참고] 오류 로그를 공유할 때**
+>
+> 로그를 공유할 때는 API 키와 민감한 질문 내용을 제외하세요.
+
 [첫 실습의 `application.yml`](../../labs/02-00-first-chat/src/main/resources/application.yml)에서 OpenAI SDK의 요청 시간 제한은 `spring.ai.openai.timeout: 5s`, 자동 재시도는 0회입니다.<br>
 [Live 테스트](../../labs/02-00-first-chat/src/test/java/com/example/ailearning/FirstChatOpenAiLiveTest.java)의 `@Timeout(60)`은 JUnit이 테스트 메서드 전체에 적용하는 60초 제한입니다.<br>
 지연·재시도는 첫 호출을 익힌 뒤 [02 보충 5: 모델 요청 타임아웃과 재시도](02-first-call/05-model-timeout-retry.md)에서 고정 응답으로 확인할 수 있습니다.<br>

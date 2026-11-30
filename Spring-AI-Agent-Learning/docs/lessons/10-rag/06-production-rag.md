@@ -20,8 +20,11 @@
 검색된 ID·원문·버전과 최종 답변을 연결해 비교합니다.<br>
 원문 기록은 개인정보와 접근 권한을 고려해 필요한 범위로 제한합니다.
 
-Spring Blog의 [Modular RAG 설명](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/)은 주제가 비슷한 문서와 실제 답에 유용한 문서의 차이를 보여 줍니다.<br>
-이번 수업에서는 그 문제 구분을 참고하며, 해당 글의 재정렬 모델·외부 서비스는 설치하지 않습니다.
+> [!TIP]
+> **[💡 참고] 주제가 비슷한 문서와 답에 필요한 문서**
+>
+> 검색 결과가 질문과 같은 주제를 다루더라도 답에 필요한 근거를 담고 있는지는 따로 확인합니다.<br>
+> Spring Blog의 재정렬 모델과 외부 서비스 예시는 이 차이를 이해하기 위한 추가 읽기입니다. [Spring Blog의 Modular RAG 예제](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/)
 
 ## 2. 정책이 바뀌면 무엇을 갱신할까?
 

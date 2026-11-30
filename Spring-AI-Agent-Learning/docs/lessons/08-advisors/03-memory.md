@@ -147,10 +147,14 @@ String answer = chatClient
 
 `owner`는 [AdvisorController](../../../labs/08-00-advisors/src/main/java/com/example/ailearning/l08advisors/AdvisorController.java)가 얻은 서버 세션 ID입니다.<br>
 같은 `conversationId`라도 사용자 세션이 다르면 다른 대화 키를 만듭니다.<br>
-대화 ID만으로 로그인 권한을 확인하는 기능은 아닙니다.<br>
-이 실습은 단일 서버의 InMemory 저장소를 사용하며, `synchronized`로 같은 서비스 객체의 `chat()`과 `clear()`가 동시에 실행되지 않게 합니다.<br>
-모델 응답을 기다리는 동안 다른 사용자의 요청도 대기하며, 요청 도착 순서를 보장하는 기능은 아닙니다.<br>
-여러 서버의 동시 갱신 제어까지 구현한 예제는 아닙니다.
+대화 키는 불러올 메시지를 구분하는 값입니다. 로그인 권한 확인은 별도입니다.
+
+> [!TIP]
+> **[💡 참고] 단일 서버 예제의 동시 실행 범위**
+>
+> 이 실습은 단일 서버의 InMemory 저장소를 사용하며, `synchronized`로 같은 서비스 객체의 `chat()`과 `clear()`가 동시에 실행되지 않게 합니다.<br>
+> 모델 응답을 기다리는 동안 다른 사용자의 요청도 대기합니다.<br>
+> 요청이 들어온 순서대로 처리하거나 여러 서버의 동시 갱신을 제어하려면 별도 처리가 필요합니다.
 
 ## 람다는 대화 ID를 쓰는 설정 함수다
 

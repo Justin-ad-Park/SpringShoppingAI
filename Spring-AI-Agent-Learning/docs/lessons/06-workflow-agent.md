@@ -60,9 +60,14 @@ Agent라는 말은 모델과 도구, 실행 흐름을 결합한 서비스의 동
 | 3 | [고정 조건과 모델의 도구 선택 결합하기](06-workflow-agent/03-hybrid.md) | Hybrid에서 Java가 고정할 조건과 모델에 맡길 선택을 구분합니다. |
 | 선택 보충 | [테스트 검증 코드 읽기](06-workflow-agent/04-test-assertions.md) | 응답, 실제 호출 기록, 모델에 전달한 메시지가 각각 확인해 주는 범위를 설명합니다. |
 
-1~3은 `06-00-workflow-agent`를 사용합니다.<br>
-실행 제한을 확인하려면 [05 보충 5: 도구 호출 횟수 제한](05-tool-calling/05-tool-call-limits.md)과 [02 보충 5: 모델 요청 타임아웃과 재시도](02-first-call/05-model-timeout-retry.md)를 참고하세요.<br>
-두 보충 실습은 12단원에서 실패 평가와 관측에 다시 활용합니다.<br>
+1~3은 `06-00-workflow-agent`를 사용합니다.
+
+> [!TIP]
+> **[💡 참고] 실행 횟수와 대기 시간 제한이 필요할 때**
+>
+> [05 보충 5: 도구 호출 횟수 제한](05-tool-calling/05-tool-call-limits.md)과 [02 보충 5: 모델 요청 타임아웃과 재시도](02-first-call/05-model-timeout-retry.md)에서 각각 확인할 수 있습니다.<br>
+> 두 보충 실습은 12단원에서 실패 평가와 관측에 다시 활용합니다.
+
 [공통 학습 방법](../learning-guide.md) · [전체 교육 계획](../curriculum.md)
 
 ## Workflow와 Agent 비교 수업

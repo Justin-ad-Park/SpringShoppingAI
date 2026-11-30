@@ -62,19 +62,62 @@ public class Lesson01EmbeddingService {
 같은 모듈에서 `embedding-only` 프로필을 선택하면 검색 Service·Controller를 제외합니다.<br>
 따라서 문서를 적재하지 않고 입력 텍스트 하나만 임베딩합니다.
 
+### 로컬 테스트로 호출 흐름 확인
+
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:test --tests '*Lesson01EmbeddingOnlyLocalModelTest'
+```
+
+[로컬 테스트](../../../labs/09-00-embeddings-search/src/test/java/com/example/ailearning/l09search/lesson01_vectors/Lesson01EmbeddingOnlyLocalModelTest.java)는 시작 시 임베딩 요청이 없고 입력을 보내면 한 번 요청하는지 확인합니다.<br>
+로컬 대역 서버는 숫자 3개짜리 고정 벡터를 반환하므로 응답의 `dimensions`는 `3`입니다.
+
+### OpenAI 모델로 벡터 받기
+
+`text-embedding-3-small`은 텍스트를 비교할 수 있도록 숫자 배열로 바꾸는 OpenAI의 다국어 임베딩 모델입니다.<br>
+“배송비”와 “운송 요금”처럼 표현이 다른 텍스트도 각각 벡터로 바꿔 유사도를 비교할 수 있습니다. [OpenAI 모델 설명](https://developers.openai.com/api/docs/models/text-embedding-3-small)
+
+이 모델에는 한국어도 입력할 수 있습니다.<br>
+OpenAI는 MIRACL에서 이 모델의 다국어 검색 평균 점수를 공개했습니다. [OpenAI 모델 발표](https://openai.com/index/new-embedding-models-and-api-updates/#a-new-small-text-embedding-model)<br>
+MIRACL의 데이터셋 상세 표에서는 한국어 질문과 문서가 포함된 것을 확인할 수 있습니다. [MIRACL 데이터셋 상세](https://project-miracl.github.io/#dataset-details)
+
+저장소 루트의 `.env`에 본인의 API 키와 아래 모델 이름을 설정합니다.
+
+```properties
+OPENAI_API_KEY=<본인의 OpenAI API 키>
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+```
+
+저장소 루트에서 앱을 실행한 뒤 다른 터미널에서 “배송비”를 보냅니다.
+
+```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:bootRun --args='--spring.profiles.active=embedding-only'
 curl http://127.0.0.1:8099/api/embedding -H 'Content-Type: text/plain; charset=UTF-8' --data-raw '배송비'
 ```
 
-[테스트](../../../labs/09-00-embeddings-search/src/test/java/com/example/ailearning/l09search/lesson01_vectors/Lesson01EmbeddingOnlyLocalModelTest.java)는 시작 시 임베딩 요청이 없고 입력 후 요청이 한 번인지, 벡터 차원이 반환되는지 확인합니다.<br>
-로컬 테스트는 외부 API를 호출하지 않습니다.<br>
-`bootRun`은 루트 `.env`의 `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`로 실제 모델을 사용합니다.<br>
-종료는 Ctrl+C입니다.
+이 모델은 기본 설정에서 텍스트 하나를 숫자 1,536개로 표현합니다.<br>
+응답의 `"dimensions": 1536`은 `values` 배열에 숫자가 1,536개 들어 있다는 뜻입니다.<br>
+앱은 모델에서 받은 배열의 길이를 읽어 이 값을 응답에 넣습니다. [OpenAI 임베딩 가이드](https://developers.openai.com/api/docs/guides/embeddings)
+
+서버를 종료하려면 앱을 실행한 터미널에서 Ctrl+C를 누릅니다.
 
 실제 모델 연결은 [Lesson01EmbeddingOnlyOpenAiLiveTest](../../../labs/09-00-embeddings-search/src/test/java/com/example/ailearning/l09search/lesson01_vectors/Lesson01EmbeddingOnlyOpenAiLiveTest.java)를 별도로 실행해 확인합니다.<br>
 루트 `.env`가 필요하며 API 사용량이 발생합니다.
+
+> [!TIP]
+> **[💡 참고] 한국어 검색에 쓸 모델은 어떻게 고를까?**
+>
+> `text-embedding-3-small`은 이 교재에서 **실습용으로 선택한 경량 모델**입니다.<br>
+> API 비용 부담을 낮추면서 Spring AI로 임베딩을 호출하고 결과를 읽는 방법을 배울 수 있습니다.
+>
+> 한국어 금융 문서 검색 연구에서 비교한 다섯 가지 검색 방식 중 `text-embedding-3-small`은 세 가지 평가 지표 모두에서 가장 낮은 점수를 받았습니다.<br>
+> [Ref.] : [한국어 검색 평가 논문, 표 1](https://hiai.korea.ac.kr/wp-content/uploads/2024/12/Building-Retrieval-Benchmarks-using-Retrieval-Augmented-Generation_ICICPE_2024.pdf#page=2)
+>
+> 상용 서비스에서 사용할 한국어 지원 모델을 평가할 때는 필요한 문서가 상위 결과에 얼마나 잘 나오는지,<br>
+> 검색에 걸리는 시간과 운영 비용은 얼마인지 함께 보고 모델을 고릅니다.<br>
+> 실제 고객 문의를 대표하는 질문을 모으고, 질문마다 검색되어야 할 문서를 미리 정합니다.<br>
+> 같은 질문과 문서로 후보 모델을 비교해 정확도가 높은 모델과 성능, 비용 등 효율성을 종합적으로 검토해 모델을 결정합니다.
+>
+> JDL처럼 로컬에 설치하는 벡터 임베딩 모델도 후보로 비교할 수 있습니다.
 
 ## 확인 질문
 

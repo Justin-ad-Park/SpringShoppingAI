@@ -55,13 +55,12 @@ Controller와 같은 상수를 사용하며, HTTP 400과 모델 요청 0회를 �
 테스트는 애플리케이션의 포트를 `@Value`로 받습니다.<br>
 가짜 서버의 고정 JSON은 Spring AI가 읽을 수 있는 OpenAI 응답 형식을 흉내 낸 것이며 AI가 생성한 답변은 아닙니다.
 
-<details><summary>선택 참고: 가짜 서버의 종료와 요청 기록 공유</summary>
-
-`resetRequests()`는 테스트마다 `MODEL_SERVER.chat().resetResponsesAndRequests()`로 기록과 이전 시나리오를 초기화한 뒤 고정 응답을 지정합니다.<br>
-`@AfterAll`의 `close()`는 서버와 실행 작업을 정리합니다.<br>
-HTTP 처리와 요청 기록은 공통 모듈이 담당하므로 첫 실습에서는 직접 작성하지 않아도 됩니다.
-
-</details>
+> [!TIP]
+> **[💡 참고] 대역 서버의 요청 기록 초기화와 종료**
+>
+> `resetRequests()`는 테스트마다 `MODEL_SERVER.chat().resetResponsesAndRequests()`로 기록과 이전 시나리오를 초기화한 뒤 고정 응답을 지정합니다.<br>
+> `@AfterAll`의 `close()`는 서버와 실행 작업을 정리합니다.<br>
+> HTTP 처리와 요청 기록은 공통 모듈이 담당합니다.
 
 ## Mock 테스트 실행
 

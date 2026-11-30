@@ -105,8 +105,13 @@ private final ChatMemory conversationMemory = MessageWindowChatMemory.builder()
 저장 정책과 저장소 선택은 [07단원](../07-chat-memory.md)에서 복습합니다.
 
 소유자는 Controller에서 받은 HTTP 세션 ID이며, 같은 세션에서도 `conversationId`가 다르면 별도 대화입니다.<br>
-`curl`의 같은 쿠키 파일과 같은 `/demo` 경로를 유지해야 후속 대화가 이어집니다.<br>
-세션 쿠키에 의한 구분은 이 실습의 사용자 구분이며 운영 서비스의 인증·인가를 대신하지 않습니다.
+`curl`의 같은 쿠키 파일과 같은 `/demo` 경로를 유지해야 후속 대화가 이어집니다.
+
+> [!TIP]
+> **[💡 참고] 실제 서비스에서 대화 소유자 확인**
+>
+> 이 실습은 세션 쿠키로 사용자를 구분합니다.<br>
+> 실제 서비스에서는 로그인한 사용자가 해당 대화를 조회하거나 삭제할 권한이 있는지 확인합니다.
 
 ## 실행하고 조건 변화 확인하기
 

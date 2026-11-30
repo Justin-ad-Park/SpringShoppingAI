@@ -74,8 +74,13 @@ public JsonNode callTool(String toolName, Map<String, Object> arguments) {
 
 `getShippingPolicy`는 인자가 없으므로 `Map.of()`를 전달합니다.<br>
 이 `.call()`은 **도구 호출**이며 `ChatClient.call()`의 모델 호출과 다른 메서드입니다.<br>
-`parseToolResult()`는 MCP의 `content` 안에 담긴 JSON 텍스트를 꺼내는 보조 코드입니다.<br>
-현재 서버의 JSON 텍스트 하나인 결과만 처리하며 이미지나 복수 content를 처리하는 범용 구현은 아닙니다.
+`parseToolResult()`는 MCP의 `content` 안에 담긴 JSON 텍스트를 꺼내는 보조 코드입니다.
+
+> [!TIP]
+> **[💡 참고] 다른 MCP 도구의 결과를 읽을 때**
+>
+> 이 예제의 보조 코드는 서버가 돌려주는 JSON 텍스트 한 항목을 읽습니다.<br>
+> 이미지나 여러 항목을 반환하는 도구를 연결할 때는 각 항목의 타입에 맞게 처리합니다.
 
 ## 확인 질문
 

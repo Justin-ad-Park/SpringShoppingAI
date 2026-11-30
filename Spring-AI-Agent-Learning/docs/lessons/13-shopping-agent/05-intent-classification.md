@@ -335,10 +335,11 @@ NatWest의 Lex 봇 분리는 **대규모 의도를 업무별로 나누는 근거
 이를 그대로 옮겨 40개 의도에도 여러 봇이나 여러 Agent가 필수라고 해석하지 않습니다.<br>
 현재 실습은 AWS의 의도 트리 예제처럼 전체 목록으로 한 번 요청하며, NatWest 사례를 그대로 구현한 것은 아닙니다.
 
-상용 제품의 보류 처리도 참고할 수 있습니다.<br>
-Dialogflow CX는 후보 점수가 정해 둔 최소 점수(임계값)에 못 미치면 일치하는 의도 없음(no-match)으로 처리합니다.<br>
-이는 문장의 뜻을 분석하는 해당 제품의 모델(NLU)이 제공하는 점수 체계이며, LLM이 스스로 출력한 `confidence=0.9`를 같은 의미로 사용할 근거는 아닙니다.<br>
-[Dialogflow CX의 의도 매칭](https://docs.cloud.google.com/dialogflow/cx/docs/concept/intent)
+> [!TIP]
+> **[💡 참고] 다른 서비스는 분류가 애매할 때 어떻게 처리할까?**
+>
+> Dialogflow CX는 후보 점수가 정해 둔 최소 점수(임계값)에 못 미치면 일치하는 의도 없음(no-match)으로 처리합니다.<br>
+> 이 임계값은 제품의 의도 매칭 점수에 적용됩니다. LLM이 답변으로 출력한 `confidence=0.9`를 사용하는 경우에는 그 값으로 분류를 보류해도 되는지 별도로 평가합니다. [Dialogflow CX의 의도 매칭](https://docs.cloud.google.com/dialogflow/cx/docs/concept/intent)
 
 ## 8. 상용 설계: 단일 분류와 2단계를 비교하기
 

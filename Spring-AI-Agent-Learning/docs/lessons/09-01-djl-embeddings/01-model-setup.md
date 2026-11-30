@@ -70,9 +70,14 @@ Spring-AI-Agent-Learning/labs/09-01-djl-embeddings/
 ```
 
 이 세 폴더는 모듈의 `.gitignore`에서 제외합니다.<br>
-큰 모델 파일은 Java JAR 안에 넣지 않으며, JAR를 배포할 때도 모델 폴더를 별도로 준비합니다.<br>
 `serving.properties`는 변환 도구가 남기는 설정이며, 별도 모델 서버를 띄우는 파일이 아닙니다.<br>
 이 실습의 실제 추론 옵션은 [Lesson02DjlEmbeddingService](../../../labs/09-01-djl-embeddings/src/main/java/com/example/ailearning/l09djl/lesson02_vectors/Lesson02DjlEmbeddingService.java)의 `Criteria`에서 명시합니다.
+
+> [!TIP]
+> **[💡 참고] DJL 앱을 배포할 때 모델 파일 준비**
+>
+> 이 구성은 큰 모델 파일을 JAR 바깥에 둡니다.<br>
+> 애플리케이션을 배포할 때도 모델 폴더를 별도로 준비합니다.
 
 ## 3. Java 앱의 모델 경로
 

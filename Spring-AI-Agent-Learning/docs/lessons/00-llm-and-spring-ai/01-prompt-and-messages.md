@@ -318,20 +318,18 @@ System.out.println(answer);
 `getStock`은 도구 이름, `function`은 함수 형태의 도구 호출이라는 뜻입니다.<br>
 `{"productId":"P100"}`은 조회할 상품을 지정한 인자이고, `tool` 메시지에는 실제 조회 결과가 들어갑니다.
 
-### 참고: OpenAI API의 도구 호출 type
-
-OpenAI Chat Completions API의 `tool_calls[].type`에는 다음 두 종류가 있습니다.
-
-| type | 의미 | 입력 예 |
-|---|---|---|
-| `function` | 이름과 JSON 형식의 인자로 함수 호출을 요청 | `getStock`에 `{"productId":"P100"}` 전달 |
-| `custom` | 자유 형식 텍스트 또는 지정된 문법의 입력을 도구에 전달 | 코드 실행 도구에 `print(2 + 3)` 전달 |
-
-이는 [OpenAI API 규격](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)의 구분입니다.<br>
-Spring AI의 `ToolCall.type`이 문자열이라고 해서 두 유형을 모두 사용할 수 있다는 뜻은 아닙니다.<br>
-이 교재의 Spring AI 2.1.0 OpenAI 연동 구현은 위 예제의 도구 호출을 `function` 형식으로 변환합니다.<br>
-`type` 값만 `custom`으로 바꿔 커스텀 도구 호출로 전환할 수는 없습니다.<br>
-또한 이 두 종류는 Chat Completions의 해당 필드 기준이며, Responses API 등 다른 API의 전체 도구 유형 목록은 아닙니다.
+> [!TIP]
+> **[💡 참고] OpenAI Chat Completions의 도구 호출 유형**
+>
+> OpenAI Chat Completions API의 `tool_calls[].type`에는 다음 두 종류가 있습니다. [OpenAI API 규격](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+>
+> | type | 의미 | 입력 예 |
+> |---|---|---|
+> | `function` | 이름과 JSON 형식의 인자로 함수 호출을 요청 | `getStock`에 `{"productId":"P100"}` 전달 |
+> | `custom` | 자유 형식 텍스트 또는 지정된 문법의 입력을 도구에 전달 | 코드 실행 도구에 `print(2 + 3)` 전달 |
+>
+> 이 교재의 Spring AI 2.1.0 OpenAI 연동 구현은 위 예제의 도구 호출을 `function` 형식으로 변환합니다.<br>
+> `ToolCall.type`에 문자열 `custom`을 넣어도 이 구현에서 커스텀 도구 호출로 전환되지는 않습니다.
 
 ### 예제에서 생략한 부분
 
@@ -362,17 +360,14 @@ Spring AI와 애플리케이션이 도구를 실행한 뒤 결과를 모델에 �
 도구는 상품 검색 같은 기능이고, MCP는 외부 도구를 연결하는 규약입니다.<br>
 따라서 MCP 없이도 모델이 도구를 선택하는 Agent를 만들 수 있습니다.
 
-## 선택 참고: 제공 업체 API의 역할 이름은 모두 같을까?
-
-Spring AI의 공통 메시지 타입과 제공 업체의 HTTP API 규격은 구분해야 합니다.<br>
-예를 들어 [OpenAI Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)는
-애플리케이션 개발자의 지시를 전달하는 `developer` 역할도 정의합니다.<br>
-하지만 Spring AI 2.1.0의 기본 ChatClient API에는 `.developer(...)`나 `DeveloperMessage`, `MessageType.DEVELOPER`가 없습니다.<br>
-**이 교재에서는 애플리케이션의 지시를 `.system(...)` 또는 `SystemMessage`로 전달합니다.**
-현재 OpenAI 연동 구현은 이를 `system`으로 보내며 `developer`로 자동 변환하지 않습니다.<br>
-반드시 `developer` 역할을 지정해야 한다면 OpenAI SDK 직접 호출 같은 별도 구현이 필요합니다.<br>
-`system`과 `developer`가 모든 모델에서 동일하다는 뜻은 아니므로 제공 업체·모델의 지원 규격을 확인하세요.<br>
-이 단원의 예제는 앞서 설명한 네 가지 공통 역할을 기준으로 작성했습니다.
+> [!TIP]
+> **[💡 참고] OpenAI의 `developer` 역할과 Spring AI 메시지**
+>
+> OpenAI Chat Completions API는 애플리케이션 개발자의 지시를 전달하는 `developer` 역할도 정의합니다. [OpenAI Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+>
+> Spring AI 2.1.0의 기본 `ChatClient`가 지원하는 역할은 앞에서 설명한 네 가지입니다.<br>
+> 이 교재에서 애플리케이션 지시를 `.system(...)` 또는 `SystemMessage`로 전달하면, OpenAI에 `system` 역할로 전송됩니다.<br>
+> `developer`를 지정해야 하는 경우에는 제공 업체·모델의 규격을 확인하고, OpenAI SDK로 직접 호출하는 등의 별도 구현을 검토합니다.
 
 ## 확인 질문
 
