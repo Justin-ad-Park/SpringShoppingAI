@@ -96,8 +96,13 @@ learning:
 DJL_EMBEDDING_MODEL_PATH=/모델을/준비한/경로/multilingual-e5-small-ko-v2
 ```
 
-OpenAI 키는 필요하지 않습니다.<br>
-IntelliJ에서 직접 실행할 때도 Working directory를 저장소 루트로 맞추거나 절대 모델 경로를 지정합니다.
+OpenAI 키는 필요하지 않습니다.
+
+> [!TIP]
+> **[🛠️ 실습 팁] IntelliJ에서 준비한 모델 파일을 찾지 못할 때**
+>
+> 실행 설정의 **Working directory**가 저장소 루트인지 확인합니다.<br>
+> 작업 디렉터리가 다르면 `DJL_EMBEDDING_MODEL_PATH`에 모델 폴더의 절대 경로를 지정합니다.
 
 ## 4. 설치 확인
 

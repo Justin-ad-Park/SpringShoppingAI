@@ -1,6 +1,10 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.3`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.4`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.4 — 2026-11-30
+
+- 기존 참고 형식에 주의·실습 팁·핵심·실습 확인을 더하고, 각 표기의 용도와 권장 배치 위치를 정의했습니다.
 
 ## 0.3.3 — 2026-11-30
 

@@ -162,7 +162,11 @@ BAD_REQUEST(400, Series.CLIENT_ERROR, "Bad Request")
 `SearchConditionController.extract()`의 `return service.extract(question);`에 중단점을 찍어도, 공백 질문으로는 멈추지 않습니다.<br>
 Spring MVC가 **메서드 본문 실행 전에** `@NotBlank` 위반을 발견하고 예외를 던지기 때문입니다.
 
-이 경로를 확인하려면 Controller 본문 대신 **예외가 던져지는 순간에 멈추는 예외 중단점(Exception Breakpoint)**을 사용합니다.
+> [!TIP]
+> **[🛠️ 실습 팁] Controller 중단점에서 멈추지 않을 때**
+>
+> `HandlerMethodValidationException`을 예외 중단점으로 추가합니다.<br>
+> Spring MVC가 처리하는 예외이므로 **Caught exception**을 켜고 테스트를 **Debug**로 실행하면, 예외가 던져질 때 멈춥니다.
 
 ### 1. 예외가 발생하는 순간에 멈추기
 
@@ -173,9 +177,7 @@ Spring MVC가 **메서드 본문 실행 전에** `@NotBlank` 위반을 발견하
    org.springframework.web.method.annotation.HandlerMethodValidationException
    ```
 
-3. **Caught exception**을 체크합니다.<br>
-   이 예외는 Spring MVC가 잡아서 HTTP 오류 응답으로 처리합니다.<br>
-   따라서 잡히는 예외에서도 멈추도록 설정해야 합니다.
+3. **Caught exception**을 체크합니다.
 4. `StructuredOutputLocalModelTest`의 `공백_질문은_모델_호출_전에_거부한다()`를 **Debug**로 실행합니다.<br>
    일반 **Run**으로 실행하면 디버거의 중단점에서 멈추지 않습니다.
 

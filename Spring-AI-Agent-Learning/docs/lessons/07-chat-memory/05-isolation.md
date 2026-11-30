@@ -51,9 +51,12 @@ curl -sS -c /tmp/learning07-a.cookies -b /tmp/learning07-a.cookies \
   -H 'Content-Type: text/plain; charset=UTF-8' --data-raw '그 예산 안에서 음료로 추천해줘.'
 ```
 
-두 번째 응답의 `sentMessages`에 이전 user와 assistant가 들어가는지 확인합니다.<br>
-`storedMessageCount`는 현재 보관된 메시지 개수이며, 질문·답변 두 쌍을 저장한 두 번째 응답에서는 `4`입니다.<br>
-모델이 예산을 우연히 맞혔는지가 아니라 **전송한 메시지에 이전 정보가 있는지**가 재사용의 근거입니다.<br>
+> [!NOTE]
+> **[🧪 실습 확인] 두 번째 요청에 이전 대화가 포함됐는지 보기**
+>
+> 두 요청이 정상 처리되면 두 번째 응답의 `sentMessages`에 앞선 `user` 질문과 `assistant` 답변이 있습니다. 두 메시지가 이전 대화를 다시 전달했다는 근거입니다.<br>
+> `storedMessageCount`의 `4`는 답변까지 마친 뒤 질문·답변 두 쌍이 보관됐다는 뜻입니다.
+
 종료는 서버 터미널 Ctrl+C입니다.
 
 ## 격리·조회·삭제 실험

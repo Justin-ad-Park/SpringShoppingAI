@@ -79,6 +79,12 @@ private List<SearchHit> searchByVector(String query, int topK, double threshold,
 작성 방법은 [실행 설정 안내](../../run-guide.md)를 참고하세요.<br>
 명령은 저장소 루트에서 실행합니다.
 
+> [!WARNING]
+> **[⚠️ 주의] 검색하기 전에도 실제 임베딩 API를 호출합니다**
+>
+> `bootRun`으로 앱을 시작하거나 재시작하면 검색 요청을 보내기 전에도 문서 적재에 API 사용량이 발생합니다.<br>
+> 실제 검색 요청마다 질문 임베딩 호출이 추가됩니다. 로컬 테스트는 API 키 없이 고정 응답 서버를 사용합니다.
+
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:test --tests com.example.ailearning.l09search.lesson03_search.Lesson03SearchLocalModelTest
 ./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:bootRun
@@ -88,10 +94,6 @@ curl --get http://127.0.0.1:8099/api/search \
   --data-urlencode 'query=운송 요금' --data-urlencode 'topK=2' --data-urlencode 'threshold=0.5'
 ```
 
-bootRun은 **시작 시 문서 임베딩부터 실제 API를 호출**합니다.<br>
-검색 요청마다 질문 임베딩 호출이 추가됩니다.<br>
-따라서 서버 재시작에도 사용량이 발생할 수 있습니다.<br>
-로컬 테스트는 실제 키 없이 고정 응답 임베딩 서버를 사용합니다.<br>
 실제 결과 점수·배열 길이는 선택한 모델에 따라 다릅니다.<br>
 종료는 Ctrl+C입니다.
 

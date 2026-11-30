@@ -111,8 +111,12 @@ curl -sS http://127.0.0.1:8105/actuator/metrics/gen_ai.client.operation
 curl -sS 'http://127.0.0.1:8105/actuator/metrics/gen_ai.client.token.usage?tag=gen_ai.token.type:total'
 ```
 
-처음 호출 전에는 아직 모델 지표가 등록되지 않아 개별 지표 조회가 404일 수 있습니다.<br>
-먼저 질문을 보낸 다음 확인하세요.<br>
+> [!TIP]
+> **[🛠️ 실습 팁] 앱이 떠 있는데 개별 지표가 404일 때**
+>
+> 모델을 한 번도 호출하지 않았다면 지표가 아직 등록되지 않았을 수 있습니다.<br>
+> 먼저 `/api/observed-chat`에 질문을 한 번 보낸 뒤 지표 주소를 다시 조회합니다.
+
 응답의 measurements에서 다음을 봅니다.
 
 | 지표 | 통계 | 읽는 방법 |

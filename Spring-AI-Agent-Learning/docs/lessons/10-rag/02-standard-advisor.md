@@ -81,10 +81,13 @@ public class Lesson02AdvisorRagService {
 ```
 
 `topK(1)`은 최대 문서 수, `similarityThreshold(0.7)`은 유사도 기준입니다.<br>
-이 수치는 모든 임베딩 모델에 최적인 값이 아니며 실제 질문 세트로 조정합니다.<br>
-검색 결과가 비어도 기본 Advisor의 `before()`는 빈 근거로 사용자 메시지를 구성해 다음 Advisor에 넘깁니다.<br>
-그래서 이 예제의 빈 검색 테스트에서도 채팅 모델 요청은 1회입니다.<br>
-[10-4의 직접 구현](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기)은 서비스에서 빈 검색을 확인해 `NO_CONTEXT`를 반환하므로 채팅 모델을 호출하지 않습니다.
+이 수치는 실제 질문 세트로 조정합니다.
+
+> [!IMPORTANT]
+> **[🔑 핵심] 검색 결과가 비었을 때 채팅 모델 호출을 누가 결정할까?**
+>
+> 기본 `QuestionAnswerAdvisor`의 `before()`는 빈 근거로 사용자 메시지를 구성해 다음 Advisor에 넘깁니다. 이 실습에서는 채팅 모델 호출이 한 번 발생합니다.<br>
+> [10-4의 직접 구현](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기)은 서비스가 빈 검색을 확인하면 채팅 모델 호출을 생략하고 `NO_CONTEXT`를 반환합니다.
 
 ## 실제 실행
 
@@ -111,9 +114,11 @@ curl -sS http://127.0.0.1:8103/api/advisor-rag \
 
 ## 테스트와 작은 실험
 
-[10-1의 테스트](01-standard-indexing.md)는 문서 분할·적재·검색을 확인합니다.<br>
-10-2 로컬 테스트는 반품 기간을 물었을 때 검색 원문이 채팅 모델의 `messages`에 포함되는지 확인합니다.<br>
-이어서 근거가 없는 “우주 여행”에서는 채팅 모델 호출이 한 번인지, 공백 질문은 모델 호출 전에 거부되는지도 검사합니다.<br>
+[Lesson02AdvisorRagLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagLocalModelTest.java)의 `Reader와_Splitter와_Advisor로_문서를_모델에_전달한다`는 반품 기간을 물었을 때 채팅 모델에 보낸 `messages`에 “가상 쇼핑몰 반품 정책”과 “7일”이 들어 있는지 확인합니다.<br>
+같은 클래스에서 근거가 없는 “우주 여행”은 채팅 모델을 한 번 호출하는지, 공백 질문은 모델을 호출하기 전에 거부하는지도 검사합니다.
+
+실제 API가 반환하는 값은 답변 문자열입니다.<br>
+모델 요청에 어떤 원문이 들어갔는지는 위 로컬 테스트의 `messages` 검증에서 확인합니다.<br>
 고정 서버는 한국어 이해나 의미 검색 품질을 증명하지 않습니다.<br>
 실제 모델은 bootRun에서 별도로 관찰합니다.
 
@@ -122,9 +127,7 @@ curl -sS http://127.0.0.1:8103/api/advisor-rag \
 2. 현재 정책 파일은 짧아 한 조각만 적재될 수 있습니다.<br>
    이때 `topK`를 1에서 2로 늘려도 문서 수는 늘지 않습니다.<br>
    `topK`가 반환 수의 보장이 아닌 상한임을 설명하세요.
-3. 검색 문서가 프롬프트에 들어간 근거는 [Lesson02AdvisorRagLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagLocalModelTest.java)의 `Reader와_Splitter와_Advisor로_문서를_모델에_전달한다`에서 확인합니다.<br>
-   현재 실제 API는 답변만 반환하므로 답변 문자열만으로 검색 결과 수나 전체 프롬프트를 확인할 수는 없습니다.
-4. 빈 검색에서도 생성이 실행되는 현재 동작을 확인합니다.<br>
+3. 빈 검색에서도 생성이 실행되는 현재 동작을 확인합니다.<br>
    생성 생략이 필요한 경우에는 뒤의 10-4·5에서 Java 분기를 추가합니다.
 
 ## 확인 질문

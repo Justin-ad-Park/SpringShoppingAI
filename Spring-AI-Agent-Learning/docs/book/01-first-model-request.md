@@ -12,7 +12,11 @@
 ./gradlew :Spring-AI-Agent-Learning:labs:02-00-first-chat:test --tests '*FirstChatLocalModelTest'
 ```
 
-[FirstChatLocalModelTest](../../labs/02-00-first-chat/src/test/java/com/example/ailearning/FirstChatLocalModelTest.java)의 정상 케이스에서 HTTP 상태·본문과 `getRequests()`를 확인합니다. 이어서 공백 질문 케이스를 읽으면 HTTP 400이고 모델 요청 기록은 비어 있습니다. 같은 앱이라도 Spring MVC가 잘못된 입력을 거부하면 Service까지 도달하지 않습니다.
+> [!NOTE]
+> **[🧪 실습 확인] HTTP 응답과 모델 요청을 함께 보기**
+>
+> 정상 질문에서는 HTTP 200과 모델 요청 한 건을, 공백 질문에서는 HTTP 400과 빈 모델 요청 기록을 확인합니다.<br>
+> 요청 기록이 비어 있는 이유는 Spring MVC가 입력을 거부해 Service가 실행되지 않았기 때문입니다. [FirstChatLocalModelTest](../../labs/02-00-first-chat/src/test/java/com/example/ailearning/FirstChatLocalModelTest.java)
 
 ## 질문이 나가는 줄
 

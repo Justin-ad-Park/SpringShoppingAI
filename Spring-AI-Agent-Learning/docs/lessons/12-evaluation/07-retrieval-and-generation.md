@@ -59,7 +59,7 @@ System.out.println(result);
 
 ## 실행과 테스트
 
-[로컬 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationLocalModelTest.java)는 위 네 경우를 벡터 저장소와 고정 모델 응답으로 실행합니다.<br>
+[로컬 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationLocalModelTest.java)는 위 표의 사례를 벡터 저장소와 고정 모델 응답으로 재현합니다.<br>
 오검색 사례에서는 문서 적재 후 질문의 테스트 벡터를 배송비 쪽으로 지정합니다.<br>
 그 사례는 채팅 요청이 0회인지 확인합니다.<br>
 정책을 찾고 `7일`이 없는 답변을 받은 사례에서는 해당 정책이 채팅 요청에 들어갔는지와 필수 문구 누락을 함께 확인합니다.<br>
@@ -69,9 +69,13 @@ System.out.println(result);
 ./gradlew :Spring-AI-Agent-Learning:labs:12-00-evaluation:test --tests '*Lesson07RagStageEvaluationLocalModelTest'
 ```
 
-네 번째 사례에서 `retrievedIds`에 `return-sealed`가 있고, `retrievalPassed`와 `generationEvaluated`가 모두 `true`이며 `generationFailures`가 `[]`인지 확인하세요.<br>
-이어서 [정책 원문](../../../labs/12-00-evaluation/src/main/resources/policies.md)과 `answer`가 말하는 기간을 비교하세요.<br>
-검사 결과가 같은 세 번째와 네 번째 답변 중, 원문에 맞는 기간을 알려주는 답변은 어느 쪽인가요?
+> [!NOTE]
+> **[🧪 실습 확인] 검사 결과가 같은 두 답변을 원문과 비교하기**
+>
+> 콘솔에서 “두 단계 검사 통과”와 “검색과 문구 검사를 모두 통과한 오답”을 찾습니다.<br>
+> 두 결과의 `retrievedIds`에 `return-sealed`가 있고, `retrievalPassed`와 `generationEvaluated`는 `true`, `generationFailures`는 `[]`인지 확인합니다.<br>
+> 두 `answer`의 반품 기간을 [정책 원문](../../../labs/12-00-evaluation/src/main/resources/policies.md)과 각각 맞춰 보세요.<br>
+> 같은 검사 결과가 나와도 어느 답변이 원문에 맞는지는 직접 비교해야 알 수 있습니다.
 
 [실제 모델 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationOpenAiLiveTest.java)는 루트 `.env`의 OpenAI 채팅·임베딩 설정을 사용합니다.<br>
 문서 적재·질문 임베딩·답변 생성에 실제 API 사용량이 발생합니다.

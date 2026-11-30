@@ -238,13 +238,18 @@ System.out.println(nextAnswer);
 | 두 번째 | 쉬운 한국어로 답하세요. | 쉬운 한국어로 답하세요. |
 | 세 번째 | 생략 | 쉬운 영어로 답하세요. |
 
-아래 테스트는 실제 OpenAI 대신 로컬 고정 응답 서버를 사용합니다.<br>
-서버로 전달된 세 요청의 메시지를 출력하고, 각 요청에 system 하나와 user 하나가 담겼는지 및 시스템 메시지가 영어 → 한국어 → 영어 지시인지 검증합니다.<br>
-고정 응답 서버는 지시와 관계없이 같은 답변을 반환하므로 **답변 언어가 아닌 전송 메시지를 확인**합니다.
+아래 테스트는 로컬 고정 응답 서버를 사용합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:02-00-first-chat:test --tests 'com.example.ailearning.l03prompts.SystemMessageDefaultsLocalModelTest'
 ```
+
+> [!NOTE]
+> **[🧪 실습 확인] 대역 서버가 받은 시스템 메시지 읽기**
+>
+> 콘솔에서 요청마다 `system` 메시지 하나와 `user` 메시지 하나를 확인합니다.<br>
+> `system` 내용이 위 표의 순서를 따르면 두 번째 요청에서 바꾼 지시가 그 요청에만 적용된 것입니다.<br>
+> 대역 서버는 지시와 관계없이 같은 답변을 반환하므로 전송된 메시지로 확인합니다.
 
 ## 4. 실험: 이전 대화를 보내지 않는 요청
 
