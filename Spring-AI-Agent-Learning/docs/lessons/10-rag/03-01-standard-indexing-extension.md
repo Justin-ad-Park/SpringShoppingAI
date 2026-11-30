@@ -31,7 +31,7 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 - `withChunkSize(chunkSize)`는 한 청크의 목표 토큰 수를 지정합니다.
 - `withMinChunkSizeChars(40)`은 앞쪽에서 잘라 너무 짧아지는 것을 피하면서 문장부호로 경계를 조정할 기준입니다. 이 비교에서는 두 호출 모두 40으로 맞춥니다.
 
-## 같은 파일에서 설정 하나만 바꿔 보기
+## 테스트. 같은 정책 파일을 두 청크 크기로 나눠 비교하기
 
 반품 정책 파일에는 미개봉 반품, 개봉 반품, 환불 정책이 들어 있습니다.<br>
 같은 파일을 800토큰과 120토큰 기준으로 나누면 청크 수와 내용은 어떻게 달라질까요? 각 청크에서 원본 파일도 찾을 수 있을까요?
@@ -42,7 +42,7 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson0301StandardPolicyChunkLoaderUnitTest'
 ```
 
-[단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java)는 같은 파일에서 목표 토큰 수만 바꿉니다.
+[단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java)가 같은 파일을 800토큰과 120토큰으로 각각 나눕니다. 교재의 파일이나 설정을 수정할 필요 없이 한 번 실행해 두 출력을 비교합니다.
 
 | 목표 크기 | 콘솔에서 볼 값 |
 |---|---|

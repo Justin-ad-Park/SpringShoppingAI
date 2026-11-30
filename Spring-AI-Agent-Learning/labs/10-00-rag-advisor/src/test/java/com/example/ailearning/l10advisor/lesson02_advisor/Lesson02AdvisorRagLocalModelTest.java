@@ -40,7 +40,7 @@ class Lesson02AdvisorRagLocalModelTest {
             .resetResponsesAndRequests(); }
     @AfterAll static void stop() { MODEL.close(); }
 
-    @Test void Reader와_Splitter와_Advisor로_문서를_모델에_전달한다() throws Exception {
+    @Test void 반품_기간을_물으면_검색한_정책을_모델에_보낸다() throws Exception {
         // Given: RAG Advisor가 받을 가짜 모델의 최종 답변 설정
         MODEL
                 .chat()

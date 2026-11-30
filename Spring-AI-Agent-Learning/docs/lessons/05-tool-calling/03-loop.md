@@ -49,7 +49,6 @@ Product → ProductPriceDetail → ProductCatalog → ShoppingTools → ToolChat
 `bootRun` 전에는 [01단원 루트 .env 설정](../01-setup.md#4-실제-모델-연결을-위한-설정-준비)를 설정하고 도구 호출을 지원하는 Chat 모델을 선택합니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:05-00-tool-calling:test --tests com.example.ailearning.l05tools.ToolCallingLocalModelTest
 ./gradlew :Spring-AI-Agent-Learning:labs:05-00-tool-calling:bootRun
 ```
 
@@ -71,39 +70,40 @@ curl -i http://127.0.0.1:8095/api/tools/chat \
 ```
 
 실제 자연어 문장은 고정되지 않습니다.<br>
-검색 결과에 허브티가 있는지 확인하세요.
+검색 결과에 허브티가 있는지 확인하세요.<br>
 종료는 Ctrl+C입니다.<br>
-실제 모델 호출 비용이 발생할 수 있습니다.<br>
-로컬 테스트는 실제 키 없이 고정 응답 서버를 사용합니다.
+실제 모델 호출 비용이 발생할 수 있습니다.
 
-## 실험: 누가 결정하는가?
+## 테스트. 검색을 요청했을 때와 인사만 했을 때 비교하기
 
-| 바꿀 것 | 관찰할 것 |
+아래 명령은 [ToolCallingLocalModelTest](../../../labs/05-00-tool-calling/src/test/java/com/example/ailearning/l05tools/ToolCallingLocalModelTest.java)의 두 사례를 실행합니다. 고정 응답 서버를 사용하므로 API 키가 필요 없습니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:05-00-tool-calling:test \
+  --tests '*ToolCallingLocalModelTest.모델이_요청한_도구를_실행하고_결과를_다시_전달한다' \
+  --tests '*ToolCallingLocalModelTest.인사는_도구를_호출하지_않고_답할_수_있다'
+```
+
+| 질문 | 실행할 테스트 메서드 | 확인할 결과 |
+|---|---|---|
+| “15000원 이하 음료” | `모델이_요청한_도구를_실행하고_결과를_다시_전달한다` | 콘솔에서 `모델 요청 수: 2`를 확인합니다. `두 번째 요청의 메시지`는 `MODEL.chat().getRequests().get(1)`의 `messages`입니다. 여기서 `role: tool`이고 `tool_call_id: search-1`인 메시지의 `content`에 상품 ID `P01`이 들어 있는지 확인합니다. |
+| “안녕” | `인사는_도구를_호출하지_않고_답할_수_있다` | 테스트의 `assertThat`에서 응답은 “안녕하세요.”이고 모델 요청은 1건인지 확인합니다. |
+
+테스트 서버가 모델의 응답을 정해 두고, Spring AI가 도구 실행과 결과 재전달을 처리합니다.<br>
+모델에 보낸 요청은 `MODEL.chat().getRequests()`에서, 실제로 실행된 Java 도구의 이름·인자·순서는 [05-4의 Spy 기록](04-spy-and-inorder.md#실행)에서 확인합니다.
+
+## 실험. 질문이나 코드를 하나씩 바꿔 보기
+
+위 실행 예제의 결과를 먼저 확인합니다.<br>
+아래에서 한 항목을 고르고 같은 방법으로 다시 요청합니다. 코드를 바꿨다면 서버를 재시작하고, 실험이 끝나면 코드를 되돌린 뒤 서버를 다시 시작합니다.
+
+| 바꿀 것 | 실행과 확인 |
 |---|---|
-| 질문을 “안녕”으로 변경 | 도구 없이 답할 수 있음 |
-| 질문 뒤에 “허브티의 배송비 포함 가격도 알려줘.” 추가 | 답변에서 상품 가격과 배송비가 구분되는지 확인. 실제 호출은 05-4의 기록에서 확인 |
-| 서비스에서 `.tools(shoppingTools)` 줄 제거 | 프롬프트에 조회 지시가 있어도 실제 Java 도구는 실행할 수 없음 |
-| Java 배송비 기준 변경 | 모델 프롬프트 수정 없이 계산 결과가 달라짐. 실험 후 원복 |
+| 채팅 질문에 “허브티의 배송비 포함 가격도 알려줘.” 추가 | `/api/tools/chat`의 답변에서 상품 가격과 배송비가 구분되는지 확인합니다. 실제 도구 호출 이름·인자·순서는 [05-4의 Spy 로그](04-spy-and-inorder.md#실행)에서 확인할 수 있습니다. |
+| [ToolChatService](../../../labs/05-00-tool-calling/src/main/java/com/example/ailearning/l05tools/ToolChatService.java)에서 `.tools(shoppingTools)` 줄 제거 | “15000원 이하 음료를 찾아줘.”를 다시 보냅니다. 이 요청에 상품 검색 도구가 등록되지 않으므로 모델은 그 도구를 호출할 수 없습니다. |
+| [ProductCatalog](../../../labs/05-00-tool-calling/src/main/java/com/example/ailearning/l05tools/domain/ProductCatalog.java)의 무료배송 기준을 30000원에서 25000원으로 변경 | `/api/tools/shipping/P02`에서 `shippingFee`가 3000원에서 0원으로, `total`이 31000원에서 28000원으로 바뀌는지 확인합니다. |
 
-현재 `/api/tools/chat`은 답변 문자열만 반환합니다.<br>
-답변만 보고 도구 선택이나 모델 요청 횟수를 확정할 수는 없습니다.
-
-> [!NOTE]
-> **[🧪 실습 확인] 도구 결과를 보낸 두 번째 모델 요청**
->
-> 로컬 테스트의 `모델이_요청한_도구를_실행하고_결과를_다시_전달한다`에서 `MODEL.chat().getRequests()`를 확인합니다.<br>
-> 검색 도구를 실행한 흐름에서는 모델 요청이 두 건이고, 두 번째 요청에 도구 결과가 들어갑니다.<br>
-> 인사에 바로 답하도록 고정한 흐름에서는 요청이 한 건입니다.
-
-실제 모델이 요청한 도구의 실행은 [05-4의 Spy 로그](04-spy-and-inorder.md#실행)에서 이름·인자·순서로 확인합니다.<br>
-06단원의 HTTP 응답에서는 최종 문장과 후보를 비교하고, 실제 카탈로그 호출 기록은 [06단원 Live 테스트 안내](../../../labs/06-00-workflow-agent/README.md#실제-모델-연결)의 콘솔 로그로 확인합니다.<br>
-모델 HTTP 요청 수는 고정 응답 테스트 서버의 요청 기록으로 확인하며, 카탈로그 호출 횟수와 구분합니다.<br>
-코드를 바꾸는 실험은 서버를 종료한 뒤 다시 시작하고, 실험 후 원복한 코드로도 재시작합니다.
-
-[ToolCallingLocalModelTest](../../../labs/05-00-tool-calling/src/test/java/com/example/ailearning/l05tools/ToolCallingLocalModelTest.java)는 HTTP 직접 조회 시 모델 요청 0회, 도구 선택 시 결과 재전달, 배송비 근거, 도구 없는 답변과 입력 거부를 확인합니다.<br>
-외부 API만 고정 서버로 바꾸고 실제 Spring AI가 콜백을 실행합니다.<br>
-가짜 모델은 언어를 이해하지 않습니다.<br>
-실제 모델의 도구 선택 품질을 입증하는 테스트는 아닙니다.<br>
+`/api/tools/chat`은 답변 문자열만 반환합니다. 도구 실행 여부와 모델 요청 횟수는 각각 호출 기록에서 확인합니다.<br>
 잘못된 인자·존재하지 않는 상품은 Java가 거부합니다.<br>
 이 입문 실습은 외부 오류의 상세 업무 응답 변환을 추가하지 않아 일반 500으로 보일 수 있습니다.
 

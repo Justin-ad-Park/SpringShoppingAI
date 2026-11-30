@@ -71,10 +71,27 @@ private List<SearchHit> searchByVector(String query, int topK, double threshold,
 `toSearchHit()`는 검색된 Document의 ID·원문·카테고리·점수를 응답용 `SearchHit`으로 옮깁니다.<br>
 문자열 검색 결과와 이 벡터 검색 결과를 묶어 반환하므로, 아래 실험에서 두 목록을 비교할 수 있습니다.
 
-## 설정과 실행
+## 실습. 검색 결과와 검색 조건 확인하기
 
-이 실습에는 채팅 모델 이름이 필요 없습니다.<br>
+### 테스트. API 키 없이 벡터 검색과 필터 확인하기
+
+[Lesson03SearchLocalModelTest](../../../labs/09-00-embeddings-search/src/test/java/com/example/ailearning/l09search/lesson03_search/Lesson03SearchLocalModelTest.java)는 실제 Spring AI 어댑터와 벡터 저장소를 사용합니다.<br>
+테스트 서버는 배송 관련 단어와 반품 관련 단어에 각각 다른 축의 3차원 벡터를 반환합니다.<br>
+API 키 없이 저장소 루트에서 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:test --tests com.example.ailearning.l09search.lesson03_search.Lesson03SearchLocalModelTest
+```
+
+`검색에_카테고리와_개수와_유사도_조건을_적용한다`의 콘솔에서 반품 문서 범위의 결과가 1개이고 배송 문서 범위의 결과는 비어 있는지 확인합니다.<br>
+같은 테스트 클래스에서 임베딩 API의 정상 벡터 반환도 확인합니다.<br>
+잘못된 `topK`·`threshold`·`category`는 테스트가 미리 준비한 값을 하나씩 보내 각각 HTTP 400인지 검사합니다.<br>
+이 테스트는 검색 조건이 적용되는지 확인합니다. 실제 모델에서 찾은 문서의 관련성은 아래 직접 실행에서 살펴봅니다.
+
+### 직접 실행. 배송 정책을 임베딩하고 검색하기 (선택)
+
 저장소 루트 `.env`에 `OPENAI_API_KEY`와 `OPENAI_EMBEDDING_MODEL`을 준비합니다.<br>
+이 실습에서 호출하는 모델은 임베딩 모델입니다.<br>
 키를 셸 환경 변수로 따로 입력할 필요는 없습니다.<br>
 작성 방법은 [실행 설정 안내](../../run-guide.md)를 참고하세요.<br>
 명령은 저장소 루트에서 실행합니다.
@@ -83,21 +100,26 @@ private List<SearchHit> searchByVector(String query, int topK, double threshold,
 > **[⚠️ 주의] 검색하기 전에도 실제 임베딩 API를 호출합니다**
 >
 > `bootRun`으로 앱을 시작하거나 재시작하면 검색 요청을 보내기 전에도 문서 적재에 API 사용량이 발생합니다.<br>
-> 실제 검색 요청마다 질문 임베딩 호출이 추가됩니다. 로컬 테스트는 API 키 없이 고정 응답 서버를 사용합니다.
+> 실제 검색 요청마다 질문 임베딩 호출이 추가됩니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:test --tests com.example.ailearning.l09search.lesson03_search.Lesson03SearchLocalModelTest
 ./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:bootRun
+```
+
+서버를 켜 둔 상태에서 다른 터미널에 입력합니다.
+
+```bash
 curl -sS http://127.0.0.1:8099/api/embedding \
   -H 'Content-Type: text/plain; charset=UTF-8' --data-raw '배송비'
 curl --get http://127.0.0.1:8099/api/search \
   --data-urlencode 'query=운송 요금' --data-urlencode 'topK=2' --data-urlencode 'threshold=0.5'
 ```
 
-실제 결과 점수·배열 길이는 선택한 모델에 따라 다릅니다.<br>
-종료는 Ctrl+C입니다.
+실제 결과 점수·배열 길이는 선택한 모델에 따라 다릅니다.
 
-## 바꾸면서 확인하기
+### 실험. 검색 조건을 하나씩 바꿔 보기
+
+위 검색 결과를 기준으로 삼고, 같은 `/api/search` 요청에서 아래 항목 중 한 가지만 바꿔 결과를 비교합니다.
 
 | 바꿀 값 | 관찰할 점 |
 |---|---|
@@ -109,13 +131,6 @@ curl --get http://127.0.0.1:8099/api/search \
 
 카테고리가 잘못되거나 topK/threshold가 범위를 벗어나면 400입니다.<br>
 threshold 숫자는 실제 질문 세트로 조정해야 하며, 이 예제의 0.5는 서비스 품질을 보장하는 값이 아닙니다.
-
-[Lesson03SearchLocalModelTest](../../../labs/09-00-embeddings-search/src/test/java/com/example/ailearning/l09search/lesson03_search/Lesson03SearchLocalModelTest.java)는 실제 어댑터와 저장소를 사용합니다.<br>
-테스트 서버는 정해진 단어군에 3차원 직교 벡터를 반환해 적재·검색·필터를 재현합니다.<br>
-임베딩 API의 정상 벡터 반환과 검색 API의 잘못된 조건 거부는 서로 다른 테스트로 확인합니다.<br>
-잘못된 topK·threshold·category는 매개변수 테스트로 각각 실행하므로 어떤 조건에서 실패했는지 구분할 수 있습니다.<br>
-이는 실제 모델의 의미 검색 성능을 평가하는 테스트가 아닙니다.<br>
-실제 모델 품질은 별도 질문으로 확인해야 합니다.
 
 ## 실제 검색 결과를 해석하기
 
@@ -133,6 +148,8 @@ threshold 숫자는 실제 질문 세트로 조정해야 하며, 이 예제의 0
 
 질문·모델 이름·topK·threshold·반환 ID와 순위를 함께 적으면 조건 변경 전후를 비교할 수 있습니다.<br>
 점수는 정답 확률이 아니므로, 숫자만 높아졌다는 이유로 개선이라고 판단하지 마세요.
+
+직접 실행을 마치면 서버 터미널에서 Ctrl+C를 눌러 종료합니다.
 
 ## 실무에 연결하기: 검색 결과를 계속 비교하기
 

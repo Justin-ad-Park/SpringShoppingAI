@@ -59,11 +59,8 @@ System.out.println(result);
 
 ## 실행과 테스트
 
-[로컬 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationLocalModelTest.java)는 위 표의 사례를 벡터 저장소와 고정 모델 응답으로 재현합니다.<br>
-오검색 사례에서는 문서 적재 후 질문의 테스트 벡터를 배송비 쪽으로 지정합니다.<br>
-그 사례는 채팅 요청이 0회인지 확인합니다.<br>
-정책을 찾고 `7일`이 없는 답변을 받은 사례에서는 해당 정책이 채팅 요청에 들어갔는지와 필수 문구 누락을 함께 확인합니다.<br>
-고정 벡터와 응답으로 각 조건에서 검사 결과가 어떻게 달라지는지 비교합니다.
+[로컬 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationLocalModelTest.java)는 “미개봉 반품 기간은?”이라는 같은 질문으로 위 표의 사례를 재현합니다.<br>
+테스트는 오검색을 재현할 때 질문 벡터를 배송비 쪽으로 지정하고, 답변을 검사할 때는 준비한 모델 응답을 사용합니다. API 키가 필요 없습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:12-00-evaluation:test --tests '*Lesson07RagStageEvaluationLocalModelTest'
@@ -72,7 +69,13 @@ System.out.println(result);
 > [!NOTE]
 > **[🧪 실습 확인] 검사 결과가 같은 두 답변을 원문과 비교하기**
 >
-> 콘솔에서 “두 단계 검사 통과”와 “검색과 문구 검사를 모두 통과한 오답”을 찾습니다.<br>
+> 콘솔의 테스트 이름과 바로 아래 결과를 짝지어 봅니다.
+>
+> | 테스트 메서드 | 콘솔의 결과 제목 |
+> |---|---|
+> | `필요한_문서와_필수_답변_문구를_각각_확인한다` | 두 단계 검사 통과 |
+> | `필수_문구를_포함한_오답은_문구_검사를_통과한다` | 검색과 문구 검사를 모두 통과한 오답 |
+>
 > 두 결과의 `retrievedIds`에 `return-sealed`가 있고, `retrievalPassed`와 `generationEvaluated`는 `true`, `generationFailures`는 `[]`인지 확인합니다.<br>
 > 두 `answer`의 반품 기간을 [정책 원문](../../../labs/12-00-evaluation/src/main/resources/policies.md)과 각각 맞춰 보세요.<br>
 > 같은 검사 결과가 나와도 어느 답변이 원문에 맞는지는 직접 비교해야 알 수 있습니다.

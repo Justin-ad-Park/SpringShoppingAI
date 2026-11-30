@@ -4,11 +4,8 @@
 
 상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
 
-**실행 코드·설정·테스트:** [labs/07-00-chat-memory](../../../labs/07-00-chat-memory/README.md).<br>
-저장소 루트에서 해당 README의 명령으로 실행합니다.
-
-**코드 읽기 안내:** 먼저 같은 쿠키로 후속 질문을 보낸 뒤 쿠키를 바꿉니다.<br>
-ID 검증과 synchronized는 Spring/Java 보충 설명입니다.
+실행 코드와 설정은 [실습 모듈 README](../../../labs/07-00-chat-memory/README.md)에서 찾을 수 있습니다.<br>
+ID 검증과 `synchronized`는 Spring·Java 보충 설명입니다.
 
 ## 소유자와 대화 ID를 함께 쓰는 이유
 
@@ -19,17 +16,31 @@ ID 검증과 synchronized는 Spring/Java 보충 설명입니다.
 조회와 삭제도 같은 소유자 규칙을 적용합니다.<br>
 세션 쿠키를 잃으면 이 API로 이전 기억에 접근할 수 없습니다.
 
-## 실행: 기억 없는 경로와 있는 경로 비교
+## 실습. 이전 대화가 포함되는 조건 확인하기
 
-[01단원 루트 .env 설정](../01-setup.md#4-실제-모델-연결을-위한-설정-준비)를 설정하고 저장소 루트에서 실행합니다.
+### 테스트. 대화 재전달과 사용자별 격리 확인하기
+
+저장소 루트에서 [MemoryLocalModelTest](../../../labs/07-00-chat-memory/src/test/java/com/example/ailearning/l07memory/MemoryLocalModelTest.java)를 실행합니다. 고정 응답 서버를 사용하므로 API 키가 필요 없습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:07-00-chat-memory:test --tests com.example.ailearning.l07memory.MemoryLocalModelTest
+```
+
+- `이전_질문과_답변을_새_질문_앞에_전달한다`의 콘솔에서 **두 번째 모델 요청의 메시지**를 찾아 이전 예산 질문과 답변이 들어갔는지 확인합니다.
+- `대화_ID가_같아도_사용자_세션이_다르면_분리된다`의 검증문에서 B가 질문했을 때 보낸 모델 요청과 B의 대화 조회 결과에 A의 이름인 `Alice`가 없는지 확인합니다.
+
+같은 테스트 클래스에서 메모리 없는 요청, 대화별 삭제, 최근 메시지 6개 제한, 빈 응답 저장 방지, 입력 검증도 확인합니다.<br>
+로컬에서는 앱이 모델에 보낸 메시지를 확인하고, 실제 모델의 답변은 다음 절에서 관찰합니다.
+
+### 직접 실행. 메모리 없는 요청과 같은 대화를 이어가는 요청 비교하기 (선택)
+
+[01단원의 루트 `.env` 설정](../01-setup.md#4-실제-모델-연결을-위한-설정-준비)을 준비합니다.<br>
+이 절과 다음 실험은 실제 모델 API를 호출하므로 사용량이 발생합니다. 저장소 루트에서 서버를 시작합니다.
+
+```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:07-00-chat-memory:bootRun
 ```
 
-로컬 테스트는 실제 키가 필요 없습니다.<br>
-bootRun으로 실제 모델을 호출하면 비용이 발생할 수 있습니다.<br>
 다른 터미널에서 먼저 기억 없는 경로를 호출합니다.
 
 ```bash
@@ -57,11 +68,9 @@ curl -sS -c /tmp/learning07-a.cookies -b /tmp/learning07-a.cookies \
 > 두 요청이 정상 처리되면 두 번째 응답의 `sentMessages`에 앞선 `user` 질문과 `assistant` 답변이 있습니다. 두 메시지가 이전 대화를 다시 전달했다는 근거입니다.<br>
 > `storedMessageCount`의 `4`는 답변까지 마친 뒤 질문·답변 두 쌍이 보관됐다는 뜻입니다.
 
-종료는 서버 터미널 Ctrl+C입니다.
+### 실험. 쿠키를 바꿔 대화 격리를 확인하고 지정한 대화 삭제하기
 
-## 격리·조회·삭제 실험
-
-같은 서버에서 쿠키 파일을 다르게 만들어 다른 방문자를 흉내냅니다.
+위에서 사용한 서버를 켜 둔 채 쿠키 파일을 바꿔 다른 방문자 B를 흉내냅니다.
 
 ```bash
 curl -sS -c /tmp/learning07-b.cookies -b /tmp/learning07-b.cookies \
@@ -81,7 +90,8 @@ curl -i -X DELETE -b /tmp/learning07-a.cookies http://127.0.0.1:8097/api/memory/
 B나 같은 소유자의 다른 대화 ID는 지우지 않습니다.<br>
 쿠키 파일을 보존하면 다음 실습 실행에서도 같은 브라우저로 취급될 수 있습니다.<br>
 새 비교는 별도 파일을 사용하세요.<br>
-서버를 재시작하면 메모리와 서버 세션은 초기화됩니다.
+서버를 재시작하면 메모리와 서버 세션은 초기화됩니다.<br>
+실습이 끝나면 서버 터미널에서 Ctrl+C를 눌러 종료합니다.
 
 ## 메시지 창과 토큰 수는 다르다
 
@@ -100,9 +110,6 @@ system은 저장하지 않습니다.<br>
 메시지 수 제한은 토큰 예산 제한과 같지 않습니다.<br>
 이 단원은 토큰 계산·요약·장기 기억을 추가하지 않습니다.<br>
 오래된 정보가 창 밖으로 사라지는 현상을 먼저 확인합니다.
-
-[MemoryLocalModelTest](../../../labs/07-00-chat-memory/src/test/java/com/example/ailearning/l07memory/MemoryLocalModelTest.java)는 이전 user/assistant 재전달, stateless 비교, 쿠키별 격리, 대화별 삭제, 6개 창, 빈 응답 저장 방지, 입력 검증을 확인합니다.<br>
-테스트는 서버가 보낸 실제 모델 API 메시지를 검사하며 고정 응답의 언어 이해 능력을 평가하지 않습니다.
 
 ## 확인 질문
 

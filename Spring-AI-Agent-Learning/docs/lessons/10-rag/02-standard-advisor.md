@@ -8,10 +8,16 @@
 
 ## 어떤 일을 대신하는가?
 
+> [!IMPORTANT]
+> **[🔑 핵심] 고객 질문으로 정책을 찾아 모델에 함께 보내기**
+>
+> 고객이 “미개봉 반품 기간이 언제까지야?”라고 물으면 `QuestionAnswerAdvisor`가 그 질문으로 쇼핑몰 정책을 검색합니다.<br>
+> 반품 정책을 찾으면, 고객 질문과 찾은 정책의 본문을 같은 사용자 메시지에 담아 채팅 모델에 전달합니다.
+
 | 필요한 처리 | Advisor 사용한 코드                                |
 |---|-----------------------------------------------|
 | 질문 벡터 검색 | QuestionAnswerAdvisor가 VectorStore에 검색 요청     |
-| 검색 결과를 context 문자열로 조립 | Advisor가 모델에 보낼 프롬프트에 문서를 추가                  |
+| 검색한 정책 본문 전달 | Advisor가 채팅 모델에 보낼 사용자 메시지에 정책 본문을 추가 |
 | 모델 호출 | Service에서는 기존 `user(...).call().content()` 유지 |
 | 출처·값 검증과 답변 보류 | 이 단순 예제에는 추가하지 않음. 10-5의 업무 규칙은 별도 책임         |
 
@@ -83,12 +89,6 @@ public class Lesson02AdvisorRagService {
 `topK(1)`은 최대 문서 수, `similarityThreshold(0.7)`은 유사도 기준입니다.<br>
 이 수치는 실제 질문 세트로 조정합니다.
 
-> [!IMPORTANT]
-> **[🔑 핵심] 검색 결과가 비었을 때 채팅 모델 호출을 누가 결정할까?**
->
-> 기본 `QuestionAnswerAdvisor`의 `before()`는 빈 근거로 사용자 메시지를 구성해 다음 Advisor에 넘깁니다. 이 실습에서는 채팅 모델 호출이 한 번 발생합니다.<br>
-> [10-4의 직접 구현](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기)은 서비스가 빈 검색을 확인하면 채팅 모델 호출을 생략하고 `NO_CONTEXT`를 반환합니다.
-
 ## 실제 실행
 
 [실습 모듈 README](../../../labs/10-00-rag-advisor/README.md)의 실행 설정을 준비하고, 저장소 루트에서 명령을 실행합니다.
@@ -109,35 +109,76 @@ curl -sS http://127.0.0.1:8103/api/advisor-rag \
 ```
 
 시작 시 문서 임베딩, 질문 시 검색 임베딩과 Chat 호출이 실제 API를 사용합니다.<br>
-짧은 정책에서 미개봉 7일을 근거로 답하는지 관찰하고, 다음에는 정책에 없는 질문을 보내 비교합니다.<br>
-모델이 실제로 생성한 문장을 미리 보장하지 않습니다.
+답변이 미개봉 상품을 받은 날부터 7일 안에 반품할 수 있다고 안내하는지 확인합니다.<br>
+실제 모델이 사용하는 표현은 달라질 수 있습니다.
 
 ## 테스트와 작은 실험
 
-[Lesson02AdvisorRagLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagLocalModelTest.java)의 `Reader와_Splitter와_Advisor로_문서를_모델에_전달한다`는 반품 기간을 물었을 때 채팅 모델에 보낸 `messages`에 “가상 쇼핑몰 반품 정책”과 “7일”이 들어 있는지 확인합니다.<br>
-같은 클래스에서 근거가 없는 “우주 여행”은 채팅 모델을 한 번 호출하는지, 공백 질문은 모델을 호출하기 전에 거부하는지도 검사합니다.
+테스트 1·2의 기본 Advisor 사례는 [Lesson02AdvisorRagLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagLocalModelTest.java)에 준비되어 있습니다.<br>
+저장소 루트에서 다음 명령을 실행합니다. 이 절의 로컬 테스트는 고정 응답 서버를 사용하며 API 키가 필요 없습니다.
 
-실제 API가 반환하는 값은 답변 문자열입니다.<br>
-모델 요청에 어떤 원문이 들어갔는지는 위 로컬 테스트의 `messages` 검증에서 확인합니다.<br>
-고정 서버는 한국어 이해나 의미 검색 품질을 증명하지 않습니다.<br>
-실제 모델은 bootRun에서 별도로 관찰합니다.
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-00-rag-advisor:test --tests '*Lesson02AdvisorRagLocalModelTest'
+```
 
-1. 파일의 기간만 수정하고 재시작합니다.<br>
-   새로운 근거가 전달되는지 확인합니다.
-2. 현재 정책 파일은 짧아 한 조각만 적재될 수 있습니다.<br>
-   이때 `topK`를 1에서 2로 늘려도 문서 수는 늘지 않습니다.<br>
-   `topK`가 반환 수의 보장이 아닌 상한임을 설명하세요.
-3. 빈 검색에서도 생성이 실행되는 현재 동작을 확인합니다.<br>
-   생성 생략이 필요한 경우에는 뒤의 10-4·5에서 Java 분기를 추가합니다.
+### 테스트 1. 찾은 정책이 모델에 전달되는지 확인하기
+
+- **질문** “미개봉 반품 기간”
+- **실행** 로컬 테스트의 `반품_기간을_물으면_검색한_정책을_모델에_보낸다()`를 봅니다. 테스트가 위 질문을 보내 검색과 모델 호출을 실행합니다.
+- **확인** 테스트의 `messages` 검증에서 “가상 쇼핑몰 반품 정책”과 “7일”을 찾습니다. 두 문구는 검색한 정책 본문이 모델 요청에 들어갔다는 증거입니다.
+
+### 테스트 2. 검색 결과가 없을 때 두 구현의 모델 호출 비교하기
+
+- **질문** “우주 여행”
+- **실행** 기본 Advisor에서 확인할 테스트는 위 명령으로 실행한 `기본_RAG_Advisor는_검색_결과가_없어도_모델을_호출한다`입니다.<br>
+  [10-4 로컬 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java)에서도 같은 질문을 사용합니다. 아래 명령으로 해당 테스트만 실행합니다.
+
+  ```bash
+  ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test \
+    --tests '*Lesson04RagLocalModelTest.검색_근거가_없으면_답변_모델을_호출하지_않는다'
+  ```
+
+- **확인** 두 테스트 모두 “우주 여행”과 관련된 정책을 하나도 찾지 못하는 상황입니다. 각 콘솔에서 채팅 모델 요청 수를 비교합니다.
+
+  | 구현 | 콘솔에서 볼 값 | 실제 동작 |
+  |---|---|---|
+  | 10-2 기본 Advisor | `채팅 모델 요청 수: 1` | 앱이 “우주 여행”이라는 질문을 채팅 모델에 한 번 보냅니다. |
+  | [10-4 직접 구현](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기) | `답변 상태: NO_CONTEXT`, `채팅 모델 요청 수: 0` | 앱이 “관련 정책 근거가 없습니다.”라고 바로 응답합니다. |
+
+**입력 검증 테스트**도 10-2의 공통 명령으로 실행됩니다. 공백 한 칸을 보내 HTTP 400과 모델 요청 0건을 확인합니다.
+
+### 실험 1. 정책을 바꾸면 답변이 달라지는지 확인하기
+
+- **질문** “미개봉 상품의 반품 기간은 며칠인가요?”
+- **실행** [실제 실행](#실제-실행)에서 안내한 루트 `.env` 설정을 준비합니다. 아래 [Live 테스트](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagOpenAiLiveTest.java)는 실제 OpenAI를 호출하므로 API 사용량이 발생합니다.<br>
+  원래 정책으로 명령을 한 번 실행합니다. [반품 정책 파일](../../../labs/10-00-rag-advisor/src/main/resources/return-policy.txt)의 “7일”을 “10일”로 바꾼 뒤 같은 명령을 한 번 더 실행합니다.
+
+  ```bash
+  ./gradlew :Spring-AI-Agent-Learning:labs:10-00-rag-advisor:test --rerun \
+    --tests '*Lesson02AdvisorRagOpenAiLiveTest'
+  ```
+
+- **확인** 두 콘솔 출력의 `RAG Advisor 답변`을 읽고, 모델이 안내한 기간이 수령 후 7일에서 수령 후 10일로 바뀌는지 비교합니다. Live 테스트의 통과 조건은 답변을 받는 것입니다.
+- **원복** 정책 파일의 반품 기간을 7일로 되돌립니다.
+
+### 실험 2. `topK`를 높이면 검색 결과가 늘어나는지 확인하기
+
+- **질문** “미개봉 반품 기간”
+- **실행** IntelliJ에서 `QuestionAnswerAdvisor.before()`를 열고, `similaritySearch(...)` 다음에 실행되는 줄에 중단점을 둡니다.<br>
+  [Lesson02AdvisorRagLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagLocalModelTest.java)의 `반품_기간을_물으면_검색한_정책을_모델에_보낸다()` 메서드를 **Debug**로 실행합니다.<br>
+  [Lesson02AdvisorRagService](../../../labs/10-00-rag-advisor/src/main/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagService.java)의 `topK`만 1에서 2로 바꾸고 같은 테스트 메서드를 다시 **Debug**로 실행합니다.
+- **확인** 디버거에서 검색 결과를 담은 `documents`의 개수가 두 실행 모두 `1`인지 봅니다. 이 질문에 맞는 조각이 하나라면 최대 두 조각을 요청해도 하나만 반환됩니다.
+- **원복** 서비스 코드의 `topK`를 1로 되돌립니다.
 
 ## 확인 질문
 
-Advisor를 쓴다고 출처가 올바르고 답변 내용도 정확하다고 결론 내릴 수 있을까요?
+“미개봉 반품 기간이 언제까지야?”라는 질문에 답하기 위해 Advisor가 반품 정책을 모델에 보냈습니다.<br>
+이것만으로 모델이 정책에 맞는 반품 기간을 안내했다고 판단할 수 있을까요?
 
 <details><summary>해설</summary>
 아닙니다.<br>
-Advisor는 검색과 문맥 전달을 조합합니다.<br>
-출처 확인·답변 품질 평가는 애플리케이션 요구에 맞게 별도로 검증합니다.
+Advisor는 검색한 정책을 모델에 전달합니다.<br>
+안내가 정확한지는 모델의 답변을 정책 원문과 대조해 확인합니다. 이 예에서는 미개봉 상품에 적용되는지, 받은 날부터 7일인지 살펴봅니다.
 </details>
 
 보충: [공식 RAG API](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html).
