@@ -133,7 +133,7 @@ System.out.println(answer);
 `chatClient`는 이미 준비되어 있다고 가정하고 생성 코드는 생략합니다.<br>
 아래 메시지 타입은 모두 `org.springframework.ai.chat.messages` 패키지에 있습니다.
 
-[공통 그림 기준](../../diagram-guide.md)에 따라 아래 시퀀스는 위에서 아래로 시간이 흐릅니다.<br>
+아래 시퀀스는 위에서 아래로 읽습니다. 실선은 요청, 점선은 응답을 나타냅니다.<br>
 애플리케이션은 Spring AI를 사용해 모델 API에 요청하며, 두 번째 요청에 이전 대화를 다시 포함합니다.
 
 ```mermaid

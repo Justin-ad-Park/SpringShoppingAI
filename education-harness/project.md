@@ -43,7 +43,7 @@
 - [교재 목차](../Spring-AI-Agent-Learning/docs/curriculum.md): 여덟 단원의 필수 순서, 선택 실습과 주제 찾아보기의 기준 문서. 교재 단원 순서는 기존 `labs` 폴더 ID와 독립적으로 관리합니다.
 - [학습 방법](../Spring-AI-Agent-Learning/docs/learning-guide.md): 학습자가 직접 읽을 코드와 제공되는 보조 코드 구분.
 - [실행 안내](../Spring-AI-Agent-Learning/docs/run-guide.md): 설정과 실제 실행 위치의 기준 문서.
-- [그림 기준](../Spring-AI-Agent-Learning/docs/diagram-guide.md): 공통 기준에 더해 모델의 판단·도구 실행·호출 경계 구분.
+- 그림 작성은 [공통 기준](common/rules/diagrams.md)을 따릅니다.
 - [루트 build.gradle](../build.gradle), [settings.gradle](../settings.gradle), 각 실습 빌드·설정 파일에서 실제 버전과 등록을 확인.
 
 현재 공통 버전은 Java 21 / Spring Boot 4.2.0 / Spring AI 2.1.0입니다.<br>
@@ -267,6 +267,7 @@ return client
 - 실제 도구 선택·모델 호출 횟수는 응답 문장에서 추정하지 않습니다.<br>
   요청별 기록, 관측 지표, 로컬 테스트의 전송 메시지 등 확인 가능한 경로를 안내합니다.<br>
   고정 응답 테스트의 횟수와 실제 모델의 선택을 구분합니다.
+- 도구 호출 그림은 모델의 요청, Spring AI의 Java 도구 실행 연결, 결과를 보내는 다음 모델 요청을 구분합니다. 모델 요청 횟수는 ChatClient 요청 한 건과 따로 표시합니다.
 
 ## 검증 명령
 
@@ -346,11 +347,8 @@ E05는 이 과정의 실행 설정을 확인하는 선택 사례입니다.<br>
 
 ## 기록과 완료 기준
 
-- 일반 교재·코드 수정의 내용과 검증 결과는 작업 답변과 요청받은 커밋의 본문에 남깁니다.
-- [완료 근거 작성 기준](common/workflows/verify-materials.md#6-완료-근거)에 해당하는 실습 변경은 [검증 기록](../Spring-AI-Agent-Learning/docs/verification.md), 주요 하네스 변경은 [SOURCE.md](SOURCE.md)에 기록합니다.<br>
-  SOURCE.md에는 변경 이유와 결과를 요약하고 개별 교재·코드 경로로 가는 링크는 생략합니다.
-- 장기 작업의 현재 상태는 `education-harness/context/`에 둡니다.<br>
-  `education-harness/reports/`에는 재현할 행동 평가, 결정 근거를 별도로 보존할 주요 변경, 사용자가 저장을 요청한 검토를 둡니다.
+- [완료 근거 기준](common/workflows/verify-materials.md#6-완료-근거)에 따라 주요 실습 검증은 [verification.md](../Spring-AI-Agent-Learning/docs/verification.md), 주요 하네스 변경은 [SOURCE.md](SOURCE.md)에 요약합니다.
+- `context/`는 진행 중인 장기 작업에만 사용합니다. `reports/`에는 재현할 행동 평가, 별도로 보존할 결정 근거, 사용자가 저장을 요청한 결과를 둡니다.
 - 단원 구현은 해당 테스트·빌드로 검증하고, 문서 수정은 변경 범위에 맞는 검사를 수행합니다.<br>
   커밋 여부와 시점은 위 커밋 방식을 따릅니다.
 - 사용량 기준으로 추가 단원 작성 중단을 요청받았다면 확인 가능한 지표와 사용자와 합의한 기준을 사용합니다.<br>
