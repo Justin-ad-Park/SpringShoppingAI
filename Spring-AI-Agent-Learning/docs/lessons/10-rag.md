@@ -1,17 +1,12 @@
 # 10. RAG: 검색한 문서를 근거로 답하기
 
+**학습 목표** RAG에서 문서 적재와 질문에 대한 검색·답변 생성이 어떻게 이어지는지 이해하고, Spring AI가 맡는 일과 애플리케이션이 정하는 근거 사용 기준을 구분합니다.
+
 반품 정책이 검색되면 그 원문이 모델 입력에 들어갑니다. 검색할 근거가 없을 때 표준 Advisor는 이 실습에서 모델을 한 번 호출하고, 직접 구성한 서비스는 보류 응답을 반환합니다.
 
 상세 설명 · [7단원 본문](../book/07-grounded-answers.md)
 
-## 이번 수업의 목표
-
 선수 지식은 04단원의 구조화 응답, 08단원의 Advisor와 09단원의 검색입니다.
-
-- 미리 하는 문서 적재와 질문마다 하는 검색·생성을 구분합니다.
-- 검색 원문을 모델 요청에 넣고, 근거가 없을 때의 처리 기준을 설명합니다.
-- 직접 구성한 RAG와 Spring AI 표준 Reader·Splitter·Advisor의 역할을 대응합니다.
-- 출처 ID 확인과 답변 내용의 정확성 평가를 구분합니다.
 
 ## 개념 먼저 이해하기
 
@@ -87,14 +82,14 @@ Splitter도 임베딩 모델이 아니며 문서를 조각으로 나눕니다.<b
 
 | 순서 | 소수업 | 실행 모듈 | 완료 기준 |
 |---|---|---|---|
-| 1 | [표준 Reader·Splitter로 적재](10-rag/01-standard-indexing.md) | `10-00-rag-advisor` | 채팅 없이 읽기·분할·임베딩 적재 확인 |
-| 2 | [QuestionAnswerAdvisor로 답하기](10-rag/02-standard-advisor.md) | `10-00-rag-advisor` | 질문·검색 원문·답변 생성 연결 |
-| 3-1 | [파일 출처를 붙이고 토큰 수로 나누기](10-rag/03-01-standard-indexing-extension.md) | `10-03-custom-rag` | 같은 정책에서 청크 크기만 바꾸고 조각과 파일 출처 확인 |
-| 3-2 | [정책 제목별로 나누고 항목 출처 붙이기](10-rag/03-02-custom-indexing.md) | `10-03-custom-rag` | 조건과 예외를 한 청크에 담고 제목을 ID로 사용 |
-| 4 | [관련 정책만 검색해 답변 만들기](10-rag/04-custom-generation.md) | `10-03-custom-rag` | 여러 정책 중 검색한 항목만 전달하고 질문에 필요한 답변 생성 |
-| 5 | [출처 확인과 답변 보류](10-rag/05-evidence.md) | `10-03-custom-rag` | 업무 규칙으로 출처 ID·보류 검증 |
-| 선택 6 | [상용 RAG의 자료 갱신과 품질 확인](10-rag/06-production-rag.md) | 설계 보충 | 실패 단계 구분과 개선 대상 판단 |
-| 선택 7 | [후속 질문을 검색 질문으로 바꾸기](10-rag/07-follow-up-search.md) | `10-03-custom-rag`의 별도 패키지 | 이전 대화로 대상을 보충해 검색하고 원래 대화로 답변 생성 |
+| 1 | [표준 Reader·Splitter로 적재](10-rag/01-standard-indexing.md) | `10-00-rag-advisor` | 문서 적재에서 원문 읽기·분할·임베딩·저장이 맡는 일을 설명합니다. |
+| 2 | [QuestionAnswerAdvisor로 답하기](10-rag/02-standard-advisor.md) | `10-00-rag-advisor` | `QuestionAnswerAdvisor`가 언제 검색하고 어떤 메시지에 원문을 추가하는지 설명합니다. |
+| 3-1 | [파일 출처를 붙이고 토큰 수로 나누기](10-rag/03-01-standard-indexing-extension.md) | `10-03-custom-rag` | 토큰 기준이 청크 크기에 미치는 영향과 검색 결과에 출처가 남는 이유를 설명합니다. |
+| 3-2 | [정책 제목별로 나누고 항목 출처 붙이기](10-rag/03-02-custom-indexing.md) | `10-03-custom-rag` | 토큰 수 분할과 제목 기준 분할의 차이 및 Spring AI `Document`의 공통 역할을 설명합니다. |
+| 4 | [관련 정책만 검색해 답변 만들기](10-rag/04-custom-generation.md) | `10-03-custom-rag` | 직접 검색·생성을 나누면 근거의 범위와 모델 호출 여부를 어디서 정하는지 설명합니다. |
+| 5 | [출처 확인과 답변 보류](10-rag/05-evidence.md) | `10-03-custom-rag` | 출처 ID를 확인하는 검사와 원문에 대한 답변 내용 검증을 구분합니다. |
+| 선택 6 | [상용 RAG의 자료 갱신과 품질 확인](10-rag/06-production-rag.md) | 설계 보충 | 단계별로 오답을 추적하는 이유와 원문을 고쳤을 때 갱신할 자료를 설명합니다. |
+| 선택 7 | [후속 질문을 검색 질문으로 바꾸기](10-rag/07-follow-up-search.md) | `10-03-custom-rag`의 별도 패키지 | 재작성한 검색 질문과 답변에 사용하는 원래 대화·새 근거의 역할을 구분합니다. |
 
 
 [공통 학습 방법](../learning-guide.md) · [전체 교육 계획](../curriculum.md)

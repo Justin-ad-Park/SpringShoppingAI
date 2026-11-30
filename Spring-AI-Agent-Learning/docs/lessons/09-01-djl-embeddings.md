@@ -1,17 +1,12 @@
 # 09 보충 1. DJL 로컬 임베딩: 내 PC에서 한국어 문서를 벡터로 바꾸기
 
+**학습 목표** 로컬 모델을 실행하는 DJL과, 임베딩을 벡터 검색에 연결하는 Spring AI의 역할을 구분하고 `EmbeddingModel`이 두 기능을 연결하는 이유를 설명합니다.
+
 같은 정책 검색을 PC에 설치한 multilingual-e5-small-ko-v2로 실행합니다. DJL이 로컬 모델을 여는 단계, 문장을 벡터로 바꾸는 단계, 그 결과를 Spring AI의 검색에 연결하는 단계로 나눕니다.
 
 선택 읽기 · [실행 환경·저장소·로컬 모델](../curriculum.md#실행-환경저장소로컬-모델)
 
-## 이번 수업의 목표
-
 선수 학습은 [09단원 임베딩과 검색](09-00-embeddings-search.md)입니다.
-
-- 로컬 임베딩 모델을 준비하고 Java 애플리케이션에서 실행합니다.
-- 질문과 문서에 서로 다른 E5 접두어를 붙이는 이유를 설명합니다.
-- DJL로 만든 벡터를 Spring AI의 `SimpleVectorStore`에 연결합니다.
-- 09단원과 같은 정책 문서로 문자열 검색과 벡터 검색을 비교합니다.
 
 ## DJL은 무엇일까?
 
@@ -72,10 +67,10 @@ flowchart LR
 
 | 순서 | 소주제 | 완료 기준 |
 |---|---|---|
-| 09 보충 1-1 | [로컬 모델 준비](09-01-djl-embeddings/01-model-setup.md) | 전용 변환 환경에서 모델 파일을 준비하고 Java 실행 경로를 지정 |
-| 09 보충 1-2 | [DJL로 벡터 생성](09-01-djl-embeddings/02-vectors.md) | 질문·문서 입력, 토큰화·평균 풀링·정규화, 벡터 출력을 연결 |
-| 09 보충 1-3 | [Spring AI에 연결](09-01-djl-embeddings/03-spring-ai.md) | EmbeddingModel 어댑터가 문서와 질문을 구분해 호출하는 방식 이해 |
-| 09 보충 1-4 | [정책 문서 검색](09-01-djl-embeddings/04-search.md) | 09단원과 같은 방식으로 문서 ID·개수·필터·유사도 조건 검증 |
+| 09 보충 1-1 | [로컬 모델 준비](09-01-djl-embeddings/01-model-setup.md) | 로컬 임베딩에 필요한 모델·토크나이저 파일의 역할을 구분합니다. |
+| 09 보충 1-2 | [DJL로 벡터 생성](09-01-djl-embeddings/02-vectors.md) | DJL의 문장 처리 과정과 E5가 질문·문서 입력을 구분하는 이유를 설명합니다. |
+| 09 보충 1-3 | [Spring AI에 연결](09-01-djl-embeddings/03-spring-ai.md) | `EmbeddingModel` 어댑터가 Spring AI의 문서·질문 임베딩 요청을 각각 DJL에 연결하는 방식을 설명합니다. |
+| 09 보충 1-4 | [정책 문서 검색](09-01-djl-embeddings/04-search.md) | 임베딩 모델이 달라져도 벡터 저장소의 역할과 검색 조건이 유지되는 이유를 설명합니다. |
 
 한 Gradle 모듈 안에서 소주제별 패키지와 테스트를 사용합니다.<br>
 소스·테스트의 직접 링크는 [실습 README](../../labs/09-01-djl-embeddings/README.md)에 있습니다.<br>

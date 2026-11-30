@@ -1,12 +1,10 @@
 # 08-1. 기본 제공 Advisor로 요청·응답 로그 남기기
 
+**학습 목표** Spring AI의 `SimpleLoggerAdvisor`가 `ChatClient` 요청과 응답을 어느 시점에 볼 수 있는지 설명합니다.
+
 상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
 
-## 이번 수업의 목표
-
-02단원의 `ChatClient` 호출을 알고 있다면 시작할 수 있습니다.<br>
-Advisor의 내부 구현이나 호출 순서는 아직 몰라도 됩니다.<br>
-기본 제공 기능 하나를 ChatClient에 연결하고 실제 요청·응답 로그를 확인합니다.
+02단원의 `ChatClient` 호출을 알고 있다면 시작할 수 있습니다.
 
 ## 어떤 문제를 해결할까?
 

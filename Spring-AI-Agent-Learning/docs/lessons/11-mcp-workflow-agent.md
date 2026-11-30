@@ -1,16 +1,12 @@
 # 11. MCP 도구를 사용하는 Workflow·Agent·Hybrid
 
+**학습 목표** Spring AI가 MCP 서버의 도구를 직접 호출하거나 모델에 제공하는 경로를 구분하고, 원격 실행 위치와 도구 선택 주체의 관계를 설명합니다.
+
 앱 안의 상품 도구 대신 별도 MCP 서버에 연결합니다. Java가 도구를 직접 지정한 요청을 먼저 실행하고, 같은 서버 도구를 모델이 고르는 요청과 비교합니다.
 
 선택 읽기 · [원격 도구로 옮기기](../curriculum.md#원격-도구로-옮기기)
 
-## 이번 수업의 목표
-
 선수 지식은 04단원의 구조화 응답, 05단원의 도구 호출과 06단원의 세 실행 방식입니다.
-
-- 호스트 애플리케이션·MCP 클라이언트·MCP 서버·모델의 역할을 구분합니다.
-- 모델 없이 원격 도구를 호출한 뒤 같은 도구를 세 실행 방식에 연결합니다.
-- 도구 호출 기록과 금액 결과로 Java의 보장 범위와 모델의 선택 범위를 비교합니다.
 
 ## 개념 먼저 이해하기
 
@@ -73,19 +69,18 @@ MCP로 연결한 같은 도구를 고정 절차에서도, 모델이 선택하는
 `SearchConditions`는 상품 검색 조건과 검증 규칙을 담아 [domain 패키지](../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/domain)에 모았습니다.<br>
 모델 호출과 도구 연결 코드는 기존 단원 패키지에서 읽습니다.
 
-목표는 **외부 서버의 도구를 연결하고, 같은 도구를 사용할 때 Java와 모델의 판단 범위가 어떻게 달라지는지 설명하고 실행하는 것**입니다.<br>
 선수 지식은 04 구조화 응답, 05 도구 호출, 06 세 실행 방식입니다.<br>
 RAG는 MCP의 필수 조건이 아닙니다.
 
 | 순서 | 소수업 | 완료 기준 |
 |---|---|---|
-| 1 | [MCP는 무엇을 연결할까?](11-mcp-workflow-agent/01-connection.md) | 모델·클라이언트·서버의 역할과 실행 위치 구분 |
-| 2 | [모델 없이 MCP 도구 호출](11-mcp-workflow-agent/02-direct-call.md) | MCP 도구 목록을 조회하고 지정한 도구로 배송 정책 받기 |
-| 3 | [Workflow: Java가 순서를 정하기](11-mcp-workflow-agent/03-workflow.md) | 검색 결과 전체의 ID를 계산 도구에 전달 |
-| 4 | [Agent: 모델이 도구 선택하기](11-mcp-workflow-agent/04-agent.md) | 도구 설명·입력 스키마와 실제 호출 기록 연결 |
-| 5 | [Hybrid: Java의 검증 결합](11-mcp-workflow-agent/05-hybrid.md) | 검색 조건·전체 상품 계산·총예산 검증 |
-| 6 | [같은 요청으로 비교하고 테스트하기](11-mcp-workflow-agent/06-compare.md) | 실행 기록으로 세 방식의 보장 범위 설명 |
-| 선택 7 | [원격 도구의 권한과 실패 처리](11-mcp-workflow-agent/07-production-mcp.md) | 도구 발견·실행·업무 성공과 재시도 기준 구분 |
+| 1 | [MCP는 무엇을 연결할까?](11-mcp-workflow-agent/01-connection.md) | MCP 요청을 전달하는 클라이언트와 도구를 실행하는 서버의 역할을 구분합니다. |
+| 2 | [모델 없이 MCP 도구 호출](11-mcp-workflow-agent/02-direct-call.md) | MCP 도구 목록 조회와 애플리케이션의 직접 호출이 각각 반환하는 정보를 구분합니다. |
+| 3 | [Workflow: Java가 순서를 정하기](11-mcp-workflow-agent/03-workflow.md) | 모델의 조건 해석과 Java가 정하는 MCP 도구 호출 순서·인자를 구분합니다. |
+| 4 | [Agent: 모델이 도구 선택하기](11-mcp-workflow-agent/04-agent.md) | 도구 설명을 본 모델의 선택이 Spring AI의 원격 도구 실행으로 이어지는 경로를 설명합니다. |
+| 5 | [Hybrid: Java의 검증 결합](11-mcp-workflow-agent/05-hybrid.md) | 모델의 MCP 도구 선택과 Java의 입력·결과 검증을 구분합니다. |
+| 6 | [같은 요청으로 비교하고 테스트하기](11-mcp-workflow-agent/06-compare.md) | 실제 호출 기록으로 세 방식의 선택과 검증 범위를 설명합니다. |
+| 선택 7 | [원격 도구의 권한과 실패 처리](11-mcp-workflow-agent/07-production-mcp.md) | 도구 발견·실행·업무 완료와 서비스의 권한·재실행 기준을 구분합니다. |
 
 11-2에서 직접 도구를 호출한 뒤, [모델 연결 보충](11-mcp-workflow-agent/02-provider-model.md)에서 제공 Provider로 모델이 도구를 선택하는 최소 구성을 확인합니다.<br>
 11-4는 이 구성을 바탕으로 호출 기록과 상한을 추가합니다.

@@ -1,8 +1,8 @@
 # 09 보충 1-3. DJL 임베딩을 Spring AI에 연결하기
 
-선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
+**학습 목표** `SimpleVectorStore`가 문서와 검색어를 임베딩하는 경로를 구분하고, Spring AI의 `EmbeddingModel`을 구현한 어댑터가 두 요청을 DJL에 어떻게 전달하는지 설명합니다.
 
-**이번 목표:** Spring AI의 `EmbeddingModel`을 구현해 질문과 문서의 임베딩을 DJL 서비스로 연결합니다.
+선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
 
 [DJL 보충으로 돌아가기](../09-01-djl-embeddings.md)
 

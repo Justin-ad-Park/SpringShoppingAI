@@ -1,8 +1,8 @@
 # 08-3. 메모리 Advisor로 후속 대화 연결하기
 
-상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+**학습 목표** `MessageChatMemoryAdvisor`가 이전 메시지 조회·프롬프트 추가·새 메시지 저장을 어느 시점에 처리하고, 요청별 대화 ID가 어떤 기록을 선택하는지 설명합니다.
 
-**이번 목표:** 07단원에서 직접 작성한 이전 메시지 조회·전달·저장을 `MessageChatMemoryAdvisor`로 연결하고, 후속 요청에 대화가 전달되는지 확인합니다.
+상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
 
 이 수업은 `lesson03_memory` 패키지의 [Lesson03MemoryAdvisorChatService](../../../labs/08-00-advisors/src/main/java/com/example/ailearning/l08advisors/lesson03_memory/Lesson03MemoryAdvisorChatService.java)를 읽습니다.<br>
 [08-2](02-registration.md)의 기본 등록에 메모리 기능을 연결하는 수업입니다.

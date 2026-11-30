@@ -1,14 +1,8 @@
 # 10-03-02. 정책 제목별로 나누고 항목 출처 붙이기
 
+**학습 목표** 토큰 수 기준 분할과 정책 제목 기준 분할의 차이를 이해하고, 직접 나눈 조각도 Spring AI에서 본문과 출처 메타데이터를 가진 `Document`로 처리되는 이유를 설명합니다.
+
 상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
-
-**실행 코드·설정·테스트:** [labs/10-03-custom-rag](../../../labs/10-03-custom-rag/README.md).<br>
-`lesson0302_customchunking`에 [정책 로더](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoader.java)와 [단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java)가 있습니다.
-
-**이번 목표:** 폴더의 정책 파일들을 항목별로 나누고, 원문과 출처를 연결해 검색할 수 있도록 적재합니다.
-
-**코드 읽기 안내:** Lesson0302PolicyLoader의 구분자는 이 예제를 위한 단순한 규칙입니다.<br>
-범용 문서 파서나 표준 청킹 알고리즘이라고 생각하지 마세요.
 
 ## 같은 파일을 정책 제목으로 나눠 보기
 
@@ -225,6 +219,8 @@ public Lesson0302PolicySearch(EmbeddingModel embeddingModel) throws IOException 
 
 
 ## 파일 분할 결과 확인하기
+
+[실습 모듈 README](../../../labs/10-03-custom-rag/README.md)의 10-03-02 행에서 `lesson0302_customchunking`의 구현과 테스트를 함께 찾을 수 있습니다.
 
 [Lesson0302PolicyLoaderUnitTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java)는 모델 없이 실제 정책 파일을 읽습니다.<br>
 콘솔에서 두 파일의 여섯 항목 원문과 출처를 확인하고, 개봉 반품의 제한과 예외가 같은 조각에 남는지 검사합니다.

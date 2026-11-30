@@ -1,5 +1,7 @@
 # 01. 환경과 프로젝트 준비
 
+**학습 목표** Spring AI 버전을 맞추는 BOM, 모델 연결 기능을 가져오는 Starter, 모델과 인증 정보를 정하는 실행 설정의 역할을 구분합니다.
+
 저장소 루트에서 Gradle Wrapper로 첫 로컬 테스트를 실행할 상태를 만듭니다. Java와 프로젝트 설정을 확인한 다음, 실제 모델도 호출해 볼 때만 루트 `.env`를 준비합니다.
 
 상세 설명 · [1단원 본문](../book/01-first-model-request.md)
@@ -18,7 +20,7 @@
 [공통 학습 방법](../learning-guide.md)
 
 먼저 [00단원](00-llm-and-spring-ai.md)을 읽으세요.<br>
-이번 목표는 프로젝트를 열고 **실제 API 키 없이 테스트를 통과시키는 것**입니다.<br>
+아래 로컬 테스트에서는 실제 API 키 없이 모델에 보낼 메시지와 앱이 받은 응답을 확인합니다.<br>
 실제 모델 호출은 API 키를 준비한 뒤 [02단원](02-first-call.md)에서 실습할 수 있습니다.
 
 프레임워크 선택 기준이 궁금하다면 선택 읽기 [Spring AI와 LangChain 비교](00-llm-and-spring-ai/01-SpringAIvsLangChain.md)를 참고하세요.

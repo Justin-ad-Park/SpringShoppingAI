@@ -1,8 +1,9 @@
 # 08-5. 두 Advisor의 order와 반환 순서
 
+**학습 목표** Spring AI가 Advisor의 order로 요청 진입 순서를 정하는 방식과, 응답이 돌아올 때 응답 후 처리가 역순이 되는 이유를 설명합니다.
+
 상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
 
-**이번 목표:** 등록한 두 Advisor가 어떤 순서로 진입하고 돌아오는지 예측합니다.<br>
 08-4의 전후 처리 코드는 그대로 두고, Advisor의 개수와 순서 값만 비교합니다.
 
 **실행 코드:** [Lesson05AdvisorOrderChatService](../../../labs/08-00-advisors/src/main/java/com/example/ailearning/l08advisors/lesson05_order/Lesson05AdvisorOrderChatService.java).<br>

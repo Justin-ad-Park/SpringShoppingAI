@@ -1,11 +1,11 @@
 # 05-4. Spy로 실제 도구 호출 순서와 인자 검증하기
 
+**학습 목표** Spring AI가 실제로 실행한 도구의 인자와 순서를 Spy가 남긴 호출 기록으로 확인하는 법과, 답변 문장만으로 확인할 수 있는 범위의 차이를 설명합니다.
+
 선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
 
 [05-3 도구 결과가 모델로 돌아가는 과정](03-loop.md)을 읽은 뒤 보는 **선택 보충**입니다.<br>
 [ToolCallingOpenAiLiveTest](../../../labs/05-00-tool-calling/src/test/java/com/example/ailearning/l05tools/ToolCallingOpenAiLiveTest.java)의 실제 도구 호출 검증 코드를 설명합니다.
-
-**이번 목표:** 실제 도구 실행과 실행 후 호출 기록 검증을 구분하고, `@MockitoSpyBean`·`InOrder`·`toolCallOrder`의 역할을 이해합니다.
 
 ## 1. 답변만 보고 도구 사용을 확인할 수 있을까?
 

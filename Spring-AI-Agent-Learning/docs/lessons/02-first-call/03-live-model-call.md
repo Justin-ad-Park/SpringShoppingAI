@@ -1,5 +1,7 @@
 # 02-3. 실제 모델 호출
 
+**학습 목표** 같은 `ChatClient` 코드가 설정에 따라 실제 OpenAI로 요청을 보내는 방식과, 실제 호출에 쓰이는 인증 정보와 모델 이름이 어느 쪽에 필요한지 구분합니다.
+
 상세 설명 · [1단원 본문](../../book/01-first-model-request.md)
 
 [01단원](../01-setup.md)에서 설명한 저장소 루트 `.env`의 `OPENAI_API_KEY`, `OPENAI_MODEL`을 사용합니다.<br>

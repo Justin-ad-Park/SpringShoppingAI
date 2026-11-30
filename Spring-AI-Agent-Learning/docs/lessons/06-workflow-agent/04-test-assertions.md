@@ -1,11 +1,11 @@
 # 06단원 보충. 테스트 검증 코드 읽기
 
+**학습 목표** Spring AI를 사용하는 흐름에서 최종 응답, 실제 Java 호출, 모델에 전달된 메시지를 각각 검사하면 어떤 동작까지 확인할 수 있는지 설명합니다.
+
 상세 설명 · [4단원 본문](../../book/04-workflow-and-agent.md)
 
 [06단원](../06-workflow-agent.md)의 세 실행 방식을 읽은 뒤, 테스트 검증문이 낯설 때 보는 **선택 보충**입니다.<br>
 [Live 테스트](../../../labs/06-00-workflow-agent/src/test/java/com/example/ailearning/l06decisions/WorkflowAgentOpenAiLiveTest.java), [로컬 테스트](../../../labs/06-00-workflow-agent/src/test/java/com/example/ailearning/l06decisions/WorkflowAgentLocalModelTest.java), [도구 단위 테스트](../../../labs/06-00-workflow-agent/src/test/java/com/example/ailearning/l06decisions/BudgetProductToolsUnitTest.java)를 함께 봅니다.
-
-**이번 목표:** 반환값 검사, 실제 메서드 호출 기록 검사, 모델에 전달된 메시지 검사를 구분합니다.
 
 ## 1. 검증 메서드 지도: 표 순서대로 읽기
 

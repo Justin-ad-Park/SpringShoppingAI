@@ -1,13 +1,11 @@
 # 15. Ollama: 내 PC의 모델로 고객 요청 판단하기
 
+**학습 목표** Spring AI가 로컬 Ollama 모델에서 판단값을 받는 방식을 이해하고, 질문과 입력 필드에 따라 모델에 전달되는 정보와 결과의 의미가 어떻게 달라지는지 설명합니다.
+
 상담 분류의 모델을 로컬 Ollama에 연결한 뒤 의도 선택을 실행합니다. 이어서 고객 메시지 한 건에 여러 기준을 적용하거나 주문 정보까지 입력으로 받는 예제를 실행합니다.
 
 선택 읽기 · [모델의 판단을 별도 기능으로 만들기](../curriculum.md#모델의-판단을-별도-기능으로-만들기)
 
-## 이번 수업의 목표
-
-내 PC에서 Ollama를 실행하고 고객 메시지의 의도·상담원 연결 요청·시급성을 판단합니다.<br>
-모델이 반환한 판단값과 실제 업무 처리를 구분하며, 여러 질문과 주문 정보를 한 요청으로 전달하는 방법까지 익힙니다.<br>
 선수 지식은 04단원의 record·JSON과 생성자 주입입니다.<br>
 14단원의 Jev 예제를 읽었다면 같은 업무를 외부 서비스와 로컬 모델로 처리하는 차이를 비교할 수 있습니다.
 
@@ -107,14 +105,14 @@ Service는 [의도 분류 코드](../../labs/15-00-ollama-decisions/src/main/jav
 
 ## 학습 순서
 
-| 순서 | 소주제 | 실행할 내용 |
+| 순서 | 소주제 | 완료 기준 |
 |---|---|---|
-| 1 | [설치·서버 시작과 중지](15-ollama-decisions/01-install-and-run.md) | Ollama 설치 → 서버 시작 → 모델 다운로드 → decision 지원 확인 |
-| 2 | [Choice: 쇼핑 의도 분류](15-ollama-decisions/02-customer-decisions.md) | 선택지와 설명을 전달하고 항목별 확률 읽기 |
-| 3 | [Yes/No: 상담원 연결 요청](15-ollama-decisions/03-yes-no.md) | 참일 확률을 읽고 Java가 안내 방식 선택 |
-| 4 | [Score: 상담 시급성](15-ollama-decisions/04-score.md) | 연속 점수·대표 단계·서비스 우선순위 구분 |
-| 5 | [여러 질문을 한 번에 보내기](15-ollama-decisions/05-multiple-questions.md) | 한 고객 메시지에 질문 세 개를 한 요청으로 전송 |
-| 6 | [주문 정보와 함께 판단하기](15-ollama-decisions/06-fields-input.md) | 문장 대신 이름 붙은 필드를 입력으로 전달 |
+| 1 | [설치·서버 시작과 중지](15-ollama-decisions/01-install-and-run.md) | Ollama 서버·모델 파일·Spring AI 클라이언트의 역할을 구분합니다. |
+| 2 | [Choice: 쇼핑 의도 분류](15-ollama-decisions/02-customer-decisions.md) | 선택지와 설명으로 판단 범위를 정하는 방식과 선택 결과의 의미를 설명합니다. |
+| 3 | [Yes/No: 상담원 연결 요청](15-ollama-decisions/03-yes-no.md) | 참일 가능성과 Java가 안내 방식을 정하는 기준을 구분합니다. |
+| 4 | [Score: 상담 시급성](15-ollama-decisions/04-score.md) | 연속 점수와 대표 단계가 각각 무엇을 나타내는지 설명합니다. |
+| 5 | [여러 질문을 한 번에 보내기](15-ollama-decisions/05-multiple-questions.md) | 한 요청에서 여러 판단값을 받는 방식과 개별 모델 호출의 차이를 설명합니다. |
+| 6 | [주문 정보와 함께 판단하기](15-ollama-decisions/06-fields-input.md) | 이름 붙은 입력 필드로 전달한 주문 정보가 모델 판단에 어떤 문맥을 더하는지 설명합니다. |
 
 모든 실습은 [15-00-ollama-decisions](../../labs/15-00-ollama-decisions/README.md) 한 모듈에서 실행합니다.<br>
 각 소주제는 해당 Service와 테스트로 연결되며, 기본 세 Service는 뒤 소주제의 코드를 사용하지 않습니다.

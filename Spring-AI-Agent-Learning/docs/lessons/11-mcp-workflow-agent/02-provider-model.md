@@ -1,8 +1,9 @@
 # 11-2 보충. 원격 도구를 모델이 선택하도록 연결하기
 
+**학습 목표** Spring AI의 `SyncMcpToolCallbackProvider`가 MCP 도구를 `ChatClient`에 전달할 수 있는 콜백으로 만드는 역할과, 모델이 도구를 선택한 이후의 원격 호출을 구분합니다.
+
 선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
 
-**이번 목표:** Spring AI가 제공하는 Provider로 MCP 도구를 ChatClient에 연결하고 모델이 필요한 도구를 선택하게 합니다.<br>
 [11-2의 직접 호출](02-direct-call.md)을 배운 뒤, [11-4 Agent 방식](04-agent.md)을 시작하기 전에 읽습니다.
 
 직접 호출에서는 애플리케이션이 `getShippingPolicy`를 지정했습니다.<br>

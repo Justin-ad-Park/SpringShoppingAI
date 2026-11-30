@@ -1,8 +1,9 @@
 # 08-4. Advisor 하나의 요청 전·응답 후 처리
 
+**학습 목표** 한 Advisor에서 `nextCall(...)`이 다음 처리로 요청을 넘기는 시점과, 응답을 받은 뒤 같은 Advisor에서 실행이 이어지는 시점을 설명합니다.
+
 상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
 
-**이번 목표:** `nextCall(...)` 앞과 뒤의 코드가 언제 실행되는지 설명합니다.<br>
 08-1의 기본 로거를 사용해 봤다면, 이제 그와 비슷한 전후 처리를 직접 작성해 봅니다.
 
 **실행 코드:** [Lesson04BeforeAfterChatService](../../../labs/08-00-advisors/src/main/java/com/example/ailearning/l08advisors/lesson04_beforeafter/Lesson04BeforeAfterChatService.java).<br>

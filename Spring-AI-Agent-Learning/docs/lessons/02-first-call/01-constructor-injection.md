@@ -1,5 +1,7 @@
 # 02-1. ChatService 생성자에 OpenAI용 Builder가 전달되기까지
 
+**학습 목표** Spring Boot가 OpenAI Starter와 연결 설정을 바탕으로 OpenAI 모델과 `ChatClient.Builder`를 준비하는 과정과, 그 Builder가 서비스에 주입되는 관계를 설명합니다.
+
 상세 설명 · [1단원 본문](../../book/01-first-model-request.md)
 
 이 문서는 02단원의 다음 문장을 풀어서 설명합니다.

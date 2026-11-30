@@ -1,5 +1,7 @@
 # 2. validate()의 예외가 HTTP 422가 되는 과정
 
+**학습 목표** Spring AI가 객체로 변환한 값도 왜 업무 규칙으로 따로 검증해야 하는지, 그 검증 예외가 예제에서 HTTP 422가 되는 이유를 설명합니다.
+
 상세 설명 · [2단원 본문](../../book/02-messages-and-values.md)
 
 이 사례는 JSON을 `ProductSearchCondition`로 변환한 **다음**에 발생합니다.<br>

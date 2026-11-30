@@ -1,5 +1,7 @@
 # 07-3. YAML로 Redis 또는 InMemory 선택하기
 
+**학습 목표** 애플리케이션의 시작 설정이 Spring AI에서 사용할 대화 저장소를 어떻게 결정하는지, 인메모리와 Redis에서 보관 방식이 어떻게 달라지는지 설명합니다.
+
 선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
 
 별도 앱 [07-03-Redis-Selection](../../../labs/07-03-Redis-Selection/README.md)은 **시작 시 저장소 하나를 선택**합니다.<br>

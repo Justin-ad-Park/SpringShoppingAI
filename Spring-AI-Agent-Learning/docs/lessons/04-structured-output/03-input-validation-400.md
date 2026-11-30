@@ -1,5 +1,7 @@
 # 3. @NotBlank 입력 검증이 HTTP 400이 되는 과정
 
+**학습 목표** Spring MVC가 Controller 메서드 본문 실행과 Spring AI 호출 전에 입력을 검증하는 이유와, 입력 오류가 HTTP 400으로 바뀌는 과정을 설명합니다.
+
 상세 설명 · [2단원 본문](../../book/02-messages-and-values.md)
 
 이 사례는 **Controller의 메서드 본문 실행 전**에 발생합니다.<br>

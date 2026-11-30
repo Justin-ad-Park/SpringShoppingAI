@@ -1,13 +1,14 @@
 # 10-1. 제공되는 Reader·Splitter로 검색 자료 준비하기
 
+**학습 목표** RAG에서 질문을 받기 전에 문서를 적재하는 이유와, Spring AI의 `TextReader`·`TokenTextSplitter`·벡터 저장소가 적재 과정에서 맡는 일을 설명합니다.
+
 상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
 
-**목표:** 문서를 읽고 분할한 뒤 벡터 저장소에 적재합니다.<br>
-09단원의 검색과 연결하며 채팅 답변은 다음 수업에서 만듭니다.
+09단원의 검색을 이어서, 파일에서 읽은 정책을 대화 모델 호출 없이 검색할 수 있는지 로컬 테스트로 확인합니다.
 
 ## 왜 문서를 먼저 준비할까?
 
-“미개봉 반품 기간은?”에 답하려면 모델에 전달할 정책 원문을 먼저 찾을 수 있어야 합니다.<br>
+정책 문의에 답하려면 모델에 전달할 정책 원문을 먼저 찾을 수 있어야 합니다.<br>
 09단원에서는 Java가 짧은 Document를 직접 만들었고, 여기서는 리소스 파일을 읽어 검색 자료로 준비합니다.<br>
 긴 파일 전체를 한 문서로 비교하면 필요한 부분이 묻힐 수 있어 검색할 조각으로 나눕니다.
 
@@ -94,6 +95,8 @@ Spring은 이 `@Bean` 메서드가 반환한 저장소를 빈으로 등록합니
 이 실습은 시작 시 적재하고 프로세스 메모리에 보관하므로 재시작하면 다시 임베딩하며, 실제 API 사용량이 발생합니다.
 
 ## 채팅 없이 적재 검증하기
+
+로컬 테스트는 적재한 문서를 “반품”으로 검색하고, 결과에 반품 기한인 “7일”이 들어 있는지 확인합니다.
 
 [Lesson01PolicyIndexingLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyIndexingLocalModelTest.java)는 `indexing-only` 프로필로 답변용 Service·Controller를 제외합니다.<br>
 고정 임베딩 응답으로 문서 검색을 확인하고 채팅 호출이 없음을 검증합니다.

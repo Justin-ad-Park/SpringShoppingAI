@@ -1,5 +1,7 @@
 # 06. Workflow와 Agent: 다음 행동을 누가 결정할까?
 
+**학습 목표** Spring AI로 자동화 흐름을 구성할 때 애플리케이션이 정할 절차와 모델에 맡길 도구 선택을 구분하고, 두 방식을 결합하는 이유를 설명합니다.
+
 같은 상품 조건에서 Workflow는 Java가 검색과 가격 조회 순서를 정하고, Agent는 모델이 제공된 도구 가운데 고릅니다. Hybrid에서는 두 방식을 한 실행 안에서 나눠 사용합니다.
 
 상세 설명 · [4단원 본문](../book/04-workflow-and-agent.md)
@@ -53,10 +55,10 @@ Agent라는 말은 모델과 도구, 실행 흐름을 결합한 서비스의 동
 
 | 순서 | 소수업 | 완료 기준 |
 |---|---|---|
-| 1 | [Java가 순서를 정하는 Workflow](06-workflow-agent/01-workflow.md) | 모델로 요청 조건을 추출하고, 상품 검색·배송비 계산·예산 검증·답변 생성을 정해진 순서로 연결하는 Workflow를 구현합니다. |
-| 2 | [모델이 다음 도구를 고르는 Agent](06-workflow-agent/02-agent.md) | 모델에 목표와 도구를 제공하고, 모델이 필요한 도구와 인자를 선택해 요청을 처리하는 Agent를 구현합니다. |
-| 3 | [고정 조건과 모델의 도구 선택 결합하기](06-workflow-agent/03-hybrid.md) | 조건 추출·확인은 고정 절차로 실행하고, 모델에는 확정 조건을 지키는 조회 도구를 제공하는 Hybrid 방식을 구현합니다. |
-| 선택 보충 | [테스트 검증 코드 읽기](06-workflow-agent/04-test-assertions.md) | 결과 목록 검사와 Spy 호출 기록 검사를 구분하고, Live 테스트의 검증문을 읽습니다. |
+| 1 | [Java가 순서를 정하는 Workflow](06-workflow-agent/01-workflow.md) | Workflow에서 Spring AI가 쓰이는 단계와 Java가 정하는 실행 순서를 구분합니다. |
+| 2 | [모델이 다음 도구를 고르는 Agent](06-workflow-agent/02-agent.md) | 도구와 인자를 고르는 모델과 실행을 연결하는 Spring AI의 역할을 구분합니다. |
+| 3 | [고정 조건과 모델의 도구 선택 결합하기](06-workflow-agent/03-hybrid.md) | Hybrid에서 Java가 고정할 조건과 모델에 맡길 선택을 구분합니다. |
+| 선택 보충 | [테스트 검증 코드 읽기](06-workflow-agent/04-test-assertions.md) | 응답, 실제 호출 기록, 모델에 전달한 메시지가 각각 확인해 주는 범위를 설명합니다. |
 
 1~3은 `06-00-workflow-agent`를 사용합니다.<br>
 실행 제한을 확인하려면 [05 보충 5: 도구 호출 횟수 제한](05-tool-calling/05-tool-call-limits.md)과 [02 보충 5: 모델 요청 타임아웃과 재시도](02-first-call/05-model-timeout-retry.md)를 참고하세요.<br>

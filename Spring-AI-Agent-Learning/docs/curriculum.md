@@ -1,6 +1,6 @@
 # Spring AI 실습서 목차
 
-Java로 Spring 애플리케이션을 만들어 본 개발자를 위한 실습서입니다. 같은 쇼핑 상담을 좁은 문제부터 구현해 봅니다.
+Java로 Spring 애플리케이션을 만들어 본 개발자를 위한 실습서입니다. 한 쇼핑 상담을 예로 삼아 Spring AI가 모델을 호출하고, 도구·메모리·검색을 연결하는 방식을 배웁니다.
 
 > **고객** “배송비 포함 3만원 이하 음료를 추천하고 미개봉 반품 기간도 알려줘.”
 >
@@ -10,14 +10,14 @@ Java로 Spring 애플리케이션을 만들어 본 개발자를 위한 실습서
 
 ## 처음 읽는 순서
 
-1. [모델에 질문 한 번 보내기](book/01-first-model-request.md) — HTTP 200과 모델에 전달된 질문 한 건을 확인합니다.
-2. [메시지를 바꾸고 Java 값으로 받기](book/02-messages-and-values.md) — 실제로 전송된 시스템 지시와 응답을 변환한 record를 읽습니다.
-3. [상품 도구를 실행하기](book/03-product-tools.md) — 직접 Java로 조회하는 경우와 모델이 같은 도구를 요청하는 경우를 비교합니다.
-4. [다음 일을 누가 결정하는가](book/04-workflow-and-agent.md) — 같은 금액 조건에서 Workflow, Agent, Hybrid가 처리하는 범위를 나눠 봅니다.
-5. [후속 질문을 기억하고 호출을 관찰하기](book/05-memory-and-advisors.md) — 다음 모델 요청이 이전 대화를 받는 경로와 Advisor가 저장하는 시점을 확인합니다.
-6. [질문에 맞는 정책을 찾기](book/06-policy-search.md) — “운송 요금”을 문자열과 벡터로 각각 검색합니다.
-7. [정책을 근거로 답하거나 보류하기](book/07-grounded-answers.md) — 검색, 생성, 출처 확인 각각이 실패하는 경우를 실행합니다.
-8. [쇼핑 상담 한 건을 끝까지 검증하기](book/08-complete-counsel.md) — 상품과 반품 안내를 확인하고, 올바른 값과 빠짐없는 답변을 구분합니다.
+1. [모델에 질문 한 번 보내기](book/01-first-model-request.md) — 질문과 응답이 Spring AI의 `ChatClient`를 거치는 흐름을 이해합니다.
+2. [메시지를 바꾸고 Java 값으로 받기](book/02-messages-and-values.md) — Spring AI가 시스템 메시지를 적용하는 방식과 모델 응답을 Java 값으로 변환하는 방식을 이해합니다.
+3. [상품 도구를 실행하기](book/03-product-tools.md) — 모델의 도구 요청, 애플리케이션의 실행, 결과의 재전달을 구분합니다.
+4. [다음 일을 누가 결정하는가](book/04-workflow-and-agent.md) — Workflow·Agent·Hybrid에서 실행 순서와 업무 규칙을 정하는 주체를 비교합니다.
+5. [후속 질문을 기억하고 호출을 관찰하기](book/05-memory-and-advisors.md) — 이전 메시지를 다음 요청에 넣는 방식과 Advisor가 조회·저장을 처리하는 시점을 이해합니다.
+6. [질문에 맞는 정책을 찾기](book/06-policy-search.md) — 임베딩과 벡터 저장소가 관련 문서를 찾는 데 각각 하는 일을 이해합니다.
+7. [정책을 근거로 답하거나 보류하기](book/07-grounded-answers.md) — 검색 원문이 모델 입력에 들어가는 방식과 검색 실패·출처 오류의 처리 기준을 구분합니다.
+8. [쇼핑 상담 한 건을 끝까지 검증하기](book/08-complete-counsel.md) — 상담 흐름에서 모델·도구·메모리가 하는 일과, 값의 정확성 및 필요한 결과의 누락 여부가 어떻게 다른지 이해합니다.
 
 ## 더 읽기
 
