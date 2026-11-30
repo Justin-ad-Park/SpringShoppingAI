@@ -1,29 +1,30 @@
-# 10-3. 문서를 읽고 검색 준비하기
+# 10-03-02. 정책 제목별로 나누고 항목 출처 붙이기
 
 상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
 
 **실행 코드·설정·테스트:** [labs/10-03-custom-rag](../../../labs/10-03-custom-rag/README.md).<br>
-저장소 루트에서 해당 README의 명령으로 실행합니다.
+`lesson0302_customchunking`에 [정책 로더](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoader.java)와 [단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java)가 있습니다.
 
 **이번 목표:** 폴더의 정책 파일들을 항목별로 나누고, 원문과 출처를 연결해 검색할 수 있도록 적재합니다.
 
-**코드 읽기 안내:** Lesson03PolicyLoader의 구분자는 이 예제를 위한 단순한 규칙입니다.<br>
+**코드 읽기 안내:** Lesson0302PolicyLoader의 구분자는 이 예제를 위한 단순한 규칙입니다.<br>
 범용 문서 파서나 표준 청킹 알고리즘이라고 생각하지 마세요.
 
-## 왜 직접 구현할까?
+## 같은 파일을 정책 제목으로 나눠 보기
 
-10-1·2에서는 제공 기능으로 RAG를 실행했습니다.<br>
-여기서는 `policies/`의 Markdown 파일을 읽어 제목을 정책 ID로 쓰고 출처 위치를 고정하는 규칙을 직접 구현합니다.<br>
-다음 수업에서는 근거가 없을 때 생성 생략과 출처 검증도 추가합니다.<br>
-표준 기능 사용에 이 파서 구현이 필수인 것은 아닙니다.
+[10-03-01](03-01-standard-indexing-extension.md)에서는 같은 반품 정책 파일을 토큰 수로 나누고 모든 청크에 파일 경로를 남겼습니다.<br>
+이번에는 `## return-opened`를 경계로 삼아 개봉 반품 제한과 불량·오배송 예외를 한 청크로 보관합니다.<br>
+검색 결과에서 `return-opened`라는 ID와 `policies/return-policies.md#return-opened`라는 출처를 바로 확인할 수 있습니다.
 
-## 검색과 생성은 다른 작업이다
+| 10-03-01에서 맡긴 작업 | 10-03-02의 코드 |
+|---|---|
+| `TextReader`가 파일을 읽음 | `loadPolicyFile()`이 파일을 UTF-8 문자열로 읽음 |
+| `TokenTextSplitter.apply(...)`가 토큰 수를 기준으로 문서를 나눔 | `extractPolicySections()`가 `##` 제목에서 문자열을 나눔 |
+| `TextReader`에서 지정한 파일 경로를 청크마다 유지 | `createPolicyDocument()`가 제목별 ID·본문·출처를 담은 `Document`를 생성 |
 
-09는 관련 문서를 찾아 반환했습니다.<br>
-RAG(Retrieval Augmented Generation)는 이 문서를 참고 자료로 모델에 전달해 답변을 생성하는 방식입니다.<br>
-모델을 새로 학습시키는 것이 아닙니다.<br>
-이번 호출의 컨텍스트에 자료를 추가합니다.<br>
-“찾은 문서가 있다”, “답변을 만들었다”, “답변의 주장이 사실이다”는 서로 다른 확인 사항입니다.
+`extractPolicySections()`는 분할 단계에서 Splitter와 같은 역할을 합니다.<br>
+반환값은 아직 `List<String>`이므로, `createPolicyDocument()`까지 실행한 뒤에야 저장할 `List<Document>`가 됩니다.<br>
+그 목록을 임베딩해 저장하는 것은 [10-1](01-standard-indexing.md)과 같은 `SimpleVectorStore.add(...)`입니다.
 
 ## 먼저 문서를 읽고 나누기
 
@@ -76,7 +77,7 @@ flowchart LR
 상품별로 별도 안내된 반품 제한 조건이 있으면 그 조건도 함께 확인합니다.
 ```
 
-`Lesson03PolicyLoader`는 이 부분을 다음 값을 가진 Document 하나로 만듭니다.
+`Lesson0302PolicyLoader`는 이 부분을 다음 값을 가진 Document 하나로 만듭니다.
 
 | Document의 값 | 변환 결과 | 원문에서 가져온 부분 |
 |---|---|---|
@@ -89,7 +90,7 @@ flowchart LR
 
 ## 문서를 읽고 Document 목록 만들기
 
-다음은 [Lesson03PolicyLoader.java](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicyLoader.java)의 전체 코드입니다.<br>
+다음은 [Lesson0302PolicyLoader.java](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoader.java)의 전체 코드입니다.<br>
 먼저 `loadDocuments()`에서 파일 찾기 → 파일별 정책 읽기 → 결과 합치기 순서를 읽습니다.<br>
 세부 규칙은 아래 메서드에서 각각 확인합니다.
 
@@ -102,7 +103,7 @@ flowchart LR
 | `getPolicySourcePath()` | 출처로 쓸 `policies/` 기준 파일 경로 추출 |
 
 ```java
-package com.example.ailearning.l10rag.lesson03_indexing;
+package com.example.ailearning.l10rag.lesson0302_customchunking;
 
 import org.springframework.ai.document.Document;
 import org.springframework.core.io.Resource;
@@ -116,10 +117,10 @@ import java.util.List;
 import java.util.Map;
 
 /** policies/의 Markdown 파일을 읽고 ## 항목별 ID·원문·출처를 부여한다. */
-public final class Lesson03PolicyLoader {
+public final class Lesson0302PolicyLoader {
     private static final String POLICY_RESOURCE_PATTERN = "classpath*:policies/**/*.md";
 
-    private Lesson03PolicyLoader() {}
+    private Lesson0302PolicyLoader() {}
 
     public static List<Document> loadDocuments() throws IOException {
         var documents = new ArrayList<Document>();
@@ -203,18 +204,18 @@ public final class Lesson03PolicyLoader {
 
 ## 만든 문서를 벡터 저장소에 적재하기
 
-다음은 [Lesson03PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicySearch.java)의 생성자 발췌입니다.<br>
+다음은 [Lesson0302PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java)의 생성자 발췌입니다.<br>
 서버 시작 시 Spring이 이 객체를 만들면서 정책 문서를 적재합니다.
 
 ```java
-public Lesson03PolicySearch(EmbeddingModel embeddingModel) throws IOException {
+public Lesson0302PolicySearch(EmbeddingModel embeddingModel) throws IOException {
     policyVectorStore = SimpleVectorStore.builder(embeddingModel)
             .build();
-    policyVectorStore.add(Lesson03PolicyLoader.loadDocuments());
+    policyVectorStore.add(Lesson0302PolicyLoader.loadDocuments());
 }
 ```
 
-`Lesson03PolicyLoader.loadDocuments()`는 파일을 읽어 위 표처럼 ID·본문·출처를 담은 문서 목록을 만듭니다.<br>
+`Lesson0302PolicyLoader.loadDocuments()`는 파일을 읽어 위 표처럼 ID·본문·출처를 담은 문서 목록을 만듭니다.<br>
 각 `##` 정책 ID는 전체 정책 파일에서 중복되지 않게 작성합니다.<br>
 그 목록을 받은 `add(...)`가 연결된 임베딩 모델로 본문을 벡터로 바꾸어 저장합니다.<br>
 문서 목록 만들기와 임베딩·저장은 서로 다른 단계입니다.
@@ -225,14 +226,14 @@ public Lesson03PolicySearch(EmbeddingModel embeddingModel) throws IOException {
 
 ## 파일 분할 결과 확인하기
 
-[Lesson03PolicyLoaderUnitTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicyLoaderUnitTest.java)는 모델 없이 실제 정책 파일을 읽습니다.<br>
+[Lesson0302PolicyLoaderUnitTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java)는 모델 없이 실제 정책 파일을 읽습니다.<br>
 콘솔에서 두 파일의 여섯 항목 원문과 출처를 확인하고, 개봉 반품의 제한과 예외가 같은 조각에 남는지 검사합니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson03PolicyLoaderUnitTest'
+./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson0302*UnitTest'
 ```
 
-[JAR 호환성 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicyJarLoadingUnitTest.java)는 보조 검증용입니다.<br>
+[JAR 호환성 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyJarLoadingUnitTest.java)는 보조 검증용입니다.<br>
 JAR 안의 하위 폴더를 포함해 `.md`만 읽고, 파일 이름이 같아도 원본 경로를 구분하는지 확인합니다.
 
 ## 확인 질문
@@ -249,4 +250,4 @@ RAG 검색 전에 문서를 읽고 분할·임베딩해 저장해야 하는 이�
 
 </details>
 
-[이전](02-standard-advisor.md) · [다음](04-custom-generation.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)
+[이전: 같은 파일을 토큰 수로 나누기](03-01-standard-indexing-extension.md) · [다음: 검색한 정책으로 답변하기](04-custom-generation.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)

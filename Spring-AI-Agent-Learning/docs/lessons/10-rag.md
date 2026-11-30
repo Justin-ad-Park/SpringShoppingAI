@@ -44,7 +44,8 @@ RAG의 검색에는 키워드 검색 등도 쓸 수 있으며, 이 교재에서�
 Spring AI는 검색 결과를 요청에 포함하도록 직접 구성하거나, Advisor로 연결하는 방법을 제공합니다.
 
 긴 정책 파일을 사용하더라도 원본 전체를 모델에 보낼 필요는 없습니다.<br>
-[10-3](10-rag/03-custom-indexing.md)에서는 정책 항목별로 나누어 저장하고, [10-4](10-rag/04-custom-generation.md)에서는 질문과 관련된 항목만 검색해 채팅 모델에 전달합니다.<br>
+[10-03-01](10-rag/03-01-standard-indexing-extension.md)에서는 여러 정책이 든 파일에 표준 Splitter를 적용합니다.<br>
+[10-03-02](10-rag/03-02-custom-indexing.md)에서는 같은 파일을 제목별로 나눠 저장하고, [10-4](10-rag/04-custom-generation.md)에서는 질문과 관련된 항목만 검색해 채팅 모델에 전달합니다.<br>
 모델은 전달받은 원문에서 질문에 필요한 답변을 작성합니다.
 
 자료를 전달하는 것은 모델 자체를 새로 학습시키는 작업과 다릅니다.<br>
@@ -88,7 +89,8 @@ Splitter도 임베딩 모델이 아니며 문서를 조각으로 나눕니다.<b
 |---|---|---|---|
 | 1 | [표준 Reader·Splitter로 적재](10-rag/01-standard-indexing.md) | `10-00-rag-advisor` | 채팅 없이 읽기·분할·임베딩 적재 확인 |
 | 2 | [QuestionAnswerAdvisor로 답하기](10-rag/02-standard-advisor.md) | `10-00-rag-advisor` | 질문·검색 원문·답변 생성 연결 |
-| 3 | [제목 기반 ID와 출처로 직접 적재](10-rag/03-custom-indexing.md) | `10-03-custom-rag` | 직접 구현할 적재 규칙 구분 |
+| 3-1 | [파일 출처를 붙이고 토큰 수로 나누기](10-rag/03-01-standard-indexing-extension.md) | `10-03-custom-rag` | 같은 정책에서 청크 크기만 바꾸고 조각과 파일 출처 확인 |
+| 3-2 | [정책 제목별로 나누고 항목 출처 붙이기](10-rag/03-02-custom-indexing.md) | `10-03-custom-rag` | 조건과 예외를 한 청크에 담고 제목을 ID로 사용 |
 | 4 | [관련 정책만 검색해 답변 만들기](10-rag/04-custom-generation.md) | `10-03-custom-rag` | 여러 정책 중 검색한 항목만 전달하고 질문에 필요한 답변 생성 |
 | 5 | [출처 확인과 답변 보류](10-rag/05-evidence.md) | `10-03-custom-rag` | 업무 규칙으로 출처 ID·보류 검증 |
 | 선택 6 | [상용 RAG의 자료 갱신과 품질 확인](10-rag/06-production-rag.md) | 설계 보충 | 실패 단계 구분과 개선 대상 판단 |

@@ -1,0 +1,60 @@
+# 10-03-01. 파일 출처를 붙이고 토큰 수로 나누기
+
+상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
+
+한 파일에 미개봉 반품, 개봉 반품, 환불 정책이 들어 있다고 합시다.<br>
+같은 파일을 800토큰과 120토큰 기준으로 나누면 청크 수는 어떻게 바뀔까요? 각 청크에서 원본 파일도 찾을 수 있을까요?
+
+## 10-1의 읽기와 분할을 다시 사용하기
+
+[10-1](01-standard-indexing.md)에서는 `TextReader`가 `return-policy.txt`를 읽고, `TokenTextSplitter`가 나눈 조각을 벡터 저장소에 넣었습니다.<br>
+이번에는 입력을 [return-policies.md](../../../labs/10-03-custom-rag/src/main/resources/policies/return-policies.md)로 바꿉니다.<br>
+`TextReader`로 Markdown의 글자와 줄바꿈을 그대로 읽고, 각 청크에서 원본 파일을 확인할 수 있도록 경로를 추가합니다.
+
+[Lesson0301StandardPolicyChunkLoader](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoader.java)의 전체 메서드입니다.
+
+```java
+public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
+    var policyReader = new TextReader(new ClassPathResource(policyPath));
+    policyReader.getCustomMetadata().put("sourcePath", policyPath);
+    List<Document> policyDocuments = policyReader.get();
+
+    var policySplitter = TokenTextSplitter.builder()
+            .withChunkSize(chunkSize)
+            .withMinChunkSizeChars(40)
+            .build();
+    return policySplitter.apply(policyDocuments);
+}
+```
+
+- `getCustomMetadata().put("sourcePath", policyPath)`는 읽은 문서에 클래스패스 기준 경로를 추가합니다.
+- `TextReader`가 기본으로 넣는 `source`에는 파일 이름이 담깁니다. Splitter는 원문의 메타데이터를 청크에 복사합니다.
+- `withChunkSize(chunkSize)`는 한 청크의 목표 토큰 수를 지정합니다.
+- `withMinChunkSizeChars(40)`은 앞쪽에서 잘라 너무 짧아지는 것을 피하면서 문장부호로 경계를 조정할 기준입니다. 이 비교에서는 두 호출 모두 40으로 맞춥니다.
+
+## 같은 파일에서 설정 하나만 바꿔 보기
+
+저장소 루트에서 아래 명령을 실행합니다. 읽기와 분할만 수행하므로 API 키가 필요 없습니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson0301StandardPolicyChunkLoaderUnitTest'
+```
+
+[단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java)는 같은 파일에서 목표 토큰 수만 바꿉니다.
+
+| 목표 크기 | 콘솔에서 볼 값 |
+|---|---|
+| 800토큰 | 청크 1개. 이 청크에는 미개봉 반품, 개봉 반품, 환불 제목이 모두 들어 있습니다. |
+| 120토큰 | 청크 5개. 출력된 조각마다 `policies/return-policies.md` 경로가 표시됩니다. |
+
+120토큰으로 나눈 콘솔 출력에서 두 번째 청크는 `## return-opened`로 끝나고, 세 번째 청크는 “개봉한 상품은 단순 변심으로 반품할 수 없습니다”로 시작합니다.<br>
+이 정책의 고객센터 접수 안내는 네 번째 청크에 있습니다.<br>
+토큰 수를 기준으로 나누면 원문의 제목, 본문, 접수 안내가 각각 다른 조각에 놓일 수 있습니다.
+
+## 다음 단계에서 제목 경계를 쓰는 이유
+
+파일 경로만으로도 어떤 문서를 검색했는지 알 수 있습니다.<br>
+쇼핑 상담에서 **어느 정책 항목을 근거로 답했는지** 표시하려면 `return-opened` 같은 항목 ID가 필요합니다.<br>
+[10-03-02](03-02-custom-indexing.md)에서는 같은 파일을 `##` 제목별로 나누고, 각 제목을 ID로 지정해 조건과 예외를 같은 청크에 넣습니다. 이후 임베딩하고 저장하는 순서는 10-1에서 배운 흐름과 같습니다.
+
+[이전: Advisor로 답하기](02-standard-advisor.md) · [다음: 제목을 기준으로 나누기](03-02-custom-indexing.md) · [단원 목차](../10-rag.md)

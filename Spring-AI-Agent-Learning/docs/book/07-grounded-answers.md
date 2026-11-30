@@ -38,7 +38,7 @@ return verifyCitations(unverifiedAnswer, retrievedPolicies);
 | JSON 형식은 맞고 인용 ID가 비거나 실제 검색 목록에 없음 → `INVALID_CITATION` | Java가 모델이 붙인 인용을 검색 결과와 대조합니다. |
 | 텍스트가 응답 객체로 변환되지 않음 → HTTP 500 | 구조화 응답 변환이 실패하고 Controller에서 요청 실패로 처리됩니다. |
 
-[정책 문서 분할](../lessons/10-rag/03-custom-indexing.md) · [관련 항목을 넣어 생성하기](../lessons/10-rag/04-custom-generation.md) · [출처 검사](../lessons/10-rag/05-evidence.md)
+[같은 정책을 토큰 수로 나누기](../lessons/10-rag/03-01-standard-indexing-extension.md) · [제목별로 나누고 출처 붙이기](../lessons/10-rag/03-02-custom-indexing.md) · [관련 항목을 넣어 생성하기](../lessons/10-rag/04-custom-generation.md) · [출처 검사](../lessons/10-rag/05-evidence.md)
 
 [표준 Advisor 실습 실행 안내](../../labs/10-00-rag-advisor/README.md) · [직접 구성한 RAG 실습 실행 안내](../../labs/10-03-custom-rag/README.md)
 

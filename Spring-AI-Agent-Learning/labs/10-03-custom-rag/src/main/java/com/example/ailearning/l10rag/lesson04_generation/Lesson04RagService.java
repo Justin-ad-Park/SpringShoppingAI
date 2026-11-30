@@ -1,6 +1,6 @@
 package com.example.ailearning.l10rag.lesson04_generation;
 
-import com.example.ailearning.l10rag.lesson03_indexing.Lesson03PolicySearch;
+import com.example.ailearning.l10rag.lesson0302_customchunking.Lesson0302PolicySearch;
 import com.example.ailearning.l10rag.policy.PolicySearchResult;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -15,9 +15,9 @@ public class Lesson04RagService {
     public record UnverifiedAnswer(Boolean answerable, String answer, List<String> sourceIds) {}
     public record Reply(String status, String answer, List<PolicySearchResult> sources) {}
     private final ChatClient chatClient;
-    private final Lesson03PolicySearch policySearch;
+    private final Lesson0302PolicySearch policySearch;
 
-    public Lesson04RagService(ChatClient.Builder builder, Lesson03PolicySearch policySearch) {
+    public Lesson04RagService(ChatClient.Builder builder, Lesson0302PolicySearch policySearch) {
         this.chatClient = builder.build();
         this.policySearch = policySearch;
     }

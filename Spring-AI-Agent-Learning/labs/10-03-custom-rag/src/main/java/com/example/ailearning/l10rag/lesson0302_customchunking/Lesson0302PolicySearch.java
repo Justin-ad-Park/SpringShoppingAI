@@ -1,4 +1,4 @@
-package com.example.ailearning.l10rag.lesson03_indexing;
+package com.example.ailearning.l10rag.lesson0302_customchunking;
 
 import com.example.ailearning.l10rag.policy.PolicySearchResult;
 
@@ -11,13 +11,13 @@ import org.springframework.stereotype.Service;
 
 /** 시작할 때 정책 항목별 원문을 적재하고, 질문과 가까운 항목만 검색한다. */
 @Service
-public class Lesson03PolicySearch {
+public class Lesson0302PolicySearch {
     private final SimpleVectorStore policyVectorStore;
 
-    public Lesson03PolicySearch(EmbeddingModel embeddingModel) throws IOException {
+    public Lesson0302PolicySearch(EmbeddingModel embeddingModel) throws IOException {
         policyVectorStore = SimpleVectorStore.builder(embeddingModel)
                 .build();
-        policyVectorStore.add(Lesson03PolicyLoader.loadDocuments());
+        policyVectorStore.add(Lesson0302PolicyLoader.loadDocuments());
     }
 
     public List<PolicySearchResult> searchPolicies(String question) {

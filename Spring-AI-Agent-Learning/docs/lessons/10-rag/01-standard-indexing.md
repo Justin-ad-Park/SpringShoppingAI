@@ -11,22 +11,29 @@
 09단원에서는 Java가 짧은 Document를 직접 만들었고, 여기서는 리소스 파일을 읽어 검색 자료로 준비합니다.<br>
 긴 파일 전체를 한 문서로 비교하면 필요한 부분이 묻힐 수 있어 검색할 조각으로 나눕니다.
 
-조각을 청크(chunk)라고 부릅니다.<br>
-`TokenTextSplitter`는 모델이 텍스트를 처리하는 단위인 토큰 수를 기준으로 문서를 나눕니다.<br>
-토큰은 글자 수와 정확히 같지는 않습니다.<br>
-적절한 조각 크기는 정책의 문맥을 유지하면서 필요한 부분을 찾도록 정해야 합니다.
-
 ## 읽기·분할·적재 역할 연결하기
 
 | 기능 | 제공되는 클래스 | 결과 |
 |---|---|---|
 | 파일 읽기 | `TextReader` | 본문을 담은 `Document` 목록 |
-| 분할 | `TokenTextSplitter` | 검색할 문서 조각 목록 |
+| 분할 | `TokenTextSplitter` | 토큰 수를 기준으로 나눈 검색용 `Document` 목록 |
 | 임베딩·저장 | `SimpleVectorStore` | 질문으로 검색할 수 있는 자료 |
 
-분할은 문장을 요약하는 작업이 아닙니다.<br>
-원문이 짧으면 한 조각일 수도 있습니다.<br>
-`add()`에서 문서 임베딩 API를 호출합니다.
+## TokenTextSplitter는 왜 쓰고, 어디에 연결할까?
+
+반품 기한과 배송비가 한 파일에 있어도, 반품을 묻는 질문에는 반품에 관한 부분을 따로 찾고 싶습니다.<br>
+검색 대상으로 쓰는 원문의 조각을 **청크(chunk)**라고 합니다.<br>
+`TokenTextSplitter`는 파일을 읽은 뒤, 임베딩하기 전에 문서 본문을 검색할 크기의 청크로 나눕니다.
+
+Spring AI 2.1.0에서 `builder().build()`의 목표 크기는 **청크당 800토큰**입니다.<br>
+토큰은 토크나이저가 텍스트를 나눈 단위로, 한 토큰의 길이는 글자 수로 고정돼 있지 않습니다.<br>
+원문이 목표 크기 이내면 보통 한 조각으로 남고, 더 길면 목표 크기 안의 적절한 문장부호를 찾아 경계를 앞당길 수 있습니다.<br>
+청크에는 원문 텍스트가 담기며 토큰 수 계산과 분할은 Java에서 실행됩니다.
+
+이 예제에서 `policyReader.get()`은 파일을 담은 `List<Document>`를 반환합니다.<br>
+`policySplitter.apply(policyDocuments)`는 청크의 `List<Document>`를 만들고, `policyVectorStore.add(policyChunks)`가 청크를 임베딩해 저장합니다.<br>
+청크 목표 크기를 바꿀 때는 빌더에서 `.withChunkSize(...)`를 사용합니다.<br>
+청크가 작으면 답에 가까운 부분을 따로 검색할 수 있지만, 조건과 예외가 서로 다른 청크에 놓일 수도 있습니다. [Spring AI 문서 분할 안내](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html)
 
 ## 실행 코드
 
@@ -36,6 +43,7 @@
 ```java
 package com.example.ailearning.l10advisor.lesson01_indexing;
 
+import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -43,6 +51,7 @@ import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import java.util.List;
 
 /** 표준 Reader·Splitter로 검색 자료를 준비한다. 채팅 모델은 호출하지 않는다. */
 @Configuration(proxyBeanMethods = false)
@@ -52,20 +61,23 @@ public class Lesson01PolicyDocumentIndexer {
         var policyReader = new TextReader(new ClassPathResource("return-policy.txt"));
         var policySplitter = TokenTextSplitter.builder()
                 .build();
+        List<Document> policyDocuments = policyReader.get();
+        List<Document> policyChunks = policySplitter.apply(policyDocuments);
+
         var policyVectorStore = SimpleVectorStore.builder(embeddingModel)
                 .build();
-        policyVectorStore.add(policySplitter.apply(policyReader.get()));
+        policyVectorStore.add(policyChunks);
         return policyVectorStore;
     }
 }
 ```
 
-## 중첩 호출을 안쪽부터 읽기
+## 원문 파일에서 벡터 저장소까지
 
 `new ClassPathResource("return-policy.txt")`는 애플리케이션의 클래스패스에서 정책 파일을 찾습니다.<br>
 원문은 [src/main/resources/return-policy.txt](../../../labs/10-00-rag-advisor/src/main/resources/return-policy.txt)에 있습니다.
 
-`policyVectorStore.add(policySplitter.apply(policyReader.get()))`는 다음 데이터를 순서대로 전달합니다.
+`policyDocuments`와 `policyChunks`에 각각 어떤 데이터가 들어오는지 확인합니다.
 
 | 순서 | 호출 | 입력 → 출력 또는 처리 |
 |---|---|---|
@@ -112,3 +124,5 @@ Spring은 이 `@Bean` 메서드가 반환한 저장소를 빈으로 등록합니
 </details>
 
 [목차](../10-rag.md) · [다음: Advisor로 답하기](02-standard-advisor.md)
+
+같은 Reader와 Splitter를 여러 항목이 들어 있는 Markdown 정책에 적용해 보려면 [10-03-01. 파일 출처를 붙이고 토큰 수로 나누기](03-01-standard-indexing-extension.md)를 읽으세요.

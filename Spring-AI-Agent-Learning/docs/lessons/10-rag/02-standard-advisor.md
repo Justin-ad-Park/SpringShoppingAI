@@ -140,4 +140,4 @@ Advisor는 검색과 문맥 전달을 조합합니다.<br>
 
 보충: [공식 RAG API](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html).
 
-[이전](01-standard-indexing.md) · [다음: 직접 적재 규칙 만들기](03-custom-indexing.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)
+[이전](01-standard-indexing.md) · [다음: 표준 Splitter로 여러 정책이 든 파일 나누기](03-01-standard-indexing-extension.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)

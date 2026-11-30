@@ -1,7 +1,7 @@
 package com.example.ailearning.l10rag.lesson04_generation;
 
 import com.example.ailearning.testsupport.output.TestNamePrinter;
-import com.example.ailearning.l10rag.lesson03_indexing.Lesson03PolicySearch;
+import com.example.ailearning.l10rag.lesson0302_customchunking.Lesson0302PolicySearch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
@@ -22,7 +22,7 @@ class Lesson04RagOpenAiLiveTest {
     }
 
     @Autowired Lesson04RagService service;
-    @Autowired Lesson03PolicySearch policySearch;
+    @Autowired Lesson0302PolicySearch policySearch;
 
     @Test
     @Timeout(180)

@@ -17,8 +17,8 @@
 
 ## 최초 검토에서 반영한 내용
 
-- [05-2 도구 등록](../../Spring-AI-Agent-Learning/docs/lessons/05-tool-calling/02-tools.md): 제목을 `확인 질문`으로 바꾸고 `.tools(tools)` 등록 위치를 설명하는 기본 접힘 해설을 추가했습니다.
-- [05 보충 5 호출 제한](../../Spring-AI-Agent-Learning/docs/lessons/05-tool-calling/05-tool-call-limits.md): 질문별 접기를 하나의 `해설`로 합치고 답 1·2·3번을 질문 번호에 대응시켰습니다.
+- 05-2 도구 등록: 제목을 `확인 질문`으로 바꾸고 `.tools(tools)` 등록 위치를 설명하는 기본 접힘 해설을 추가했습니다.
+- 05 보충 5 호출 제한: 질문별 접기를 하나의 `해설`로 합치고 답 1·2·3번을 질문 번호에 대응시켰습니다.
 - 작성 규칙·검토 기준·단원 및 보충 템플릿에 같은 형식을 반영했습니다.
 
 ## 최초 검토 당시 개선 사항
@@ -53,45 +53,45 @@
 
 | 문서·위치 | 확인한 항목 |
 |---|---|
-| [00-llm-and-spring-ai/01-prompt-and-messages.md](../../Spring-AI-Agent-Learning/docs/lessons/00-llm-and-spring-ai/01-prompt-and-messages.md) | 354행: 해설 표제 |
-| [00-llm-and-spring-ai.md](../../Spring-AI-Agent-Learning/docs/lessons/00-llm-and-spring-ai.md) | 145행: 해설 표제 |
-| [01-setup.md](../../Spring-AI-Agent-Learning/docs/lessons/01-setup.md) | 181행: 번호 대응 |
-| [02-first-call/01-constructor-injection.md](../../Spring-AI-Agent-Learning/docs/lessons/02-first-call/01-constructor-injection.md) | 204행: 해설 표제, 번호 대응 |
-| [02-first-call/04-multiple-models.md](../../Spring-AI-Agent-Learning/docs/lessons/02-first-call/04-multiple-models.md) | 359행: 해설 표제, 번호 대응 |
-| [02-first-call/05-model-timeout-retry.md](../../Spring-AI-Agent-Learning/docs/lessons/02-first-call/05-model-timeout-retry.md) | 165행: 접힌 답 없음 |
-| [02-first-call.md](../../Spring-AI-Agent-Learning/docs/lessons/02-first-call.md) | 186행: 해설 표제, 번호 대응 |
-| [03-chatclient-and-prompts.md](../../Spring-AI-Agent-Learning/docs/lessons/03-chatclient-and-prompts.md) | 156행: 해설 표제, 번호 대응 |
-| [04-structured-output.md](../../Spring-AI-Agent-Learning/docs/lessons/04-structured-output.md) | 238행: 접힌 답 없음 |
-| [05-tool-calling/01-java.md](../../Spring-AI-Agent-Learning/docs/lessons/05-tool-calling/01-java.md) | 102행: 제목, 접힌 답 없음 |
-| [05-tool-calling/03-loop.md](../../Spring-AI-Agent-Learning/docs/lessons/05-tool-calling/03-loop.md) | 90행: 번호 대응; 105행: 제목, 접힌 답 없음 |
-| [05-tool-calling/04-spy-and-inorder.md](../../Spring-AI-Agent-Learning/docs/lessons/05-tool-calling/04-spy-and-inorder.md) | 142행: 제목, 번호 대응 |
-| [06-workflow-agent/01-workflow.md](../../Spring-AI-Agent-Learning/docs/lessons/06-workflow-agent/01-workflow.md) | 76행: 제목, 접힌 답 없음 |
-| [06-workflow-agent/02-agent.md](../../Spring-AI-Agent-Learning/docs/lessons/06-workflow-agent/02-agent.md) | 100행: 제목, 접힌 답 없음 |
-| [06-workflow-agent/03-hybrid.md](../../Spring-AI-Agent-Learning/docs/lessons/06-workflow-agent/03-hybrid.md) | 159행: 제목, 접힌 답 없음 |
-| [06-workflow-agent/04-test-assertions.md](../../Spring-AI-Agent-Learning/docs/lessons/06-workflow-agent/04-test-assertions.md) | 93행: 번호 대응 |
-| [07-chat-memory/01-messages.md](../../Spring-AI-Agent-Learning/docs/lessons/07-chat-memory/01-messages.md) | 59행: 제목, 접힌 답 없음 |
-| [07-chat-memory/02-store.md](../../Spring-AI-Agent-Learning/docs/lessons/07-chat-memory/04-store.md) | 143행: 제목, 접힌 답 없음 |
-| [07-chat-memory/03-isolation.md](../../Spring-AI-Agent-Learning/docs/lessons/07-chat-memory/05-isolation.md) | 89행: 번호 대응; 107행: 제목, 접힌 답 없음 |
-| [08-advisors/01-chain.md](../../Spring-AI-Agent-Learning/docs/lessons/08-advisors/04-chain.md) | 88행: 제목, 접힌 답 없음 |
-| [08-advisors/02-memory-loop.md](../../Spring-AI-Agent-Learning/docs/lessons/08-advisors/03-memory.md) | 103행: 제목, 접힌 답 없음 |
-| [08-advisors/03-observe.md](../../Spring-AI-Agent-Learning/docs/lessons/08-advisors/06-tool-loop.md) | 72행: 번호 대응; 87행: 제목, 접힌 답 없음 |
-| [09-00-embeddings-search/01-vectors.md](../../Spring-AI-Agent-Learning/docs/lessons/09-00-embeddings-search/01-vectors.md) | 53행: 제목, 접힌 답 없음 |
-| [09-00-embeddings-search/02-store.md](../../Spring-AI-Agent-Learning/docs/lessons/09-00-embeddings-search/02-store.md) | 155행: 제목, 접힌 답 없음 |
-| [09-00-embeddings-search/03-search.md](../../Spring-AI-Agent-Learning/docs/lessons/09-00-embeddings-search/03-search.md) | 46행: 번호 대응; 63행: 제목, 접힌 답 없음 |
-| [10-rag/01-indexing.md](../../Spring-AI-Agent-Learning/docs/lessons/10-rag/03-custom-indexing.md) | 74행: 제목, 접힌 답 없음 |
-| [10-rag/02-generation.md](../../Spring-AI-Agent-Learning/docs/lessons/10-rag/04-custom-generation.md) | 103행: 제목, 접힌 답 없음 |
-| [10-rag/03-evidence.md](../../Spring-AI-Agent-Learning/docs/lessons/10-rag/05-evidence.md) | 94행: 번호 대응; 111행: 제목, 접힌 답 없음 |
-| [10-rag/04-standard-indexing.md](../../Spring-AI-Agent-Learning/docs/lessons/10-rag/01-standard-indexing.md) | 65행: 제목 |
-| [10-rag/05-standard-advisor.md](../../Spring-AI-Agent-Learning/docs/lessons/10-rag/02-standard-advisor.md) | 120행: 제목 |
-| [12-evaluation/01-cases.md](../../Spring-AI-Agent-Learning/docs/lessons/12-evaluation/01-cases.md) | 115행: 제목, 접힌 답 없음 |
-| [12-evaluation/02-model-judge.md](../../Spring-AI-Agent-Learning/docs/lessons/12-evaluation/02-model-judge.md) | 130행: 제목 |
-| [12-evaluation/03-usage.md](../../Spring-AI-Agent-Learning/docs/lessons/12-evaluation/03-usage.md) | 61행: 제목, 접힌 답 없음 |
-| [12-evaluation/04-actuator.md](../../Spring-AI-Agent-Learning/docs/lessons/12-evaluation/04-actuator.md) | 125행: 제목; 131행: 제목 |
-| [12-evaluation/05-failures.md](../../Spring-AI-Agent-Learning/docs/lessons/12-evaluation/05-failures.md) | 107행: 번호 대응; 125행: 제목, 접힌 답 없음 |
-| [13-shopping-agent/01-map.md](../../Spring-AI-Agent-Learning/docs/lessons/13-shopping-agent/01-map.md) | 88행: 제목, 접힌 답 없음 |
-| [13-shopping-agent/02-intent.md](../../Spring-AI-Agent-Learning/docs/lessons/13-shopping-agent/02-intent.md) | 79행: 제목, 접힌 답 없음 |
-| [13-shopping-agent/03-verify.md](../../Spring-AI-Agent-Learning/docs/lessons/13-shopping-agent/03-verify.md) | 93행: 제목, 접힌 답 없음 |
-| [13-shopping-agent/04-conversation.md](../../Spring-AI-Agent-Learning/docs/lessons/13-shopping-agent/04-conversation.md) | 116행: 제목, 해설 표제, 번호 대응; 136행: 제목, 접힌 답 없음 |
+| 00-llm-and-spring-ai/01-prompt-and-messages.md | 354행: 해설 표제 |
+| 00-llm-and-spring-ai.md | 145행: 해설 표제 |
+| 01-setup.md | 181행: 번호 대응 |
+| 02-first-call/01-constructor-injection.md | 204행: 해설 표제, 번호 대응 |
+| 02-first-call/04-multiple-models.md | 359행: 해설 표제, 번호 대응 |
+| 02-first-call/05-model-timeout-retry.md | 165행: 접힌 답 없음 |
+| 02-first-call.md | 186행: 해설 표제, 번호 대응 |
+| 03-chatclient-and-prompts.md | 156행: 해설 표제, 번호 대응 |
+| 04-structured-output.md | 238행: 접힌 답 없음 |
+| 05-tool-calling/01-java.md | 102행: 제목, 접힌 답 없음 |
+| 05-tool-calling/03-loop.md | 90행: 번호 대응; 105행: 제목, 접힌 답 없음 |
+| 05-tool-calling/04-spy-and-inorder.md | 142행: 제목, 번호 대응 |
+| 06-workflow-agent/01-workflow.md | 76행: 제목, 접힌 답 없음 |
+| 06-workflow-agent/02-agent.md | 100행: 제목, 접힌 답 없음 |
+| 06-workflow-agent/03-hybrid.md | 159행: 제목, 접힌 답 없음 |
+| 06-workflow-agent/04-test-assertions.md | 93행: 번호 대응 |
+| 07-chat-memory/01-messages.md | 59행: 제목, 접힌 답 없음 |
+| 07-chat-memory/02-store.md | 143행: 제목, 접힌 답 없음 |
+| 07-chat-memory/03-isolation.md | 89행: 번호 대응; 107행: 제목, 접힌 답 없음 |
+| 08-advisors/01-chain.md | 88행: 제목, 접힌 답 없음 |
+| 08-advisors/02-memory-loop.md | 103행: 제목, 접힌 답 없음 |
+| 08-advisors/03-observe.md | 72행: 번호 대응; 87행: 제목, 접힌 답 없음 |
+| 09-00-embeddings-search/01-vectors.md | 53행: 제목, 접힌 답 없음 |
+| 09-00-embeddings-search/02-store.md | 155행: 제목, 접힌 답 없음 |
+| 09-00-embeddings-search/03-search.md | 46행: 번호 대응; 63행: 제목, 접힌 답 없음 |
+| 10-rag/01-indexing.md | 74행: 제목, 접힌 답 없음 |
+| 10-rag/02-generation.md | 103행: 제목, 접힌 답 없음 |
+| 10-rag/03-evidence.md | 94행: 번호 대응; 111행: 제목, 접힌 답 없음 |
+| 10-rag/04-standard-indexing.md | 65행: 제목 |
+| 10-rag/05-standard-advisor.md | 120행: 제목 |
+| 12-evaluation/01-cases.md | 115행: 제목, 접힌 답 없음 |
+| 12-evaluation/02-model-judge.md | 130행: 제목 |
+| 12-evaluation/03-usage.md | 61행: 제목, 접힌 답 없음 |
+| 12-evaluation/04-actuator.md | 125행: 제목; 131행: 제목 |
+| 12-evaluation/05-failures.md | 107행: 번호 대응; 125행: 제목, 접힌 답 없음 |
+| 13-shopping-agent/01-map.md | 88행: 제목, 접힌 답 없음 |
+| 13-shopping-agent/02-intent.md | 79행: 제목, 접힌 답 없음 |
+| 13-shopping-agent/03-verify.md | 93행: 제목, 접힌 답 없음 |
+| 13-shopping-agent/04-conversation.md | 116행: 제목, 해설 표제, 번호 대응; 136행: 제목, 접힌 답 없음 |
 
 `05-tool-calling/03-loop.md`, `07-chat-memory/03-isolation.md`, `08-advisors/03-observe.md`, `09-00-embeddings-search/03-search.md`, `10-rag/03-evidence.md`, `12-evaluation/05-failures.md`, `13-shopping-agent/04-conversation.md`는 확인 질문과 끝의 별도 점검 질문이 함께 있어 병합 대상입니다.
 

@@ -3,7 +3,8 @@
 교재에서 읽을 곳 · [7단원 · 정책을 근거로 답변](../../docs/book/07-grounded-answers.md)
 
 [교재·실행·검증 안내](../../docs/lessons/10-rag.md)를 먼저 읽습니다.<br>
-[10-1·2의 표준 기능](../10-00-rag-advisor/README.md)을 배운 뒤 여러 정책이 있는 파일의 제목 기반 적재·관련 항목만 전달·빈 검색 시 생성 생략·출처 검증을 추가합니다.<br>
+[10-1·2의 표준 기능](../10-00-rag-advisor/README.md)을 배운 뒤, 10-03-01에서 반품 정책 파일에 표준 Reader와 Splitter를 적용합니다.<br>
+10-03-02의 앱은 같은 파일을 제목별로 나눠 적재하고 다음 실습에서 관련 항목을 답변에 연결합니다.<br>
 이 앱은 표준 예제와 독립 실행합니다.<br>
 모든 명령은 저장소 루트에서 실행합니다.
 
@@ -33,8 +34,9 @@
 이 의존성은 테스트에만 적용됩니다.<br>
 각 케이스에서는 약속한 응답·도구 순서·벡터 값과 검증 내용을 읽으세요.
 
-- `Lesson03PolicyLoaderUnitTest`: 모델 없이 두 정책 파일의 분할·출처·조건과 예외 보존을 확인합니다.
-- `Lesson03PolicyJarLoadingUnitTest`: JAR 내부의 하위 폴더 탐색·확장자 필터·상대 출처를 확인하는 보조 테스트입니다.
+- `Lesson0301StandardPolicyChunkLoaderUnitTest`: 같은 반품 파일을 800토큰과 120토큰 기준으로 나누고 청크별 파일 경로를 확인합니다.
+- `Lesson0302PolicyLoaderUnitTest`: 모델 없이 두 정책 파일의 제목별 분할·출처·조건과 예외 보존을 확인합니다.
+- `Lesson0302PolicyJarLoadingUnitTest`: JAR 내부의 하위 폴더 탐색·확장자 필터·상대 출처를 확인하는 보조 테스트입니다.
 - `Lesson04RagLocalModelTest`: 고정 벡터와 답변으로 전달할 정책 선택·무관한 항목 제외·정상·실패 처리를 확인합니다.
 - `Lesson04RagOpenAiLiveTest`: 검색한 정책 원문·실제 OpenAI의 답변·출처 목록을 출력합니다.
   출력을 위한 별도 검색 때문에 서비스 내부 검색 외에 질문 임베딩이 한 번 더 발생합니다.<br><br>
@@ -61,7 +63,8 @@ Application·공통 Controller·도메인·자료형·테스트 보조 코드는
 
 | 소주제 | 실행 코드 | 전용 테스트 |
 |---|---|---|
-| 10-3 | [Lesson03PolicyLoader](src/main/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicyLoader.java) · [Lesson03PolicySearch](src/main/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicySearch.java) | [Lesson03PolicyLoaderUnitTest](src/test/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicyLoaderUnitTest.java) · [JAR 호환성](src/test/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicyJarLoadingUnitTest.java) |
+| [10-03-01 표준 분할 확장](../../docs/lessons/10-rag/03-01-standard-indexing-extension.md) | [Lesson0301StandardPolicyChunkLoader](src/main/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoader.java) | [Lesson0301StandardPolicyChunkLoaderUnitTest](src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java) |
+| [10-03-02 제목별 분할](../../docs/lessons/10-rag/03-02-custom-indexing.md) | [Lesson0302PolicyLoader](src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoader.java) · [Lesson0302PolicySearch](src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java) | [Lesson0302PolicyLoaderUnitTest](src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java) · [JAR 호환성](src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyJarLoadingUnitTest.java) |
 | 10-4 | [Lesson04RagService](src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java) | [Lesson04RagLocalModelTest](src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java) · [Lesson04RagOpenAiLiveTest](src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagOpenAiLiveTest.java) |
 
 ## 선택 실습: 10-7 후속 질문을 검색 질문으로 바꾸기

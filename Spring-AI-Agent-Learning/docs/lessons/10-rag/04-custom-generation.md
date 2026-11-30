@@ -11,7 +11,7 @@
 
 ## 한 문서에 여러 정책이 있을 때
 
-[10-3](03-custom-indexing.md)에서 `policies/`의 배송·반품 정책 파일을 항목별로 나누어 저장했습니다.<br>
+[10-03-02](03-02-custom-indexing.md)에서 `policies/`의 배송·반품 정책 파일을 제목별로 나누어 저장했습니다.<br>
 이제 고객이 “상품을 개봉했는데 단순 변심으로 반품할 수 있나요?”라고 질문한다고 하겠습니다.<br>
 이 요청은 정책 문의로 받아 곧바로 검색부터 시작합니다.
 
@@ -28,8 +28,8 @@ Vector Store가 관련 항목을 검색하고, Java가 그 결과만 프롬프�
 
 ## 1. 관련 정책 항목을 검색하기
 
-[Lesson03PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson03_indexing/Lesson03PolicySearch.java)의 검색 메서드입니다.<br>
-`policyVectorStore`에는 10-3에서 준비한 항목별 벡터와 원문이 저장되어 있습니다.
+[Lesson0302PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java)의 검색 메서드입니다.<br>
+`policyVectorStore`에는 10-03-02에서 준비한 항목별 벡터와 원문이 저장되어 있습니다.
 
 ```java
 public List<PolicySearchResult> searchPolicies(String question) {
@@ -242,4 +242,4 @@ curl -sS http://127.0.0.1:8100/api/rag \
 
 </details>
 
-[이전](03-custom-indexing.md) · [다음](05-evidence.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)
+[이전](03-02-custom-indexing.md) · [다음](05-evidence.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)

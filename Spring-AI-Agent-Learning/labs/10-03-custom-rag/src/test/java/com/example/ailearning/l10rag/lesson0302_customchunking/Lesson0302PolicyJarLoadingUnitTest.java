@@ -1,4 +1,4 @@
-package com.example.ailearning.l10rag.lesson03_indexing;
+package com.example.ailearning.l10rag.lesson0302_customchunking;
 
 import com.example.ailearning.testsupport.output.TestNamePrinter;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +15,7 @@ import java.util.jar.JarOutputStream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** JAR·하위 폴더 호환성을 확인하는 테스트. 기본 학습은 PolicyLoaderUnitTest를 먼저 읽는다. */
-class Lesson03PolicyJarLoadingUnitTest {
+class Lesson0302PolicyJarLoadingUnitTest {
     @TempDir Path temporaryDirectory;
 
     @BeforeEach
@@ -38,7 +38,7 @@ class Lesson03PolicyJarLoadingUnitTest {
         ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
         try (var policyClassLoader = new URLClassLoader(new URL[]{policyJar.toUri().toURL()}, null)) {
             Thread.currentThread().setContextClassLoader(policyClassLoader);
-            var documents = Lesson03PolicyLoader.loadDocuments();
+            var documents = Lesson0302PolicyLoader.loadDocuments();
             documents.forEach(document -> System.out.println("JAR 정책 출처: " + document.getMetadata().get("source")));
             assertThat(documents).extracting(document -> document.getId()).containsExactlyInAnyOrder("shipping", "return-sealed");
             assertThat(documents).extracting(document -> document.getMetadata().get("source")).containsExactlyInAnyOrder("policies/policy.md#shipping", "policies/extra/policy.md#return-sealed");

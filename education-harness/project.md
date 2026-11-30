@@ -320,7 +320,7 @@ E05는 이 과정의 실행 설정을 확인하는 선택 사례입니다.<br>
 - 기술 버전은 build.gradle과 실제 소스가 기준이며, 다른 안내의 값도 변경 시 검색합니다.
 - 도구 준비·실행·결과 확인은 [검사 도구 안내](verification-tools.md)를 사용합니다.<br>
   이 파일 전체를 매번 읽지 않고 변경에 해당하는 검사만 선택합니다.
-- 긴 작업의 현재 상태는 education-harness/context/에 두고, 완료·사후 검토 기록은 reports/에 둡니다.
+- 현재 작업 상태와 완료 기록의 위치는 [기록과 완료 기준](#기록과-완료-기준)을 따릅니다.
 
 ## 커밋 방식
 
@@ -346,8 +346,11 @@ E05는 이 과정의 실행 설정을 확인하는 선택 사례입니다.<br>
 
 ## 기록과 완료 기준
 
-- [완료 근거 작성 기준](common/workflows/verify-materials.md#6-완료-근거)에 해당하는 큰 변화만 기록합니다.<br>
-  실습은 [검증 기록](../Spring-AI-Agent-Learning/docs/verification.md), 하네스는 `education-harness/reports/`에 남깁니다.
+- 일반 교재·코드 수정의 내용과 검증 결과는 작업 답변과 요청받은 커밋의 본문에 남깁니다.
+- [완료 근거 작성 기준](common/workflows/verify-materials.md#6-완료-근거)에 해당하는 실습 변경은 [검증 기록](../Spring-AI-Agent-Learning/docs/verification.md), 주요 하네스 변경은 [SOURCE.md](SOURCE.md)에 기록합니다.<br>
+  SOURCE.md에는 변경 이유와 결과를 요약하고 개별 교재·코드 경로로 가는 링크는 생략합니다.
+- 장기 작업의 현재 상태는 `education-harness/context/`에 둡니다.<br>
+  `education-harness/reports/`에는 재현할 행동 평가, 결정 근거를 별도로 보존할 주요 변경, 사용자가 저장을 요청한 검토를 둡니다.
 - 단원 구현은 해당 테스트·빌드로 검증하고, 문서 수정은 변경 범위에 맞는 검사를 수행합니다.<br>
   커밋 여부와 시점은 위 커밋 방식을 따릅니다.
 - 사용량 기준으로 추가 단원 작성 중단을 요청받았다면 확인 가능한 지표와 사용자와 합의한 기준을 사용합니다.<br>

@@ -1,4 +1,4 @@
-package com.example.ailearning.l10rag.lesson03_indexing;
+package com.example.ailearning.l10rag.lesson0302_customchunking;
 
 import org.springframework.ai.document.Document;
 import org.springframework.core.io.Resource;
@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.Map;
 
 /** policies/의 Markdown 파일을 읽고 ## 항목별 ID·원문·출처를 부여한다. */
-public final class Lesson03PolicyLoader {
+public final class Lesson0302PolicyLoader {
     private static final String POLICY_RESOURCE_PATTERN = "classpath*:policies/**/*.md";
 
-    private Lesson03PolicyLoader() {}
+    private Lesson0302PolicyLoader() {}
 
     public static List<Document> loadDocuments() throws IOException {
         var documents = new ArrayList<Document>();
