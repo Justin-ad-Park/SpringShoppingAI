@@ -1,5 +1,7 @@
 # 05-4. Spy로 실제 도구 호출 순서와 인자 검증하기
 
+선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
+
 [05-3 도구 결과가 모델로 돌아가는 과정](03-loop.md)을 읽은 뒤 보는 **선택 보충**입니다.<br>
 [ToolCallingOpenAiLiveTest](../../../labs/05-00-tool-calling/src/test/java/com/example/ailearning/l05tools/ToolCallingOpenAiLiveTest.java)의 실제 도구 호출 검증 코드를 설명합니다.
 

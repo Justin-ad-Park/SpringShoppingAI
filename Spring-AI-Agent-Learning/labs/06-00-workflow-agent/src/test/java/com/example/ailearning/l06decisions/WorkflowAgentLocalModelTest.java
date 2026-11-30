@@ -69,8 +69,9 @@ class WorkflowAgentLocalModelTest {
         verifyNoMoreInteractions(productCatalog);
         assertThat(result.path("status").asString()).isEqualTo("COMPLETED");
         assertThat(MODEL.chat().getRequests()).hasSize(2);
-        assertThat(MODEL.chat().getRequests().getLast().path("messages").toString())
-                .contains("P01", "15000").doesNotContain("P02", "31000");
+        String answerRequestMessages = MODEL.chat().getRequests().getLast().path("messages").toString();
+        System.out.println("답변 작성 요청의 메시지: " + answerRequestMessages);
+        assertThat(answerRequestMessages).contains("P01", "15000").doesNotContain("P02", "31000");
         for (JsonNode request : MODEL.chat().getRequests()) {
             assertThat(request.path("tools").isMissingNode() || request.path("tools").isEmpty()).isTrue();
         }
@@ -90,7 +91,9 @@ class WorkflowAgentLocalModelTest {
         assertThat(result.path("status").asString()).isEqualTo("COMPLETED");
         assertThat(MODEL.chat().getRequests()).hasSize(4);
         assertThat(MODEL.chat().getRequests().getFirst().path("tools").size()).isEqualTo(2);
-        assertThat(MODEL.chat().getRequests().getLast().path("messages").toString()).contains("tool", "31000", "15000");
+        String answerRequestMessages = MODEL.chat().getRequests().getLast().path("messages").toString();
+        System.out.println("답변 작성 요청의 메시지: " + answerRequestMessages);
+        assertThat(answerRequestMessages).contains("tool", "31000", "15000");
         verify(productCatalog).search("음료", 30000);
         verify(productCatalog).calculatePriceDetail("P01");
         verify(productCatalog).calculatePriceDetail("P02");
@@ -112,8 +115,9 @@ class WorkflowAgentLocalModelTest {
         assertThat(tool.at("/function/name").asString()).isEqualTo("findProductsWithinBudget");
         // 모델이 검색 조건이나 금액을 인자로 다시 지정할 수 없는 도구다.
         assertThat(tool.at("/function/parameters/properties").isEmpty()).isTrue();
-        assertThat(MODEL.chat().getRequests().getLast().path("messages").toString())
-                .contains("P01", "15000").doesNotContain("P02", "31000", "P03");
+        String answerRequestMessages = MODEL.chat().getRequests().getLast().path("messages").toString();
+        System.out.println("답변 작성 요청의 메시지: " + answerRequestMessages);
+        assertThat(answerRequestMessages).contains("P01", "15000").doesNotContain("P02", "31000", "P03");
         verify(productCatalog).search("음료", 30000);
         verify(productCatalog).calculatePriceDetail("P01");
         verify(productCatalog).calculatePriceDetail("P02");

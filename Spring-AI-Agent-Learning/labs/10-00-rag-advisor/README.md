@@ -1,5 +1,7 @@
 # 실행 실습: 표준 Reader·Splitter·RAG Advisor
 
+교재에서 읽을 곳 · [7단원 · 정책을 근거로 답변](../../docs/book/07-grounded-answers.md)
+
 ## 소수업과 실행 코드
 
 | 수업 | 구현 | 검증 |

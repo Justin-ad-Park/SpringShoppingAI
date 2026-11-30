@@ -1,5 +1,7 @@
 # 13-8 상담 전체 실행 제한과 추적
 
+교재에서 읽을 곳 · [선택 · 상담 실행 제한](../../docs/lessons/13-shopping-agent/08-execution-limits.md)
+
 [교재](../../docs/lessons/13-shopping-agent/08-execution-limits.md)를 읽고 [기본 상담](../13-00-shopping-agent/README.md) 이후 실행합니다.<br>
 기본 코드와 의존성 없이 별도 패키지로 실행하는 확장입니다.
 

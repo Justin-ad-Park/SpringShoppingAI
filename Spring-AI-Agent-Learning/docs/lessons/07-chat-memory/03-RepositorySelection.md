@@ -1,5 +1,7 @@
 # 07-3. YAML로 Redis 또는 InMemory 선택하기
 
+선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
+
 별도 앱 [07-03-Redis-Selection](../../../labs/07-03-Redis-Selection/README.md)은 **시작 시 저장소 하나를 선택**합니다.<br>
 기본값은 InMemory이고 Redis를 사용하려면 `redis` 프로필이나 환경 변수를 지정합니다.
 

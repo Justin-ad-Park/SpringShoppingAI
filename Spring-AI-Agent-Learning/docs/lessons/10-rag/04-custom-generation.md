@@ -1,5 +1,9 @@
 # 10-4. 질문과 관련된 정책만 검색해 답변 만들기
 
+개봉 상품의 반품을 물으면 관련 정책 절을 찾습니다. 찾은 절에는 단순 변심 제한과 불량·오배송 예외가 함께 있어, 답변 모델에 조건을 온전히 전달할 수 있습니다.
+
+상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
+
 **실행 코드·설정·테스트:** [labs/10-03-custom-rag](../../../labs/10-03-custom-rag/README.md).<br>
 저장소 루트에서 실행하며, 실제 모델 연결은 루트 `.env`의 `OPENAI_API_KEY`·`OPENAI_EMBEDDING_MODEL`·`OPENAI_MODEL`을 사용합니다.
 

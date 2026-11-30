@@ -1,5 +1,9 @@
 # 10-5. 출처를 확인하고 답변을 보류하기
 
+검색되지 않은 정책 ID를 모델이 반환하면 `INVALID_CITATION`이 됩니다. 근거가 없어 모델 호출을 생략한 `NO_CONTEXT`와, 근거를 보냈지만 답을 찾지 못한 `NO_ANSWER`를 각각 실행합니다.
+
+상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
+
 **실행 코드·설정·테스트:** [labs/10-03-custom-rag](../../../labs/10-03-custom-rag/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

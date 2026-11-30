@@ -1,5 +1,7 @@
 # JDBC로 대화 메모리 저장
 
+교재에서 읽을 곳 · [선택 · JDBC에 대화 저장](../../docs/lessons/07-chat-memory/02-jdbcRepository.md)
+
 [저장소 연결 설명](../../docs/lessons/07-chat-memory/02-jdbcRepository.md)을 읽고 실행합니다.<br>
 이 모듈은 독립 Spring Boot 채팅 앱입니다.<br>
 07-00이나 다른 저장소 예제를 import하지 않습니다.

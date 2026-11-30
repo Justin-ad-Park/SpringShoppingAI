@@ -1,5 +1,7 @@
 # 02-3. 실제 모델 호출
 
+상세 설명 · [1단원 본문](../../book/01-first-model-request.md)
+
 [01단원](../01-setup.md)에서 설명한 저장소 루트 `.env`의 `OPENAI_API_KEY`, `OPENAI_MODEL`을 사용합니다.<br>
 두 가지 실행 경로 중 하나를 선택하세요.
 

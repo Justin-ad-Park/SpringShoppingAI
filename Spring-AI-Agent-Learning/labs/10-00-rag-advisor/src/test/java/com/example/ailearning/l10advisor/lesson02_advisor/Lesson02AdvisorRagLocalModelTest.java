@@ -66,6 +66,7 @@ class Lesson02AdvisorRagLocalModelTest {
         var response = ask("우주 여행");
 
         // Then: 검색 근거가 없어도 모델을 호출하되 관련 정책을 프롬프트에 넣지 않는지 검증
+        output.printValue("채팅 모델 요청 수", MODEL.chat().getRequests().size());
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(MODEL.chat().getRequests()).hasSize(1);
         assertThat(MODEL.chat().getRequests().getFirst().path("messages").toString()).doesNotContain("수령 후 7일");

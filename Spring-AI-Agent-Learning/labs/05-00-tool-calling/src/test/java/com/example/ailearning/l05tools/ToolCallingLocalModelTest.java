@@ -50,6 +50,8 @@ class ToolCallingLocalModelTest {
     @Test void Java로_직접_상품을_검색하면_모델을_호출하지_않는다() throws Exception {
         var response = get("/direct?category=음료&maxPrice=15000");
 
+        System.out.printf("Java 직접 조회: %s, 모델 요청 수: %d%n",
+                response.body(), MODEL.chat().getRequests().size());
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("P01").doesNotContain("P02");
         assertThat(MODEL.chat().getRequests()).isEmpty();
@@ -76,6 +78,8 @@ class ToolCallingLocalModelTest {
                 .get(1)
                 .path("messages")
                 .toString();
+        System.out.printf("모델 요청 수: %d, 두 번째 요청의 메시지: %s%n",
+                MODEL.chat().getRequests().size(), messages);
         assertThat(messages).contains("tool_call_id", "search-1", "P01").doesNotContain("P02");
     }
 

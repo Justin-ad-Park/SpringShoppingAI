@@ -1,5 +1,7 @@
 # 11-3. Workflow: Java가 도구 호출 순서를 정하기
 
+선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
+
 목표는 **모델이 추출한 조건을 Java가 받아 검색 → 계산을 정해진 순서로 실행하는 것**입니다.<br>
 04단원의 구조화 응답을 사용하는 [Lesson03SearchConditionExtractor](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03SearchConditionExtractor.java)가 질문을 `SearchConditions`로 바꿉니다.
 

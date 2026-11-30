@@ -1,5 +1,7 @@
 # 07-2. JDBC 자동 구성: 독립 앱으로 저장소 연결하기
 
+선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
+
 JDBC 예제는 [07-02-JDBC](../../../labs/07-02-JDBC/README.md)에서 실행합니다.<br>
 기본 `07-00-chat-memory`에는 JDBC 의존성이 없습니다.<br>
 먼저 [application.yml](../../../labs/07-02-JDBC/src/main/resources/application.yml)의 `spring.datasource`와 `spring.ai.chat.memory.repository.jdbc`를 읽습니다.<br>

@@ -1,5 +1,7 @@
 # 실행 실습: Spring AI Evaluator
 
+교재에서 읽을 곳 · [선택 · 모델로 답변 평가](../../docs/lessons/12-evaluation/02-model-judge.md)
+
 [12-2 교재](../../docs/lessons/12-evaluation/02-model-judge.md)를 읽습니다.<br>
 이 모듈은 다른 실습과 독립이며 실행 애플리케이션·설정·테스트를 포함합니다.
 

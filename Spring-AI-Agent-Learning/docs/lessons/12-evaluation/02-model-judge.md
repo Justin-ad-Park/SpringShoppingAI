@@ -1,5 +1,7 @@
 # 12-2. Evaluator로 답변을 평가하는 모델 호출하기
 
+선택 읽기 · [품질과 운영 판단](../../curriculum.md#품질과-운영-판단)
+
 **실행 코드·설정·테스트:** [labs/12-02-model-evaluation](../../../labs/12-02-model-evaluation/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

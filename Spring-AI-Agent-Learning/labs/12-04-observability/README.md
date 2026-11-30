@@ -1,5 +1,7 @@
 # 실행 실습: Spring AI 기본 메트릭과 Actuator
 
+교재에서 읽을 곳 · [선택 · 관측 정보 확인](../../docs/lessons/12-evaluation/04-actuator.md)
+
 [12-4 교재](../../docs/lessons/12-evaluation/04-actuator.md)를 먼저 읽습니다.<br>
 시작 클래스·Controller·Service·설정·테스트를 포함한 독립 모듈입니다.
 

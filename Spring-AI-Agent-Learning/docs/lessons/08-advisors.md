@@ -1,5 +1,9 @@
 # 08. Advisor: AI 호출에 필요한 공통 기능 연결하기
 
+모델 쪽으로 질문을 넘기기 전에 기록하고, 답변을 받은 후에 응답을 기록하는 공통 코드를 ChatClient에 연결합니다. 이후 메모리 추가, 두 Advisor 순서, 반복 모델 요청으로 한 단계씩 넓혀 갑니다.
+
+상세 설명 · [5단원 본문](../book/05-memory-and-advisors.md)
+
 ## 이번 수업의 목표
 
 02단원의 ChatClient 호출을 이해하면 시작할 수 있습니다.<br>
@@ -157,6 +161,7 @@ Spring AI가 제공하는 Advisor로 해결되지 않는 공통 처리는 [08-4]
 | [08-5. 두 Advisor의 순서](08-advisors/05-advisor-order.md) | order와 반대 방향 반환 | `Lesson05AdvisorOrderChatService` | A 전 → B 전 → B 후 → A 후 |
 | [08-6. 도구 실행과 모델 재요청](08-advisors/06-tool-loop.md) | 한 질문에 여러 모델 요청이 필요한 이유 | `Lesson06ToolLoopChatService` | 도구 결과를 담은 두 번째 모델 요청 |
 | [08-7. 도구 반복과 Advisor 배치](08-advisors/07-tool-loop-order.md) | DEFAULT_ORDER를 기준으로 배치 | `Lesson07ToolLoopOrderChatService` | 전체 처리 1회와 각 모델 요청의 기록 |
+| [08-8. 대화 메모리와 도구 메시지](08-advisors/08-memory-advisor-order.md) | 메모리 Advisor 배치 변경 | `Lesson08MemoryOrderChatService` | 기본 배치와 반복 안의 저장 메시지 비교 |
 
 ## 실행하기
 

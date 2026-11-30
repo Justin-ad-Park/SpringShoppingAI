@@ -134,7 +134,10 @@ class Lesson04RagLocalModelTest {
     @Test
     void 검색_근거가_없으면_답변_모델을_호출하지_않는다() throws Exception {
         var response = post("우주 여행");
-        assertThat(OpenAiStubServer.JSON.readTree(response.body()).path("status").asString()).isEqualTo("NO_CONTEXT");
+        String status = OpenAiStubServer.JSON.readTree(response.body()).path("status").asString();
+        output.printValue("답변 상태", status);
+        output.printValue("채팅 모델 요청 수", MODEL.chat().getRequests().size());
+        assertThat(status).isEqualTo("NO_CONTEXT");
         assertThat(MODEL.chat().getRequests()).isEmpty();
     }
 

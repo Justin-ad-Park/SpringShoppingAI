@@ -58,10 +58,15 @@ class Lesson03SearchLocalModelTest {
 
     @Test
     void 검색에_카테고리와_개수와_유사도_조건을_적용한다() throws Exception {
-        var body = json(search("반품", "&category=returns&topK=1&threshold=0.8"));
-        assertThat(body.path("vectorHits").size()).isEqualTo(1);
-        assertThat(body.path("vectorHits").get(0).path("category").asString()).isEqualTo("returns");
-        assertThat(json(search("반품", "&category=shipping&threshold=0.8")).path("vectorHits").isEmpty()).isTrue();
+        String searchOptions = "&topK=1&threshold=0.8";
+        var returnHits = json(search("반품", "&category=returns" + searchOptions)).path("vectorHits");
+        var shippingHits = json(search("반품", "&category=shipping" + searchOptions)).path("vectorHits");
+
+        output.printValue("반품 문서 범위의 벡터 검색 결과", returnHits);
+        output.printValue("배송 문서 범위의 벡터 검색 결과", shippingHits);
+        assertThat(returnHits.size()).isEqualTo(1);
+        assertThat(returnHits.get(0).path("category").asString()).isEqualTo("returns");
+        assertThat(shippingHits.isEmpty()).isTrue();
         assertThat(json(search("우주", "&threshold=0.8")).path("vectorHits").isEmpty()).isTrue();
     }
 

@@ -1,5 +1,7 @@
 # 13-6 의도 분류 모델 품질 비교
 
+교재에서 읽을 곳 · [선택 · 분류 품질 평가](../../docs/lessons/13-shopping-agent/06-intent-quality-evaluation.md)
+
 13-5의 JSON 의도 트리와 프롬프트를 그대로 사용해 OpenAI 모델 세 개가 같은 문의를 어떻게 분류하는지 비교하는 Live 실습입니다.<br>
 질문과 기대 결과는 `src/test/resources/intent-evaluation-cases.json`에 둡니다.<br>
 최대 다섯 문항만 사용하며 새 문항은 JSON 배열에 추가하면 됩니다.

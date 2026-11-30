@@ -1,5 +1,7 @@
 # 02 보충 5: 모델 요청 타임아웃과 재시도
 
+교재에서 읽을 곳 · [선택 · 모델 요청 제한과 재시도](../../docs/lessons/02-first-call/05-model-timeout-retry.md)
+
 [교육 문서](../../docs/lessons/02-first-call/05-model-timeout-retry.md)를 먼저 읽습니다.<br>
 02단원의 첫 모델 호출을 익힌 뒤 실행하는 독립 모듈입니다.
 

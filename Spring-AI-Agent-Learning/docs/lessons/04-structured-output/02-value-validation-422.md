@@ -1,5 +1,7 @@
 # 2. validate()의 예외가 HTTP 422가 되는 과정
 
+상세 설명 · [2단원 본문](../../book/02-messages-and-values.md)
+
 이 사례는 JSON을 `ProductSearchCondition`로 변환한 **다음**에 발생합니다.<br>
 JSON 형식이 맞아도 애플리케이션에서 허용하는 값인지 별도로 확인합니다.<br>
 웹 요청의 역할 구분은 [00 보충 문서](00-web-request-basics.md)에 있습니다.

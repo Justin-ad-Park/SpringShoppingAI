@@ -1,5 +1,7 @@
 # 05-2. Java 메서드를 도구로 제공하기
 
+상세 설명 · [3단원 본문](../../book/03-product-tools.md)
+
 **실행 코드·설정·테스트:** [labs/05-00-tool-calling](../../../labs/05-00-tool-calling/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

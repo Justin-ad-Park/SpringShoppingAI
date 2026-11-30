@@ -1,5 +1,7 @@
 # 02-2. 테스트 코드 읽기 (선택)
 
+상세 설명 · [1단원 본문](../../book/01-first-model-request.md)
+
 첫 실습의 필수 학습 범위는 `application.yml`의 연결 설정과 세 클래스의 역할,
 `ChatService.ask()`의 네 줄입니다.<br>
 테스트는 제공된 검증 도구로 실행하면 충분하며,

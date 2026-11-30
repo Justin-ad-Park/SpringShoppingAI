@@ -1,5 +1,7 @@
 # 02-1. ChatService 생성자에 OpenAI용 Builder가 전달되기까지
 
+상세 설명 · [1단원 본문](../../book/01-first-model-request.md)
+
 이 문서는 02단원의 다음 문장을 풀어서 설명합니다.
 
 > ChatClient.Builder는 Spring Boot 자동 설정이 준비하고 생성자로 주입합니다.

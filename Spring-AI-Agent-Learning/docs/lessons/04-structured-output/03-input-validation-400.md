@@ -1,5 +1,7 @@
 # 3. @NotBlank 입력 검증이 HTTP 400이 되는 과정
 
+상세 설명 · [2단원 본문](../../book/02-messages-and-values.md)
+
 이 사례는 **Controller의 메서드 본문 실행 전**에 발생합니다.<br>
 [웹 요청의 기본 흐름](00-web-request-basics.md)에서 본 것처럼, Spring MVC가 입력값을 준비하고 검증한 뒤 Controller를 실행합니다.
 

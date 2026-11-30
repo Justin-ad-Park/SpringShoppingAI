@@ -1,5 +1,7 @@
 # 12-4. Actuator로 모델 호출과 토큰 지표 관찰하기
 
+선택 읽기 · [품질과 운영 판단](../../curriculum.md#품질과-운영-판단)
+
 **실행 코드·설정·테스트:** [labs/12-04-observability](../../../labs/12-04-observability/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

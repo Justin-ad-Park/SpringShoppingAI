@@ -1,5 +1,7 @@
 # 실습 07: 대화 메모리
 
+교재에서 읽을 곳 · [5단원 · 대화 기억과 Advisor](../../docs/book/05-memory-and-advisors.md)
+
 [교재와 쿠키 실험](../../docs/lessons/07-chat-memory.md)을 먼저 읽습니다.<br>
 읽는 순서: MessageView/MemoryReply → MemoryChatService → MemoryController.<br>
 이 모듈에는 도구·MCP·RAG·Advisor 연결이 없습니다.<br>

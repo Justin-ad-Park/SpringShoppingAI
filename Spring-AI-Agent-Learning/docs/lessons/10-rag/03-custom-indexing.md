@@ -1,5 +1,7 @@
 # 10-3. 문서를 읽고 검색 준비하기
 
+상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
+
 **실행 코드·설정·테스트:** [labs/10-03-custom-rag](../../../labs/10-03-custom-rag/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

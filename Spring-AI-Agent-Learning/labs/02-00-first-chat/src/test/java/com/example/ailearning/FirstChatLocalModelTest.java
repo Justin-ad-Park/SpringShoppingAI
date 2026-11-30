@@ -88,6 +88,8 @@ class FirstChatLocalModelTest {
                 .chat()
                 .getRequests()
                 .getFirst();
+        System.out.printf("응답 HTTP %d: %s%n", response.statusCode(), response.body());
+        System.out.printf("모델에 보낸 메시지: %s%n", request.path("messages"));
         assertThat(request.path("model").asText()).isEqualTo("tutor-test-model");
         assertThat(request.path("messages").size()).isEqualTo(1);
         assertThat(request.at("/messages/0/role").asText()).isEqualTo("user");
@@ -109,6 +111,8 @@ class FirstChatLocalModelTest {
 
         HttpResponse<String> oversizedResponse = ask("가".repeat(ChatController.MAX_MESSAGE_LENGTH + 1));
         assertThat(oversizedResponse.statusCode()).isEqualTo(400);
+        System.out.printf("공백 질문 HTTP %d, 모델 요청 수: %d%n",
+                blankResponse.statusCode(), MODEL_SERVER.chat().getRequests().size());
         assertThat(MODEL_SERVER.chat().getRequests()).isEmpty();
     }
 

@@ -60,6 +60,7 @@ class MemoryLocalModelTest {
                     .getRequests()
                     .get(1)
                     .path("messages");
+            System.out.printf("두 번째 모델 요청의 메시지: %s%n", messages);
             assertThat(messages.size()).isEqualTo(4);
             assertThat(messages.get(0).path("role").asString()).isEqualTo("system");
             assertThat(messages.get(1).path("content").asString()).isEqualTo("예산은 3만원입니다.");
@@ -142,6 +143,7 @@ class MemoryLocalModelTest {
             // Then: 요청은 실패하되 이전 대화만 보관되는지 검증
             assertThat(response.statusCode()).isEqualTo(500);
             var history = userABrowser.get("/api/memory/failure");
+            System.out.printf("요청 실패 HTTP %d, 저장된 메시지: %s%n", response.statusCode(), history.body());
             assertThat(json(history).size()).isEqualTo(2);
             assertThat(history.body()).doesNotContain("실패한 질문");
         }

@@ -1,5 +1,7 @@
 # 실습 09 보충 1: DJL 로컬 임베딩과 검색
 
+교재에서 읽을 곳 · [선택 · DJL 로컬 임베딩](../../docs/lessons/09-01-djl-embeddings.md)
+
 [DJL 보충 교재](../../docs/lessons/09-01-djl-embeddings.md)를 순서대로 읽습니다.<br>
 한국어 E5 모델을 Java 프로세스의 CPU에서 실행하고, Spring AI의 SimpleVectorStore로 정책을 검색합니다.<br>
 Elasticsearch와 외부 모델 API, 다른 교육 모듈에 의존하지 않습니다.

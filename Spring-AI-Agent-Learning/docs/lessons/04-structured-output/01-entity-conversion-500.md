@@ -1,5 +1,7 @@
 # 1. entity() 변환 실패가 HTTP 500가 되는 과정
 
+상세 설명 · [2단원 본문](../../book/02-messages-and-values.md)
+
 04단원 본문에서 정상 변환을 확인한 뒤 읽는 보충 설명입니다.<br>
 HTTP 요청과 Controller의 관계가 낯설면 [웹 요청의 기본 흐름](00-web-request-basics.md)을 먼저 읽으세요.
 

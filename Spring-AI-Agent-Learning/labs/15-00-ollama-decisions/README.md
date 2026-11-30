@@ -1,5 +1,7 @@
 # 15. 로컬 Ollama 의사결정 실습
 
+교재에서 읽을 곳 · [선택 · Ollama 의사결정](../../docs/lessons/15-ollama-decisions.md)
+
 [15단원 교재](../../docs/lessons/15-ollama-decisions.md)를 순서대로 읽습니다.<br>
 명령은 모두 Git 저장소 루트에서 실행합니다.<br>
 Spring AI 2.1.0·Spring Boot 4.2.0·Java 21을 루트 빌드에서 공통 적용합니다.

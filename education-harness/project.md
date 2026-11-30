@@ -40,7 +40,7 @@
 
 ## 기준 문서와 버전
 
-- [교육 계획](../Spring-AI-Agent-Learning/docs/curriculum.md): 필수 순서·선수 지식·완료 기준의 기준 문서.
+- [교재 목차](../Spring-AI-Agent-Learning/docs/curriculum.md): 여덟 단원의 필수 순서, 선택 실습과 주제 찾아보기의 기준 문서. 교재 단원 순서는 기존 `labs` 폴더 ID와 독립적으로 관리합니다.
 - [학습 방법](../Spring-AI-Agent-Learning/docs/learning-guide.md): 학습자가 직접 읽을 코드와 제공되는 보조 코드 구분.
 - [실행 안내](../Spring-AI-Agent-Learning/docs/run-guide.md): 설정과 실제 실행 위치의 기준 문서.
 - [그림 기준](../Spring-AI-Agent-Learning/docs/diagram-guide.md): 공통 기준에 더해 모델의 판단·도구 실행·호출 경계 구분.

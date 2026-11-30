@@ -1,5 +1,7 @@
 # 선택 실습: 두 제공 업체의 ChatClient
 
+교재에서 읽을 곳 · [선택 · 여러 모델 제공 업체](../../docs/lessons/02-first-call/04-multiple-models.md)
+
 OpenAI와 Anthropic 모델을 각각의 이름이 있는 ChatClient로 구성하고 `@Qualifier`로 주입합니다.<br>
 다른 실습의 Java 코드에 의존하지 않습니다.<br>
 Spring AI 버전은 상위 프로젝트의 2.1.0를 사용합니다.

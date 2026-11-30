@@ -1,5 +1,7 @@
 # 09-1. 텍스트를 숫자 배열로 표현하기
 
+상세 설명 · [6단원 본문](../../book/06-policy-search.md)
+
 **실행 코드·설정·테스트:** [labs/09-00-embeddings-search](../../../labs/09-00-embeddings-search/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

@@ -1,5 +1,7 @@
 # 05 보충 5: 도구 호출 횟수 제한
 
+교재에서 읽을 곳 · [선택 · 도구 호출 상한](../../docs/lessons/05-tool-calling/05-tool-call-limits.md)
+
 [교육 문서](../../docs/lessons/05-tool-calling/05-tool-call-limits.md)를 먼저 읽습니다.<br>
 05단원의 도구 호출과 결과 전달을 익힌 뒤 실행하는 독립 모듈입니다.
 

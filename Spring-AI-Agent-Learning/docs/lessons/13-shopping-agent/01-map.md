@@ -1,5 +1,7 @@
 # 13-1. 통합하기 전에 책임 지도 그리기
 
+상세 설명 · [8단원 본문](../../book/08-complete-counsel.md)
+
 **실행 코드·설정·테스트:** [labs/13-00-shopping-agent](../../../labs/13-00-shopping-agent/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

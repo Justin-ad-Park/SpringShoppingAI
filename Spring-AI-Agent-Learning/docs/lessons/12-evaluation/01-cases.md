@@ -1,5 +1,7 @@
 # 12-1. 고정 사례와 품질 평가의 기준
 
+상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
+
 **실행 코드·설정·테스트:** [labs/12-00-evaluation](../../../labs/12-00-evaluation/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

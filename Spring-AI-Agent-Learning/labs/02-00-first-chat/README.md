@@ -1,6 +1,7 @@
 # 실습 01: 첫 모델 호출
 
-먼저 [교재 01단원](../../docs/lessons/01-setup.md)을 읽습니다.<br>
+교재에서 읽을 곳 · [1단원 · 첫 모델 요청](../../docs/book/01-first-model-request.md) · [2단원 · 메시지와 기본 지시](../../docs/book/02-messages-and-values.md)
+
 아래 명령은 모두 **저장소 루트**에서 실행합니다.
 
 ```bash

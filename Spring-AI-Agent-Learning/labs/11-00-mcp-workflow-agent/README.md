@@ -1,5 +1,7 @@
 # 11-00-mcp-workflow-agent
 
+교재에서 읽을 곳 · [선택 · 원격 도구와 MCP](../../docs/lessons/11-mcp-workflow-agent.md)
+
 ## 최소 연결과 확장 예제
 
 | 학습 단계 | 구현 | 확인할 테스트 |

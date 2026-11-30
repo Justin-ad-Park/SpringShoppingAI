@@ -1,5 +1,7 @@
 # 13-12 쇼핑 MCP Agent 실습
 
+교재에서 읽을 곳 · [선택 · MCP로 상담하기](../../docs/lessons/13-shopping-agent/12-mcp-shopping-agent.md)
+
 [13-12 교재](../../docs/lessons/13-shopping-agent/12-mcp-shopping-agent.md)에서 로컬 Java 도구로 처리했던 세 가지 상담을 기존 `shopping-mcp`에 연결합니다.
 
 | 역할 | 코드 |

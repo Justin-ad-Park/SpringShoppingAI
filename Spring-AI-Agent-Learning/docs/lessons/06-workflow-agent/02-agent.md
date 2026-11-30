@@ -1,5 +1,7 @@
 # 06-2. 모델이 다음 도구를 고르는 Agent
 
+상세 설명 · [4단원 본문](../../book/04-workflow-and-agent.md)
+
 **실행 코드·설정·테스트:** [labs/06-00-workflow-agent](../../../labs/06-00-workflow-agent/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 

@@ -1,5 +1,7 @@
 # 08-2. 모든 요청의 기본 설정과 이번 요청의 추가 설정
 
+상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+
 ## 이번 수업의 목표
 
 [08-1](01-built-in.md)의 로거를 사용해 `defaultAdvisors(...)`와 요청 단계의 `advisors(...)`가 적용되는 범위를 구분합니다.<br>

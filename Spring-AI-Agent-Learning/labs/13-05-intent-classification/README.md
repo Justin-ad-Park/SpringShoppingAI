@@ -1,5 +1,7 @@
 # 실습 13-5: AWS 의도 트리 예제를 Spring AI로 구현하기
 
+교재에서 읽을 곳 · [선택 · 의도 분류](../../docs/lessons/13-shopping-agent/05-intent-classification.md)
+
 [교재](../../docs/lessons/13-shopping-agent/05-intent-classification.md)에서 의도·추출 정보·실제 업무 실행을 구분합니다.<br>
 기획자는 1~3절·5절, 개발자는 4절·6절을 이어 읽습니다.
 
