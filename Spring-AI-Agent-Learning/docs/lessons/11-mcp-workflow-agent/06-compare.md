@@ -4,6 +4,9 @@
 
 선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
 
+1만 5천 원 이하 음료를 종류별로 한 개씩 담고, 배송비를 포함한 금액을 묻는 사례입니다.<br>
+세 방식 모두 MCP에서 25,400원을 계산할 수 있습니다. 아래에서는 **다음 도구에 넘긴 인자**, **모델에게 돌려준 결과**, **고객에게 표시한 답변**을 봅니다.
+
 | 항목 | Workflow | Agent | Hybrid |
 |---|---|---|---|
 | 검색 조건 | 모델 추출 후 Java 사용 | 모델이 호출 인자 구성 | 추출·검증한 값으로 Java가 고정 |
@@ -24,35 +27,42 @@ Hybrid에선 같은 콜백을 쓰되, MCP에 보내기 전에 Java가 검색 조
 실패하거나 상한에서 차단된 호출은 성공 기록에 포함되지 않습니다.<br>
 기본 상품에서는 검색 결과의 P004·P005가 계산 인자의 `additionalProductIds`에 모두 들어가는지 확인합니다.
 
-## 로컬 통합 테스트
+## 테스트: 세 방식의 호출 비교하기
 
-[테스트 전체 소스](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)를 실행합니다.
+[Lesson06McpComparisonLocalModelTest](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 다음 세 메서드부터 봅니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
+  --tests '*Lesson06McpComparisonLocalModelTest.Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다' \
+  --tests '*Lesson06McpComparisonLocalModelTest.Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다' \
+  --tests '*Lesson06McpComparisonLocalModelTest.Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다'
+```
+
+| 방식 | 테스트 메서드 | 검증문에서 볼 값 |
+|---|---|---|
+| Workflow | `Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다` | 두 번째 `toolCalls`의 `additionalProductIds`가 `["P004","P005"]`입니다. |
+| Agent | `Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다` | 마지막 모델 요청의 `messages`에 도구 결과 `25400`이 들어갑니다. |
+| Hybrid | `Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다` | 전송한 검색 인자의 `maxPrice`는 `15000`, 최종 `answer`의 금액은 `25400`입니다. |
+
+로컬 테스트는 `McpTestServer`로 실제 `shopping-mcp`를 임의 포트에 띄웁니다.<br>
+모델의 조건 추출과 도구 선택은 고정 응답으로 준비합니다. 이 선택에 따라 앱과 MCP 서버가 어떻게 연결되는지 확인하는 테스트입니다.
+
+### 테스트: 입력이 없거나 도구가 실패하는 경우
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test --tests '*LocalModelTest' --tests '*UnitTest'
 ```
 
-| 고정 모델로 재현하는 상황 | 확인하는 동작 |
+| 로컬 테스트 상황 | 확인하는 동작 |
 |---|---|
 | SearchConditionsUnitTest의 가격·카테고리 경계 검증 | Spring·모델·MCP 없이 객체 규칙 확인 |
 | 모델 없이 배송 정책 조회 | 실제 MCP 연결, 모델 요청 0회 |
-| Workflow 조건 추출 | 검색 → 두 상품 ID 계산, 총액 25,400원 |
-| Agent 도구 선택 | MCP 결과가 다음 모델 입력에 포함 |
-| 모델의 조건 변경·잘못된 최종 문장 | Hybrid 조건 고정과 실제 금액 표시 |
 | 일부 상품만 계산 | 실행 전 거부 |
 | 총예산 20,000원 | OVER_BUDGET |
 | Workflow의 정보 부족·검색 결과 없음 | 필요한 조건이 없으면 검색을, 빈 검색 결과면 계산 호출을 생략 |
 | Hybrid의 빈 검색 결과 | 이후 모델이 계산을 생략하거나 빈 장바구니를 계산해도 `NO_RESULTS`. 0원 구매 성공으로 표시하지 않음 |
 | 인사·무한 검색 요청 | 도구 생략·호출 상한 |
 | 계산 생략·MCP 도구 실패·공백 질문 | UNVERIFIED·도구 오류 전파·입력 거부 |
-
-테스트의 MCP는 `McpTestServer`가 실제 `shopping-mcp`를 임의 포트로 시작합니다.<br>
-OpenAI에만 고정 HTTP 응답 서버를 사용합니다.<br>
-준비된 MCP 서버를 수동 실행할 필요는 없습니다.<br>
-이 테스트는 모델의 선택 능력이 아니라, 그 선택을 가정했을 때 애플리케이션과 MCP가 올바르게 연결되는지를 검증합니다.
-
-Agent 경로의 연결 확인에는 다음 모델 요청에 들어간 **도구 결과 메시지**를 보고, Hybrid 경로의 값 검증에는 `toolCalls`의 **실제 전송 인자**와 **HTTP 응답에 표시된 총액**을 봅니다.<br>
-동일한 도구를 호출했다는 사실과, Java가 결과를 검증해 표시했다는 사실을 각각 확인하는 검사입니다.
 
 ## 실제 OpenAI 테스트
 

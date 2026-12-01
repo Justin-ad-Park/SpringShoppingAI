@@ -1,8 +1,9 @@
 # 13-3. 조회한 사실로 최종 결과 확인
 
-**학습 목표** Spring AI로 받은 모델의 구조화 응답을 실제 도구의 결과와 대조하는 이유와, 모델이 제안한 값 및 애플리케이션이 확인한 값의 차이를 설명합니다.
+**학습 목표** Spring AI로 받은 상품·정책 ID를 Java가 실제 조회 결과와 대조하는 이유를 설명합니다. `VERIFIED`가 나왔을 때 무엇을 확인한 것인지 구분합니다.
 
-모델이 선택한 상품 ID는 그 요청에서 실제로 도구가 조회한 상품이어야 합니다. Java 검증기는 조회 사실, 배송비 포함 총액, 정책 ID를 확인하고 확인한 값으로 답변을 조립합니다.
+고객이 3만 원 이하 음료를 찾습니다. 모델이 고른 커피 P02는 상품 가격이 28,000원이지만 배송비를 더하면 31,000원입니다.<br>
+Java는 이번 요청에서 도구가 반환한 총액을 예산과 비교해 이 선택을 거절합니다. 정책도 모델이 고른 ID가 이번 검색 결과에 있어야 답변에 사용합니다.
 
 상세 설명 · [8단원 본문](../../book/08-complete-counsel.md)
 
@@ -12,7 +13,7 @@
 **코드 읽기 안내:** 선택한 ID가 있다는 것과 실제로 조회했다는 것은 다릅니다.<br>
 `CounselToolResults`에서 찾지 못하는 ID는 거절합니다.
 
-## 3.2 모델이 반환한 ID도 검사하기
+## 모델이 고른 ID를 실제 조회 결과와 대조하기
 
 `ProductPriceDetail`은 상품 한 건의 금액 정보이며, 여러 상품은 `List<ProductPriceDetail>`로 표현합니다.<br>
 `CandidateEvidenceSelection`에는 `productIds`, `sourceIds`만 있습니다.<br>
@@ -97,6 +98,20 @@
 자연스러운 요약을 추가한다면 12단원 방식으로 사실 일치도 평가를 먼저 확장해야 합니다.
 
 </details>
+
+## 테스트: 예산 초과와 조회하지 않은 정책 ID를 거부하는지 확인
+
+[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `확인하지_않은_ID와_예산_초과_선택은_거부하고_저장하지_않는다`를 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test \
+  --tests '*Lesson04ShoppingAgentLocalModelTest.확인하지_않은_ID와_예산_초과_선택은_거부하고_저장하지_않는다'
+```
+
+| 모델이 고르도록 준비한 값 | 검증문에서 볼 값 |
+|---|---|
+| 예산을 초과한 커피 `P02` | `status=VERIFY_FAILED`이고 `storedMessages=0`입니다. |
+| 조회 결과에 없는 정책 ID `invented` | `status=VERIFY_FAILED`입니다. |
 
 ## 확인 질문
 

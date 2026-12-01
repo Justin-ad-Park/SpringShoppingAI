@@ -4,15 +4,20 @@
 
 선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
 
-11-1의 두 서버를 실행한 상태에서 다음 요청을 보냅니다.
+## 직접 실행: 도구 목록과 배송 정책 읽기
+
+11-1에서 시작한 두 앱이 실행 중일 때 아래 요청을 차례대로 보냅니다.
 
 ```bash
 curl http://127.0.0.1:8106/api/mcp/tools
 curl http://127.0.0.1:8106/api/mcp/shipping-policy
 ```
 
-도구 목록에는 `searchProducts`, `quoteCart`, `getCart`, `getShippingPolicy`, `getCoupons`, `getPoints`가 포함됩니다.<br>
-배송 정책에는 무료배송 기준 `threshold: 50000`과 기본 배송비 `shippingFee: 3000`이 나옵니다.<br>
+| 요청 | 응답에서 확인할 값 |
+|---|---|
+| 도구 목록 조회 | `getShippingPolicy`가 목록에 있습니다. 이제 어떤 이름으로 호출할지 알 수 있습니다. |
+| 배송 정책 조회 | 앱이 `getShippingPolicy`를 지정해 호출합니다. 무료배송 기준 `threshold: 50000`과 기본 배송비 `shippingFee: 3000`이 나옵니다. |
+
 이 두 API는 OpenAI를 호출하지 않습니다.<br>
 애플리케이션 기동을 위한 모델 설정은 기존처럼 준비되어 있어야 합니다.
 
@@ -81,6 +86,18 @@ public JsonNode callTool(String toolName, Map<String, Object> arguments) {
 >
 > 이 예제의 보조 코드는 서버가 돌려주는 JSON 텍스트 한 항목을 읽습니다.<br>
 > 이미지나 여러 항목을 반환하는 도구를 연결할 때는 각 항목의 타입에 맞게 처리합니다.
+
+## 테스트: 모델 없이 배송 정책 조회하기
+
+[Lesson06McpComparisonLocalModelTest](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 `모델_없이_실제_MCP의_도구_목록과_배송_정책을_조회한다`를 실행합니다.<br>
+테스트가 MCP 서버를 로컬에서 시작합니다. 두 앱을 따로 띄우거나 OpenAI 키를 준비할 필요는 없습니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
+  --tests '*Lesson06McpComparisonLocalModelTest.모델_없이_실제_MCP의_도구_목록과_배송_정책을_조회한다'
+```
+
+검증문에서 도구 목록에 `getShippingPolicy`가 있고 배송비가 `3000`인지 확인합니다. 고정 모델 서버의 요청 목록도 비어 있습니다.
 
 ## 확인 질문
 

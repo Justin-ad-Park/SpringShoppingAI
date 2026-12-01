@@ -4,8 +4,8 @@
 
 선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
 
-11-3과 달리 먼저 조건을 추출하는 단계를 고정하지 않습니다.<br>
-질문과 도구 목록을 받은 모델이 필요한 도구와 인자를 선택합니다.
+11-3의 음료 구매 질문을 그대로 사용합니다.<br>
+이번에는 질문과 도구 목록을 함께 받은 모델이 검색에 쓸 조건을 정하고, 검색 결과를 본 뒤 총액을 계산할 도구를 요청할 수 있습니다.
 
 ```mermaid
 sequenceDiagram
@@ -43,16 +43,20 @@ sequenceDiagram
 Hybrid에서 사용하는 인자 제한은 여기서는 적용하지 않습니다.<br>
 기본 연결과 자체 제어를 구분해 읽으세요.
 
-## 서비스 전체 코드
+## 모델에 검색과 계산 도구를 제공하는 코드
 
 11-3과 같은 `McpToolExecutor`를 사용하되, 이번에는 `createToolCallbacks()`로 모델에게 제공할 도구 목록을 받습니다.<br>
 각 콜백은 모델이 실행을 요청했을 때 원격 호출을 보내고 결과를 기록합니다.<br>
 실제 실행은 `ToolCallingAdvisor`가 도구 관리자를 거쳐 시작합니다.<br>
+도구를 제공하는 줄은 `.toolCallbacks(toolExecutor.createToolCallbacks())`입니다. 이후 모델이 검색과 계산을 요청하면 각 도구의 결과가 다음 모델 요청에 들어갑니다.
 `McpToolExecutor`가 만든 기록용 콜백은 연결된 MCP 콜백을 호출하고, 전송 인자와 파싱한 결과를 `toolCalls`에 남깁니다.<br>
 생성자의 `maxToolCallAttempts`는 호출 시도 상한이며, 마지막 `null`은 11-5의 추가 조건 고정을 사용하지 않는다는 뜻입니다.
 
 
 [전체 소스: Lesson04McpAgentService.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson04_agent/Lesson04McpAgentService.java)
+
+<details>
+<summary>서비스 전체 코드</summary>
 
 ```java
 package com.example.ailearning.l11mcp.lesson04_agent;
@@ -110,7 +114,9 @@ public class Lesson04McpAgentService {
 }
 ```
 
-`.toolCallbacks(toolExecutor.createToolCallbacks())`로 검색과 계산 도구를 제공합니다.<br>
+</details>
+
+검색과 계산 도구를 모델에 제공합니다.<br>
 서버가 제공하는 쿠폰·적립금까지 모델에 전부 노출하지 않습니다.<br>
 `McpToolExecutor`은 서버에서 발견한 도구 설명·스키마를 유지하고, 실행 때 기록과 상한을 추가합니다.<br>
 연결별 이름 접두사는 이 실습에서 원래 도구 이름으로 맞추며, 실행은 같은 원격 callback에 전달합니다.
@@ -119,12 +125,16 @@ public class Lesson04McpAgentService {
 이 단계에는 검색 결과 전체가 실제 계산되었는지 강제하는 Java 검증이 없습니다.<br>
 `ANSWERED`는 답변을 받았다는 뜻이며 금액·요청 이행을 검증했다는 뜻은 아닙니다.
 
-## 실행
+## 테스트: MCP 계산 결과가 다음 모델 요청으로 전달되는지 확인
+
+[11-6의 대표 테스트 표](06-compare.md#테스트-세-방식의-호출-비교하기)에서 `Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다`를 실행합니다.<br>
+검증문에서 실제 MCP 계산 결과가 `25400`이고, 마지막 모델 요청의 `messages`에도 그 값이 도구 결과로 들어가는지 확인합니다.<br>
+이 테스트의 모델은 마지막에 “총액은 1원”이라는 문장을 반환하도록 준비되어 있습니다. 서비스는 `ANSWERED`로 응답하고 모델의 최종 문장을 그대로 사용합니다.
+
+## 직접 실행: 모델이 고른 도구 확인하기
 
 11-3의 요청에서 URL 끝을 `/agent`로 바꿔 실행합니다.<br>
-`toolCalls`의 이름·인자·결과를 확인하세요.<br>
-고정 모델 테스트는 일부러 “총액은 1원”이라는 잘못된 최종 문장을 반환합니다.<br>
-`Lesson04McpAgentService`가 모델의 최종 답변에 적힌 금액을 검증하지 않고 그대로 반환하는 점을 확인합니다.<br>
+`toolCalls`의 이름·인자·결과를 확인하세요. 직접 실행의 모델 답변은 달라질 수 있습니다.<br>
 다음 수업에서는 Hybrid 방식의 서비스에 금액 검증을 추가합니다.
 
 ## 확인 질문

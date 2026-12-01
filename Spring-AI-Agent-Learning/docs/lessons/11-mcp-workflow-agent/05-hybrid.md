@@ -4,8 +4,8 @@
 
 선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
 
-Hybrid는 AI 모델 종류가 아니라 책임을 나눈 실행 방식입니다.<br>
-06단원에서 배운 원리를 MCP 도구에 적용합니다.
+Agent가 실제 계산 결과 25,400원을 받아도 최종 문장에 “총액은 1원”이라고 쓰면 어떻게 해야 할까요?<br>
+Hybrid에서는 모델이 도구를 고르고, Java가 이번 요청에서 실제로 계산한 금액으로 최종 문장을 만듭니다.
 
 ```mermaid
 flowchart TD
@@ -21,9 +21,15 @@ flowchart TD
     R --> F[검증한 결과로 답변 작성]
 ```
 
-## 서비스 전체 코드
+## Java가 계산 결과를 확인하고 답변을 쓰는 코드
+
+`run()`은 모델에 도구 선택을 맡긴 뒤 `toolExecutor`에서 실제 계산 결과를 읽습니다.<br>
+계산이 확인되고 예산을 만족하면 `VERIFIED`와 함께 그 총액을 응답에 넣습니다.
 
 [전체 소스: Lesson05McpHybridService.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson05_hybrid/Lesson05McpHybridService.java)
+
+<details>
+<summary>서비스 전체 코드</summary>
 
 ```java
 package com.example.ailearning.l11mcp.lesson05_hybrid;
@@ -86,6 +92,8 @@ public class Lesson05McpHybridService {
 }
 ```
 
+</details>
+
 Agent와 같은 `requestAnswerWithTools()`를 재사용하지만 `McpToolExecutor`에 `searchConditions`를 전달합니다.<br>
 `searchConditions`를 전달받은 `McpToolExecutor`는 원격 도구를 호출하기 전에 검색 조건을 고정하고 계산 대상 상품 ID를 검사합니다.
 
@@ -112,7 +120,12 @@ Agent와 같은 `requestAnswerWithTools()`를 재사용하지만 `McpToolExecuto
 
 로컬 회귀 테스트는 실제 MCP 서버를 사용해 빈 검색 뒤 계산 생략과 빈 장바구니 계산 두 경로를 확인합니다.
 
-## 실행과 비교
+## 테스트: 모델 문장 대신 실제 총액을 사용하는지 확인
+
+[11-6의 대표 테스트 표](06-compare.md#테스트-세-방식의-호출-비교하기)에서 `Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다`를 실행합니다.<br>
+검증문에서 MCP에 보낸 검색 상한은 `15000`이고, 최종 상태는 `VERIFIED`이며 `answer`에는 `25400`이 들어가는지 확인합니다.
+
+## 실험: 총예산을 낮추면 어떤 결과가 나올까?
 
 11-3의 URL 끝을 `/hybrid`로 바꿉니다.<br>
 총예산을 30,000원에서 20,000원으로만 바꾸면 기본 상품 총액 25,400원은 같지만 결과는 `OVER_BUDGET`이 됩니다.<br>

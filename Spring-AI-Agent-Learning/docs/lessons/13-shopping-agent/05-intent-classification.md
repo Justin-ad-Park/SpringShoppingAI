@@ -1,12 +1,13 @@
 # 13-5. AWS 예제를 참고해 대분류·소분류 의도 분류하기
 
-**학습 목표** Spring AI의 프롬프트에 분류 기준을 담아 대분류·소분류를 받는 방식과, Java가 조합의 유효성을 확인하거나 판단을 보류하는 이유를 설명합니다.
+**학습 목표** Spring AI로 상담 분류표를 모델에 보내고, 대분류와 소분류를 한 응답에서 받는 방법을 이해합니다. Java가 두 코드의 조합을 어떤 기준으로 확인하는지 설명합니다.
 
 선택 읽기 · [모델의 판단을 별도 기능으로 만들기](../../curriculum.md#모델의-판단을-별도-기능으로-만들기)
 
 **실행 코드·설정·테스트:** [labs/13-05-intent-classification](../../../labs/13-05-intent-classification/README.md).
 
-실습에서는 같은 분류표로 분류가 가능한 문의와 추가 확인이 필요한 문의를 비교합니다.
+“미개봉 상품의 반품 배송비 부담 기준이 궁금합니다.”라는 문의에서 기대하는 대분류는 반품(`RETURN`), 소분류는 배송비 문의(`FEE`)입니다.<br>
+모델은 앱이 보낸 분류표에서 두 코드를 고르고, Java는 `FEE`가 `RETURN`에 속하는지 확인합니다. 실습에서는 이 문의와 분류를 보류하는 문의를 비교합니다.
 
 **읽는 순서:** 기획자는 1~3절과 5절에서 용어·흐름·보류 정책을 먼저 읽습니다.<br>
 개발자는 4절의 코드와 6절의 실행을 따라갑니다.<br>
@@ -14,15 +15,6 @@
 
 **선수 지식:** [04단원 구조화 응답](../04-structured-output.md), [13-2 의도 추출](02-intent.md).<br>
 기본 상담 모듈과 분리된 선택 보충입니다.
-
-### 이 수업이 참고한 공식 자료
-
-AWS의 **Information extraction with LLMs using Amazon SageMaker JumpStart** 중 **Sub-intents and intent trees** 절을 참고했습니다.<br>
-[한국어 경로](https://aws.amazon.com/ko/blogs/machine-learning/information-extraction-with-llms-using-amazon-sagemaker-jumpstart/) · [확인한 영문 원문](https://aws.amazon.com/blogs/machine-learning/information-extraction-with-llms-using-amazon-sagemaker-jumpstart/)
-
-AWS의 가상 보험 상담 예제를 쇼핑 업무와 Spring AI에 맞게 재구성한 자체 교육 예제입니다.<br>
-[Spring AI의 구조화 응답](https://docs.spring.io/spring-ai/reference/api/structured-output/converters.html)을 이용하며, 어떤 부분을 바꾸었는지는 3절에서 설명합니다.<br>
-전체 참고 목록은 [레퍼런스](../../references.md#13-5-의도-분류의-참고-자료)에서 확인합니다.
 
 ## 1. Intent는 고객이 어떤 일을 원하는지 구분하는 것
 
@@ -116,30 +108,15 @@ AWS 원문의 `sub_intents`는 이름 문자열 목록입니다.<br>
 `version`은 어떤 분류표를 사용했는지 구분하는 값입니다.<br>
 이 실습의 값은 `shopping-intents-v2`입니다.
 
-## 3. AWS 방식과 Spring AI 구현의 연결
+## 3. 반품 배송비 문의가 분류 코드로 바뀌는 과정
 
-AWS 예제는 전체 의도 트리를 JSON으로 만들고 프롬프트에 넣은 뒤, 한 문의마다 대분류와 소분류를 함께 반환하도록 요청합니다.<br>
-**각 분류 후보는 모델이 선택할 수 있도록 제공한 업무 항목**입니다.
-
-| AWS 예제의 구성 | 이 실습의 대응 |
-|---|---|
-| INTENTS의 main_intent/sub_intents | 쇼핑 업무 10개·소분류 40개를 담은 JSON |
-| json.dumps(INTENTS, indent=4) | ObjectMapper가 전체 intents 목록을 JSON 문자열로 변환 |
-| system.format(intents=intents_json) | 프롬프트의 `{intents_json}` 자리에 JSON을 넣음 |
-| #### 사이에 의도 트리 삽입 | 같은 구분 표시로 트리 범위를 표시 |
-| OUTPUT EXAMPLE로 출력 모양 제시 | 한국어 문의·JSON 응답 예시를 함께 제공 |
-| 한 문의에 main-intent:sub-intent 반환 | 한 번의 Spring AI 요청으로 두 필드를 가진 객체를 받음 |
-
-SageMaker 배포·Python·보험 업무·문자열 출력은 이 실습에서 바꾸었습니다.<br>
-**JSON 객체 변환·보류 판단·Java의 코드 조합 검증은 이 샘플에서 추가한 처리**입니다.
-
-같은 문의를 따라가 봅니다.<br>
+Spring AI의 [구조화 응답](https://docs.spring.io/spring-ai/reference/api/structured-output/converters.html)을 사용해 코드 두 개를 한 번에 받습니다.<br>
 다음은 기대한 분류가 나온 경우이며 실제 모델 선택은 달라질 수 있습니다.
 
 | 순서 | 담당 | 입력·처리 | 결과 예시 |
 |---|---|---|---|
 | 1 | Java | 전체 의도 트리·분류 규칙·출력 예시 준비 | 프롬프트 구성 |
-| 2 | Java → 모델 | 고객 문의 “반품 배송비 부담 기준이 궁금합니다.” 전달 | 모델 요청 한 번 |
+| 2 | Java → 모델 | 고객 문의 “미개봉 상품의 반품 배송비 부담 기준이 궁금합니다.” 전달 | 모델 요청 한 번 |
 | 3 | 모델 → Spring AI | 대분류 RETURN과 그 아래 FEE를 함께 응답 | `{"decision":"MATCH","main_intent":"RETURN","sub_intent":"FEE"}` |
 | 4 | Java | RETURN 아래에 FEE가 실제 등록되어 있는지 검사 | 코드 조합 검증 |
 | 5 | Java | 안내 문구·분류표 버전을 추가 | API 응답 |
@@ -281,14 +258,19 @@ API는 message 안내 문구를 반환합니다.<br>
 502는 샘플의 오류 정책이며, 원인 예외를 보존하고 실패 위치와 예외 타입을 로그에 남깁니다.<br>
 고객 원문이나 모델 응답을 로그에 넣어 진단하도록 요구하지 않습니다.
 
-## 6. 실행과 확인
+## 6. 테스트와 직접 실행
 
-명령은 모두 **SpringShoppingAI 저장소 루트**에서 실행합니다.<br>
-먼저 API 키 없이 단위 테스트와 로컬 고정 응답 테스트를 실행합니다.
+### 테스트: 분류표 전송과 코드 조합 확인하기
+
+명령은 **SpringShoppingAI 저장소 루트**에서 실행합니다. API 키는 필요 없습니다.<br>
+[로컬 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationLocalModelTest.java)의 `전체_의도_트리와_출력_예시를_한번_전달해_대분류와_소분류를_함께_받는다`에서 `RETURN / FEE` 응답과 모델에 보낸 전체 분류표를 확인합니다.<br>
+[단위 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/domain/IntentCatalogUnitTest.java)는 코드 조합을 검사하는 Java 규칙을 확인합니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:13-05-intent-classification:test --tests '*IntentCatalogUnitTest' --tests '*Lesson05IntentClassificationLocalModelTest' :Spring-AI-Agent-Learning:labs:13-05-intent-classification:bootJar
+./gradlew :Spring-AI-Agent-Learning:labs:13-05-intent-classification:test --tests '*IntentCatalogUnitTest' --tests '*Lesson05IntentClassificationLocalModelTest'
 ```
+
+### 직접 실행: 반품 배송비 문의 분류하기
 
 실제 실행에는 루트 `.env`의 `OPENAI_API_KEY`, `OPENAI_MODEL`을 사용합니다.<br>
 임베딩은 사용하지 않습니다.<br>
@@ -296,6 +278,11 @@ API는 message 안내 문구를 반환합니다.<br>
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-05-intent-classification:bootRun
+```
+
+다른 터미널에서 분류표를 조회하고 반품 배송비 문의를 보냅니다.
+
+```bash
 curl -sS http://127.0.0.1:8107/api/intents/catalog
 curl -sS http://127.0.0.1:8107/api/intents \
   -H 'Content-Type: text/plain; charset=UTF-8' \
@@ -314,11 +301,21 @@ SDK 자동 재시도는 0회입니다.<br>
 실제 실행·Live에는 외부 API 사용량이 발생합니다.<br>
 종료는 Ctrl+C입니다.
 
-[단위 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/domain/IntentCatalogUnitTest.java)는 코드 조합 검사를 확인합니다.<br>
-[로컬 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationLocalModelTest.java)는 실제 Spring AI 요청에 JSON 트리·출력 예시가 들어가는지, 요청이 한 번인지, 변환·보류·오류 처리가 맞는지 검사합니다.<br>
-고정 모델 응답을 사용하므로 실제 한국어 분류 정확도 검사는 아닙니다.
-
 ## 7. 상용 사례: 업무를 나누고 담당 처리로 연결하기
+
+### 참고: AWS 예제를 Spring AI로 옮긴 지점
+
+AWS의 **Information extraction with LLMs using Amazon SageMaker JumpStart** 중 **Sub-intents and intent trees** 절은 가상 보험 상담을 분류하는 예제를 보여 줍니다. [한국어 자료](https://aws.amazon.com/ko/blogs/machine-learning/information-extraction-with-llms-using-amazon-sagemaker-jumpstart/) · [영문 원문](https://aws.amazon.com/blogs/machine-learning/information-extraction-with-llms-using-amazon-sagemaker-jumpstart/)
+
+| AWS 예제의 구성 | Spring AI 실습의 대응 |
+|---|---|
+| 전체 의도 트리를 JSON으로 준비해 프롬프트에 삽입 | `ObjectMapper`로 쇼핑 업무 10개·소분류 40개를 변환해 `{intents_json}` 자리에 넣음 |
+| 목록의 범위와 출력 예시 표시 | 분류표 경계를 표시하고 한국어 문의와 JSON 응답 예시를 함께 제공 |
+| 대분류·소분류를 한 번에 반환 | 모델을 한 번 호출해 두 코드를 객체로 받고, Java에서 코드 조합을 확인 |
+
+전체 참고 목록은 [레퍼런스](../../references.md#13-5-의도-분류의-참고-자료)에서 확인합니다.
+
+### 공개 사례에서 보는 분류와 담당 업무
 
 아래는 2026-11-10에 확인한 제공 업체의 공개 자료입니다.<br>
 고객 도입 사례와 제품 설명·가상 예제를 구분합니다.
@@ -356,8 +353,8 @@ NatWest의 Lex 봇 분리는 **대규모 의도를 업무별로 나누는 근거
 
 ## 9. 상용 품질 평가와 업무 연결
 
-[로컬 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationLocalModelTest.java)는 후보 축소·코드 소속 검사·보류 처리·입력/모델 오류를 확인합니다.<br>
-모델이 어떤 응답을 반환할지 미리 정한 테스트이므로 실제 한국어 문의를 올바르게 분류했는지 평가하지는 않습니다.
+[6절의 로컬 테스트](#테스트-분류표-전송과-코드-조합-확인하기)는 전체 분류표 전송, 코드 조합 검사, 보류와 오류 처리를 확인합니다.<br>
+대분류·소분류 코드는 고정 응답으로 준비합니다. 실제 모델이 한국어 문의에 어떤 코드를 선택하는지는 아래 Live 테스트에서 확인합니다.
 
 [Live 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationOpenAiLiveTest.java)는 반품 수거 일정과 환불 입금 시점 문의 두 사례의 대분류·소분류를 확인합니다.<br>
 전체 40개 의도의 품질 검증은 아닙니다.<br>

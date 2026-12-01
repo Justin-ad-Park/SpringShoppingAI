@@ -89,18 +89,23 @@ sequenceDiagram
 그림은 계측 책임을 요약합니다.<br>
 측정값 조회는 새로운 Chat 요청을 만들지 않습니다.
 
-## 실행 후 한 번씩 조회하기
+## 테스트: 한 번의 모델 요청이 지표에 어떻게 쌓이는지 확인
 
-저장소 루트에서:
+[Lesson04ObservationLocalModelTest](../../../labs/12-04-observability/src/test/java/com/example/ailearning/l12observe/lesson04_observability/Lesson04ObservationLocalModelTest.java)는 로컬 모델 서버가 입력 10·출력 5토큰을 반환하게 준비합니다.<br>
+저장소 루트에서 아래 테스트를 실행한 뒤, 검증문에서 모델 요청 타이머가 증가하고 전체 토큰이 15만큼 늘어나는지 확인합니다. 지표만 조회할 때는 모델 요청이 추가되지 않습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:12-04-observability:test --tests com.example.ailearning.l12observe.lesson04_observability.Lesson04ObservationLocalModelTest
-./gradlew :Spring-AI-Agent-Learning:labs:12-04-observability:bootJar
-./gradlew :Spring-AI-Agent-Learning:labs:12-04-observability:bootRun
 ```
 
-실제 실행은 루트 `.env`의 OPENAI_API_KEY, OPENAI_MODEL을 사용합니다.<br>
-다른 터미널에서 질문을 한 번 보냅니다.
+## 직접 실행: 질문을 보낸 뒤 Actuator 지표 읽기
+
+이 절의 앱은 루트 `.env`의 `OPENAI_API_KEY`와 `OPENAI_MODEL`로 실제 OpenAI를 호출합니다.<br>
+앱을 시작한 뒤 다른 터미널에서 질문을 보내고, 이어서 세 지표 주소를 조회합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:12-04-observability:bootRun
+```
 
 ```bash
 curl -sS http://127.0.0.1:8105/api/observed-chat \
@@ -140,12 +145,6 @@ curl -sS 'http://127.0.0.1:8105/actuator/metrics/gen_ai.client.token.usage?tag=g
 >
 > 이 실습의 Micrometer 누적 지표는 프로세스 메모리에 보관되어 앱을 재시작하면 초기화됩니다.<br>
 > 장기간 지표를 보려면 수집한 값을 별도로 보관하는 구성이 필요합니다.
-
-## 테스트
-
-`Lesson04ObservationLocalModelTest`의 2개 테스트는 실제 Boot·Spring AI·Micrometer·Actuator와 로컬 모델 HTTP 서버를 사용합니다.<br>
-기본 모델 타이머 증가, 고정 usage의 입력 10+출력 5=15 토큰 증가, 지표 조회에 추가 모델 호출이 없음을 확인합니다.<br>
-이 수치는 가짜 서버의 고정 검증 값이며 실제 모델 사용량 예측치가 아닙니다.
 
 ## 확인 질문
 

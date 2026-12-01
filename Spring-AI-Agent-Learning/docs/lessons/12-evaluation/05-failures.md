@@ -1,14 +1,112 @@
 # 12-5. 실패·지연·재시도 관찰
 
-**학습 목표** Spring AI 모델 호출에서 답변 내용 오류와 통신·변환 실패를 구분하고, 재시도 횟수와 경과 시간을 어느 처리 범위에서 해석해야 하는지 설명합니다.
+**학습 목표** 모델이 답변을 틀린 경우, 모델 요청이 실패한 경우, 응답을 객체로 변환할 수 없는 경우를 구분합니다. Spring AI로 보낸 요청이 재시도됐는지와 서비스가 측정한 시간이 어디까지인지 설명합니다.
 
 선택 읽기 · [품질과 운영 판단](../../curriculum.md#품질과-운영-판단)
 
 **실행 코드·설정·테스트:** [labs/12-00-evaluation](../../../labs/12-00-evaluation/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
 
-**코드 읽기 안내:** SDK 옵션 위치와 관찰된 요청 횟수를 연결하세요.<br>
-실패를 그럴듯한 성공 답변으로 바꾸지 않습니다.
+“미개봉 반품 기간은?”이라는 같은 질문에서 두 실패를 비교합니다.
+
+| 상황 | 확인할 곳 |
+|---|---|
+| 모델이 정상 응답했지만 반품 기간을 “30일”이라고 답함 | Java가 정책의 `7일`과 비교합니다. 평가 보고서에 문구 검사 실패가 남습니다. |
+| 모델 API가 호출 제한을 뜻하는 HTTP 429를 반환함 | 답변을 받지 못합니다. 앱은 `FAILED`와 `RATE_LIMIT`을 기록합니다. |
+
+## 테스트: 실패 상태와 요청 횟수 확인하기
+
+[Lesson01EvaluationLocalModelTest](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationLocalModelTest.java)는 모델 응답과 오류를 고정합니다.<br>
+저장소 루트에서 실행한 뒤 아래 메서드의 검증문을 읽습니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:12-00-evaluation:test --tests com.example.ailearning.l12evaluation.lesson01_cases.Lesson01EvaluationLocalModelTest
+```
+
+| 테스트 메서드 | 확인할 것 |
+|---|---|
+| `출처가_유효해도_주장이_틀리면_평가에서_실패한다` | 올바른 정책 ID를 인용해도 ‘30일’이라는 답변에는 필요한 문구가 없어 평가에 실패하는지 |
+| `호출_제한은_실패로_기록하고_자동으로_재시도하지_않는다` | 429가 `RATE_LIMIT`으로 기록되고, 평가 전체 채팅 요청이 2회(각 생성 질문당 1회)이며 추가 재시도가 없는지 |
+| `느린_응답은_시간_초과로_기록하고_자동으로_재시도하지_않는다` | 느린 응답이 `TIMEOUT`으로 기록되고 자동 재시도가 없는지 |
+| `형식_오류를_실패로_기록하고_내부_예외는_노출하지_않는다` | 형식 오류가 실패로 기록되고 내부 예외 원문이 API 결과에 노출되지 않는지 |
+
+먼저 원래 설정으로 테스트를 실행합니다.<br>
+그다음 테스트의 타임아웃 설정 위치와 요청 횟수 검증문을 찾아
+대기 시간과 재시도가 서로 다른 설정임을 설명해 보세요.<br>
+실제 서버의 정상 지연과 로컬 테스트의 인위적인 지연도 구분합니다.
+
+usage의 10/5 토큰 등은 **테스트 API가 제공하는 고정 값**입니다.<br>
+실제 비용이나 품질로 표시하지 않습니다.<br>
+기본 요청 타임아웃은 5초이며, 이 로컬 테스트 클래스는 `spring.ai.openai.timeout=500ms`로 덮어써 느린 응답을 빠르게 검증합니다.
+
+## 실패는 어디서 확인할까?
+
+[`RagService.answer()`](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)의 `try`는 질문 임베딩·검색부터 답변 변환·검증까지 감쌉니다.<br>
+검색이 정상적으로 끝났는데 결과가 비면 `NO_CONTEXT`로 반환합니다.<br>
+처리 중 예외가 발생하면 `catch`에서 `FAILED`와 `failureKind`를 만들고, 평가 실행기에 넘겨 다음 사례를 계속 처리합니다.
+
+```mermaid
+sequenceDiagram
+    actor User as 사용자
+    participant App as Java Lesson01EvaluationRunner
+    participant Rag as Java RagService
+    participant Search as PolicySearch
+    participant Model as 채팅 모델 API
+    User->>App: 고정 평가 실행
+    App->>Rag: 질문 전달
+    Note over Rag: answer()에서 시간 측정 시작
+    Rag->>Search: 질문 임베딩과 정책 검색
+    alt 검색 결과가 비어 있음
+        Search-->>Rag: 빈 목록
+        Rag-->>App: NO_CONTEXT와 chatCalls 0
+    else 검색 결과가 있음
+        Search-->>Rag: 정책 원문
+        Rag->>Model: 질문과 근거로 생성 요청
+        alt 채팅과 응답 처리 정상
+            Model-->>Rag: 모델 응답과 토큰 사용량
+            Note over Rag: 응답 변환과 출처 검사
+            Rag-->>App: 처리 결과와 측정값
+        else 채팅 또는 응답 처리 예외
+            Note over Rag: 호출·변환 등의 예외를 catch에서 처리
+            Rag-->>App: FAILED와 failureKind 및 경과 시간
+        end
+    else 검색 중 예외
+        Note over Rag: answer()의 catch에서 예외 처리
+        Rag-->>App: FAILED와 failureKind 및 경과 시간
+    end
+    App->>App: 기대값 비교하고 다음 사례 진행
+    App-->>User: 사례별 결과를 포함한 Report
+```
+
+- RATE_LIMIT: 제공 업체의 429.<br>
+  사용량·속도·계정 제한을 확인합니다.
+- TIMEOUT: SDK/전송 계층에서 확인한 시간 초과.
+- UPSTREAM_OR_OUTPUT: 기타 연결 또는 응답 변환 실패.<br>
+  실제 진단 시 서버 로그·원인을 추가 확인합니다.
+
+이 예제는 실패 원문/키를 HTTP 응답으로 내보내지 않습니다.<br>
+모든 라이브러리 로그를 자동 마스킹하는 기능을 구현한 것은 아닙니다.<br>
+응답 HTTP가 200이어도 `actual.reply.status=FAILED`이면 성공이 아닙니다.<br>
+연결 설정은 응답 생성 옵션과 구분합니다.<br>
+실제 적용되는 위치는 다음과 같습니다.
+
+```yaml
+spring:
+  ai:
+    openai:
+      base-url: https://api.openai.com/v1
+      max-retries: 0
+      timeout: 5s
+      chat:
+        options:
+          model: ${OPENAI_MODEL}
+```
+
+이 실습의 429/시간 초과 테스트는 설정 파일만 읽는 검사가 아니라 실제 전송 횟수와 대기를 확인합니다.<br>
+02 보충 5와 같은 공통 연결 설정을 사용합니다.<br>
+SDK 재시도는 0회, 요청 타임아웃은 교육 샘플의 기본값인 5초로 설정했습니다.<br>
+자동 재시도가 과금·지연·중복 실행을 늘릴 수 있어 이번에는 끕니다.<br>
+실제 환경의 응답 시간이 5초를 넘는다면 상황에 맞게 한도를 조정하고 변경 전후를 기록하세요.
 
 ## 앞에서 배운 기능을 RAG 평가에 결합하기
 
@@ -103,112 +201,26 @@ private RagMetrics createMetricsSnapshot(long startedAtNanos, RequestMetrics req
 사례가 적으면 한 건의 차이도 크게 보이므로 기본 사례를 유지하면서 경계 조건과 다른 질문 표현을 추가합니다.<br>
 연결 실패를 준비된 정답으로 대체하지 않고 실패 상태와 원인을 기록해야 비교가 가능합니다.
 
-## 실패는 어디서 확인할까?
+## 직접 실행: 실제 모델로 평가 보고서 읽기
 
-[`RagService.answer()`](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)의 `try`는 질문 임베딩·검색부터 답변 변환·검증까지 감쌉니다.<br>
-검색이 정상적으로 끝났는데 결과가 비면 `NO_CONTEXT`로 반환합니다.<br>
-처리 중 예외가 발생하면 `catch`에서 `FAILED`와 `failureKind`를 만들고, 평가 실행기에 넘겨 다음 사례를 계속 처리합니다.
-
-```mermaid
-sequenceDiagram
-    actor User as 사용자
-    participant App as Java Lesson01EvaluationRunner
-    participant Rag as Java RagService
-    participant Search as PolicySearch
-    participant Model as 채팅 모델 API
-    User->>App: 고정 평가 실행
-    App->>Rag: 질문 전달
-    Note over Rag: answer()에서 시간 측정 시작
-    Rag->>Search: 질문 임베딩과 정책 검색
-    alt 검색 결과가 비어 있음
-        Search-->>Rag: 빈 목록
-        Rag-->>App: NO_CONTEXT와 chatCalls 0
-    else 검색 결과가 있음
-        Search-->>Rag: 정책 원문
-        Rag->>Model: 질문과 근거로 생성 요청
-        alt 채팅과 응답 처리 정상
-            Model-->>Rag: 모델 응답과 토큰 사용량
-            Note over Rag: 응답 변환과 출처 검사
-            Rag-->>App: 처리 결과와 측정값
-        else 채팅 또는 응답 처리 예외
-            Note over Rag: 호출·변환 등의 예외를 catch에서 처리
-            Rag-->>App: FAILED와 failureKind 및 경과 시간
-        end
-    else 검색 중 예외
-        Note over Rag: answer()의 catch에서 예외 처리
-        Rag-->>App: FAILED와 failureKind 및 경과 시간
-    end
-    App->>App: 기대값 비교하고 다음 사례 진행
-    App-->>User: 사례별 결과를 포함한 Report
-```
-
-- RATE_LIMIT: 제공 업체의 429.<br>
-  사용량·속도·계정 제한을 확인합니다.
-- TIMEOUT: SDK/전송 계층에서 확인한 시간 초과.
-- UPSTREAM_OR_OUTPUT: 기타 연결 또는 응답 변환 실패.<br>
-  실제 진단 시 서버 로그·원인을 추가 확인합니다.
-
-이 예제는 실패 원문/키를 HTTP 응답으로 내보내지 않습니다.<br>
-모든 라이브러리 로그를 자동 마스킹하는 기능을 구현한 것은 아닙니다.<br>
-응답 HTTP가 200이어도 `actual.reply.status=FAILED`이면 성공이 아닙니다.<br>
-연결 설정은 응답 생성 옵션과 구분합니다.<br>
-실제 적용되는 위치는 다음과 같습니다.
-
-```yaml
-spring:
-  ai:
-    openai:
-      base-url: https://api.openai.com/v1
-      max-retries: 0
-      timeout: 5s
-      chat:
-        options:
-          model: ${OPENAI_MODEL}
-```
-
-이 실습의 429/시간 초과 테스트는 설정 파일만 읽는 검사가 아니라 실제 전송 횟수와 대기를 확인합니다.<br>
-02 보충 5와 같은 공통 연결 설정을 사용합니다.<br>
-SDK 재시도는 0회, 요청 타임아웃은 교육 샘플의 기본값인 5초로 설정했습니다.<br>
-자동 재시도가 과금·지연·중복 실행을 늘릴 수 있어 이번에는 끕니다.<br>
-실제 환경의 응답 시간이 5초를 넘는다면 상황에 맞게 한도를 조정하고 변경 전후를 기록하세요.
-
-## 실행
-
-키·Chat 모델·임베딩 모델 설정은 [10단원](../10-rag.md)과 같습니다.<br>
-저장소 루트에서:
+키·채팅 모델·임베딩 모델 설정은 [10단원](../10-rag.md)과 같습니다.<br>
+저장소 루트에서 앱을 시작합니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:12-00-evaluation:test --tests com.example.ailearning.l12evaluation.lesson01_cases.Lesson01EvaluationLocalModelTest
 ./gradlew :Spring-AI-Agent-Learning:labs:12-00-evaluation:bootRun
+```
+
+다른 터미널에서 반품 질문 하나를 보내거나, 고정 질문 세트 전체를 평가합니다.
+
+```bash
 curl -sS http://127.0.0.1:8101/api/evaluation/ask \
   -H 'Content-Type: text/plain; charset=UTF-8' --data-raw '미개봉 반품 기간은?'
 curl -sS -X POST http://127.0.0.1:8101/api/evaluation/run
 ```
 
-실제 실행은 시작 시 문서 임베딩, 평가 시 질문 임베딩과 답변 생성 비용이 발생할 수 있습니다.<br>
-/run 한 번은 여러 외부 요청을 만들며, 자동으로 주기 실행하지 않습니다.<br>
+앱이 시작될 때 문서를 임베딩하고, 위 요청은 질문 임베딩과 답변 생성을 위해 실제 API를 사용합니다.<br>
+`/run` 한 번은 고정 질문 세트 전체를 처리하므로 여러 외부 요청이 발생합니다.<br>
 종료는 Ctrl+C입니다.
-
-## 로컬 서버로 실패와 요청 횟수 확인하기
-
-외부 API에서 실제 429를 발생시키는 대신 위 로컬 테스트를 실행하고 다음 메서드의 검증문을 읽습니다.<br>
-고정 서버의 응답과 요청 기록으로 실패를 반복해서 확인할 수 있습니다.
-
-| 테스트 메서드 | 확인할 것 |
-|---|---|
-| `호출_제한은_실패로_기록하고_자동으로_재시도하지_않는다` | 429가 `RATE_LIMIT`으로 기록되고, 평가 전체 채팅 요청이 2회(각 생성 질문당 1회)이며 추가 재시도가 없는지 |
-| `느린_응답은_시간_초과로_기록하고_자동으로_재시도하지_않는다` | 느린 응답이 `TIMEOUT`으로 기록되고 자동 재시도가 없는지 |
-| `형식_오류를_실패로_기록하고_내부_예외는_노출하지_않는다` | 형식 오류가 실패로 기록되고 내부 예외 원문이 API 결과에 노출되지 않는지 |
-
-먼저 원래 설정으로 테스트를 실행합니다.<br>
-그다음 테스트의 타임아웃 설정 위치와 요청 횟수 검증문을 찾아
-대기 시간과 재시도가 서로 다른 설정임을 설명해 보세요.<br>
-실제 서버의 정상 지연과 로컬 테스트의 인위적인 지연도 구분합니다.
-
-[Lesson01EvaluationLocalModelTest](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationLocalModelTest.java)는 정상 사례 평가와 usage 기록, 잘못된 주장, 429·형식 오류·타임아웃을 재현합니다.<br>
-usage의 10/5 토큰 등은 **테스트 API가 제공하는 고정 값**입니다.<br>
-실제 비용이나 품질로 표시하지 않습니다.<br>
-기본 요청 타임아웃은 5초이며, 이 로컬 테스트 클래스는 `spring.ai.openai.timeout=500ms`로 덮어써 느린 응답을 빠르게 검증합니다.
 
 ## 02·05단원의 보충 실습을 다시 실행하기
 

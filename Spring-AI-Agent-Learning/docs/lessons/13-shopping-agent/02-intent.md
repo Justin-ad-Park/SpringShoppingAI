@@ -1,11 +1,8 @@
 # 13-2. 의도 추출과 허용 도구 선택
 
-**학습 목표** 자연어를 구조화 응답으로 해석하는 단계, Java가 허용 도구를 정하는 단계, 모델이 그중 사용할 도구를 고르는 단계를 구분합니다.
+**학습 목표** Spring AI의 구조화 응답으로 고객이 원하는 업무와 조건을 받는 방법을 이해합니다. Java가 사용할 수 있는 도구를 정하는 일과 모델이 그중 도구를 고르는 일을 구분합니다.
 
 상세 설명 · [8단원 본문](../../book/08-complete-counsel.md)
-
-**이번 수업의 목표:** 고객의 말을 업무·카테고리·예산으로 해석하고, 업무에 필요한 도구만 모델에 제공하는 방법을 설명합니다.<br>
-Java가 정하는 실행 순서와 모델이 선택하는 행동을 구분합니다.
 
 **실행 코드·설정·테스트:** [13-00-shopping-agent](../../../labs/13-00-shopping-agent/README.md).<br>
 04단원의 구조화 응답, 05단원의 도구 호출, 06단원의 Hybrid 방식을 연결합니다.
@@ -160,18 +157,18 @@ public CounselResult processCounselRequest(String customerQuestion,
 이 Workflow는 대화 메모리에 직접 저장하지 않고 `CounselResult`를 호출자에게 반환합니다.<br>
 선택 ID·총액·출처의 검증 기준은 [13-3](03-verify.md)에서 읽습니다.
 
-## 실행하고 결과 읽기
+## 테스트: 정책 질문에 제공하는 도구 확인하기
 
-저장소 루트에서 다음 로컬 테스트를 실행합니다.<br>
-이전 메시지를 빈 목록으로 전달해 한 번의 상담을 직접 처리하며 외부 API는 호출하지 않습니다.
+[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `정책_질문에는_상품_도구를_제공하지_않고_없는_근거는_만들지_않는다`를 실행합니다.<br>
+고정 모델 서버를 사용하므로 API 키는 필요 없습니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test --tests '*Lesson04ShoppingAgentLocalModelTest.상담_흐름은_대화_저장이나_별도_실행기_없이_직접_호출할_수_있다'
+./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test \
+  --tests '*Lesson04ShoppingAgentLocalModelTest.정책_질문에는_상품_도구를_제공하지_않고_없는_근거는_만들지_않는다'
 ```
 
-[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)에서 `CounselResult`의 상태·상품·정책 근거를 확인합니다.<br>
-정책 질문 테스트에서는 모델로 전달한 도구 목록에 상품 도구가 없는지도 검사합니다.<br>
-고정 응답 테스트는 연결과 분기를 검증하며 실제 모델의 의도 해석 능력을 평가하지는 않습니다.
+“미개봉 반품 기간”에서 모델의 첫 응답이 `POLICY`를 반환하도록 준비합니다.<br>
+테스트의 검증문에서 두 번째 모델 요청의 `tools`에 `searchPolicy`는 있고 `searchProducts`는 없는지 확인합니다. 앞에서 받아 둔 업무에 따라 Java가 도구 목록을 다르게 보내는 지점입니다.
 
 업무가 대분류 10개·소분류 수십 개로 늘어날 때의 분류표와 검증은 별도 [13-5](05-intent-classification.md)에서 배웁니다.
 

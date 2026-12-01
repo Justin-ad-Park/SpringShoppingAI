@@ -1,12 +1,10 @@
 # 13-4. 검증 결과를 저장하고 후속 질문 처리하기
 
-**학습 목표** 상담 앱이 `ChatMemory`의 이전 메시지를 후속 질문에 사용하는 방식과, 조회·검증 결과에 따라 새 대화를 저장하는 기준을 설명합니다.
+**학습 목표** 상담 앱이 `ChatMemory`에서 꺼낸 대화를 다음 모델 요청에 보내는 방법을 이해합니다. 상품이 없다는 답변과 처리에 실패한 답변을 각각 언제 저장하는지 설명합니다.
 
-같은 대화 ID에서 “예산을 4만원으로 바꿔줘”를 처리한 뒤, 다음 요청에 포함되는 이전 메시지를 확인합니다. 정상 결과와 실패가 대화 메모리에 남는 경우도 비교합니다.
+같은 대화에서 상품 종류를 바꾸고 나서 예산만 바꿔 봅니다. 상품을 찾지 못한 두 번째 상담을 저장하면 세 번째 질문에도 바뀐 상품 종류를 이어서 사용할 수 있습니다.
 
 상세 설명 · [8단원 본문](../../book/08-complete-counsel.md)
-
-**이번 수업의 목표:** 이전 대화로 후속 질문을 해석하는 흐름을 연결하고, 확인된 결과 없음과 처리 실패에서 저장 여부가 다른 이유를 설명합니다.
 
 **실행 코드·설정·테스트:** [13-00-shopping-agent](../../../labs/13-00-shopping-agent/README.md).<br>
 07단원의 대화 메모리와 13-2·3의 상담·검증 흐름을 사용합니다.
@@ -113,14 +111,20 @@ private final ChatMemory conversationMemory = MessageWindowChatMemory.builder()
 > 이 실습은 세션 쿠키로 사용자를 구분합니다.<br>
 > 실제 서비스에서는 로그인한 사용자가 해당 대화를 조회하거나 삭제할 권한이 있는지 확인합니다.
 
-## 실행하고 조건 변화 확인하기
+## 테스트: 바뀐 상품 종류와 예산이 다음 요청에 이어지는지 확인
 
-명령은 저장소 루트에서 실행합니다.<br>
-먼저 외부 API를 호출하지 않는 로컬 테스트로 연결·검증·저장 정책을 확인합니다.
+[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `후속_질문에서_예산을_유지하고_결과_없는_조건도_기억한다`를 실행합니다.<br>
+저장소 루트에서 실행하며, 외부 API를 사용하지 않습니다.
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test --tests '*Lesson04ShoppingAgentLocalModelTest'
+./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test \
+  --tests '*Lesson04ShoppingAgentLocalModelTest.후속_질문에서_예산을_유지하고_결과_없는_조건도_기억한다'
 ```
+
+두 번째 응답은 `NO_RESULTS`입니다. 세 번째 응답의 검증문에서 `criteria.category=생활`, `criteria.totalBudget=40000`, 추천 상품 `P03`, `storedMessages=6`을 확인합니다.<br>
+처리 실패 뒤 지난 대화가 그대로 남는 경우는 같은 클래스의 `실패해도_기존_대화를_유지하고_사용자별로_격리한다`에서 확인할 수 있습니다.
+
+## 직접 실행: 같은 대화 ID로 세 질문 보내기
 
 실제 실행은 루트 `.env`의 `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`을 사용합니다.<br>
 [실행 설정 안내](../../run-guide.md)를 참고하세요.<br>
@@ -158,9 +162,7 @@ curl -b /tmp/learning13.cookies http://127.0.0.1:8102/api/counsel/demo
 curl -X DELETE -b /tmp/learning13.cookies http://127.0.0.1:8102/api/counsel/demo
 ```
 
-[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `후속_질문에서_예산을_유지하고_결과_없는_조건도_기억한다`는 카테고리·예산·P03·저장 메시지 수를 검증합니다.<br>
-실패 시 기존 기록 유지와 세션 격리도 별도 테스트로 확인합니다.<br>
-고정 서버의 결과이므로 실제 언어 이해·도구 선택 품질은 [Live 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentOpenAiLiveTest.java)와 별도 질문 세트로 평가합니다.
+실제 모델에서 상담이 어떻게 처리되는지는 [Live 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentOpenAiLiveTest.java)로도 확인할 수 있습니다. 질문 표현에 따른 의도 해석과 도구 선택 품질을 평가하려면 별도 질문 세트가 필요합니다.
 
 전체 대기·모델 요청 수 제한, trace와 늦은 답변 미저장은 선택 실습 [13-8](08-execution-limits.md)에서 추가합니다.
 

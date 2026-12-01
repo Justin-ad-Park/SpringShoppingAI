@@ -1,6 +1,6 @@
 # 13-8. 상담 전체의 모델 요청 수와 대기 시간 제한하기
 
-**학습 목표** Spring AI의 개별 모델 통신 제한과 도구 반복 제한을 상담 앱 전체의 모델 호출 횟수·대기 시간 제한과 구분합니다.
+**학습 목표** Spring AI에서 모델 요청 한 번의 대기 시간과 도구 반복 횟수를 어디서 제한하는지 설명합니다. 상담 앱이 전체 모델 호출 수와 상담 결과를 기다리는 시간을 별도로 제한하는 이유를 이해합니다.
 
 선택 읽기 · [품질과 운영 판단](../../curriculum.md#품질과-운영-판단)
 
@@ -10,15 +10,16 @@
 이 모듈은 기본 상담의 스냅샷을 별도 패키지로 보관하므로 기본 코드가 확장에 의존하지 않습니다.<br>
 의도·도구·검증·메모리 동작은 같고 실행 제한과 실행 기록(`trace`)이 추가됩니다.
 
-## 실행 상한과 기록
+## 검색 요청이 계속되면 어디에서 멈출까?
 
-기본 상담을 익힌 뒤 별도 모듈에서 실행 제한을 추가합니다.<br>
-RunState·실행기·지연 응답 검사는 이 확장에만 있습니다.
+“3만 원 이하 음료를 추천해줘”라고 했는데 모델이 상품 검색을 계속 요청한다고 가정합니다.<br>
+한 번의 OpenAI 응답이 늦을 때는 **모델 요청 한 번의 대기 시간**, 검색 요청이 반복될 때는 **도구 반복에서 실행할 수 있는 횟수**가 문제가 됩니다.<br>
+조건 추출부터 조회와 답변까지 얼마나 오래 기다릴지는 **상담 전체의 대기 시간**으로 따로 정합니다. 이 앱은 상담에서 시작한 모델 호출 수도 별도로 셉니다.
 
 | 기본 설정 | 값 | 의미 |
 |---|---:|---|
 | `learning.limits.max-model-calls` | 8 | 한 쇼핑 에이전트 요청 안의 모델 호출 상한 |
-| `learning.limits.timeout-ms` | 20000 | 모델·도구 흐름을 포함한 전체 요청의 최대 실행 시간 |
+| `learning.limits.timeout-ms` | 20000 | 상담용 실행기가 모델·도구 작업의 결과를 기다리는 최대 시간 |
 | `spring.ai.openai.timeout` | 5s | OpenAI API 요청 한 번의 시간 제한 |
 | `spring.ai.tools.limits.max-total-tool-calls` | 6 | 한 도구 호출 루프에서 모든 도구를 합친 실행 상한 |
 | `spring.ai.openai.chat.max-retries` | 0 | Chat API 자동 재시도 없음 |
@@ -53,20 +54,16 @@ HTTP 요청이 서버에 도착해 대기하는 시간이나 최종 응답을 �
 Spring AI의 API 요청 타임아웃과 도구 호출 상한을 재구현한 것이 아닙니다.<br>
 사용자 요청 전체를 제한하는 자체 코드와 제공되는 요청별 설정을 구분합니다.
 
-## 테스트와 실행
+## 테스트: 상담을 중단하는 조건과 저장 여부 확인하기
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-08-limited-agent:test --tests '*LocalModelTest'
-./gradlew :Spring-AI-Agent-Learning:labs:13-08-limited-agent:bootRun
 ```
 
-[Lesson08LimitedShoppingAgentLocalModelTest](../../../labs/13-08-limited-agent/src/test/java/com/example/ailearning/l13limited/lesson08_limits/Lesson08LimitedShoppingAgentLocalModelTest.java)는 기존 상담과 함께 모델 상한·도구 상한·시간 초과 뒤 늦은 답변 미저장을 검증합니다.<br>
-외부 모델은 호출하지 않습니다.<br>
-`bootRun`과 [Live](../../../labs/13-08-limited-agent/src/test/java/com/example/ailearning/l13limited/lesson08_limits/Lesson08LimitedShoppingAgentOpenAiLiveTest.java)는 루트 `.env`를 사용하며 실제 채팅·임베딩 API를 호출합니다.<br>
-포트는 8118, 경로는 `/api/counsel/demo`입니다.<br>
-종료는 Ctrl+C입니다.
+[Lesson08LimitedShoppingAgentLocalModelTest](../../../labs/13-08-limited-agent/src/test/java/com/example/ailearning/l13limited/lesson08_limits/Lesson08LimitedShoppingAgentLocalModelTest.java)는 미리 준비한 응답으로 모델 상한·도구 상한·늦은 답변을 재현합니다.<br>
+예를 들어 `시간_초과_뒤에_도착한_응답은_저장하지_않는다`에서는 `TIMEOUT`이 반환된 뒤 대화 이력이 비어 있는지 확인합니다.
 
-### 도구 호출 상한 4회와 1회 비교하기
+### 실험: 도구 호출 상한 4회와 1회 비교하기
 
 같은 상품 검색을 계속 요청하는 고정 응답으로 도구 상한을 재현합니다.<br>
 13-8의 앱 설정은 상한 6회이며, 이 로컬 테스트는 `@SpringBootTest`에서 `spring.ai.tools.limits.max-total-tool-calls=4`로 덮어씁니다.<br>
@@ -79,11 +76,23 @@ Spring AI의 API 요청 타임아웃과 도구 호출 상한을 재구현한 것
   --tests '*Lesson08LimitedShoppingAgentLocalModelTest.도구_호출_상한에_도달하면_미완성_대화를_저장하지_않는다'
 ```
 
-1. 콘솔의 상담 응답에서 `status=TOOL_LIMIT`, `trace.toolExecutions=4`, `storedMessages=0`을 확인합니다.
+1. 테스트를 실행하고 이 메서드의 검증문에서 상담 응답의 `status=TOOL_LIMIT`, `trace.toolExecutions=4`, `storedMessages=0`을 확인합니다.
 2. 테스트 클래스 위의 `spring.ai.tools.limits.max-total-tool-calls`와 이 메서드가 기대하는 `trace.toolExecutions` 값을 각각 4에서 1로 바꿉니다.<br>
    같은 명령을 실행해 실제 도구 실행이 1회로 줄고, 종료 상태와 저장 메시지 수는 그대로인지 확인합니다.
 3. 두 값을 4로 복원합니다.<br>
    테스트 상한은 클래스 전체에 적용됩니다. 정상 상담이 도구를 3회 실행하는 다른 테스트는 원래 설정에서 실행합니다.
+
+상한을 낮추면 실제 검색 실행 횟수가 줄어듭니다. 두 경우 모두 반복 요청은 상한에 도달해 `TOOL_LIMIT`으로 끝나므로 이 상담의 메시지는 추가하지 않습니다.
+
+## 직접 실행: 실제 모델로 상담 요청하기
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:13-08-limited-agent:bootRun
+```
+
+직접 실행과 [Live 테스트](../../../labs/13-08-limited-agent/src/test/java/com/example/ailearning/l13limited/lesson08_limits/Lesson08LimitedShoppingAgentOpenAiLiveTest.java)는 루트 `.env`를 사용하며 실제 채팅·임베딩 API를 호출합니다.<br>
+포트는 8118, 경로는 `/api/counsel/demo`입니다. 요청을 보내는 명령은 [실습 README](../../../labs/13-08-limited-agent/README.md)를 참고하세요.<br>
+종료는 Ctrl+C입니다.
 
 ## 확인 질문
 

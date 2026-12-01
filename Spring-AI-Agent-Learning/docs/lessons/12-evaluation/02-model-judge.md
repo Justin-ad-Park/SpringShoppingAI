@@ -1,6 +1,6 @@
 # 12-2. Evaluator로 답변을 평가하는 모델 호출하기
 
-**학습 목표** Spring AI의 `Evaluator`가 후보 답변과 근거를 평가 모델에 넘겨 판정하는 방식과, 코드의 고정 검사나 사람의 판단과 비교해 각 방식의 한계를 설명합니다.
+**학습 목표** Spring AI의 `Evaluator`가 질문·근거·답변을 평가 모델에 보내는 방법을 이해합니다. 평가 모델의 판정과 Java가 정해진 값을 비교하는 검사의 차이를 설명합니다.
 
 선택 읽기 · [품질과 운영 판단](../../curriculum.md#품질과-운영-판단)
 
@@ -99,14 +99,22 @@ question 필드도 유효한 문자열로 전달합니다.<br>
 이번 모듈의 API는 학습 편의를 위해 boolean을 반환합니다.<br>
 판정 실패·일반적인 NO·평가 형식 오류를 운영 업무에서 모두 같은 이유로 처리해서는 안 됩니다.
 
-## 실행과 비교
+## 테스트: 평가 모델에 보내는 입력과 판정 변환 확인하기
 
-먼저 로컬 고정 모델 테스트를 실행합니다.
+[Lesson02EvaluationApiLocalModelTest](../../../labs/12-02-model-evaluation/src/test/java/com/example/ailearning/l12judge/lesson02_modeljudge/Lesson02EvaluationApiLocalModelTest.java)는 평가 모델 대신 준비된 응답을 돌려주는 로컬 서버를 사용합니다. API 키는 필요 없습니다.
+
+| 테스트 메서드 | 검증문에서 볼 값 |
+|---|---|
+| `질문과_근거와_후보_답변을_평가_모델에_전달한다` | 모델에 보낸 메시지에 질문·근거·후보 답변이 들어갑니다. |
+| `근거와_주장을_평가하고_NO를_false로_변환한다` | 로컬 서버가 돌려준 `NO`를 받아 API 응답 본문이 `false`인지 확인합니다. |
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:12-02-model-evaluation:test --tests com.example.ailearning.l12judge.lesson02_modeljudge.Lesson02EvaluationApiLocalModelTest
-./gradlew :Spring-AI-Agent-Learning:labs:12-02-model-evaluation:bootJar
 ```
+
+같은 클래스에서 예상 밖의 응답을 통과로 처리하지 않는 경우와 빈 입력이 모델 호출 전에 거부되는 경우도 확인할 수 있습니다.
+
+## 직접 실행: 실제 평가 모델의 판정 보기
 
 실제 모델은 루트 `.env`의 OPENAI_API_KEY, OPENAI_MODEL을 사용합니다.
 
@@ -131,15 +139,10 @@ curl -sS http://127.0.0.1:8104/api/evaluate/facts \
 위 두 요청은 평가 호출 2회입니다.<br>
 평가 모델도 근거 안의 악의적 문장이나 표현에 영향받을 수 있어, 고정 사례와 사람의 검토를 대체하지 않습니다.
 
-## 테스트가 확인한 범위
+## 실험: 답변이나 질문을 바꿔 판정 살펴보기
 
-`Lesson02EvaluationApiLocalModelTest`의 4개 테스트는 로컬 HTTP 서버가 YES·NO·예상 밖 문자열을 돌려줍니다.<br>
-질문·근거·주장이 실제 Spring AI 평가 프롬프트에 포함되는지, 응답이 true/false로 변환되는지,
-빈 입력이 모델 호출 전에 거부되는지 확인합니다.<br>
-평가 모델의 판단 정확도를 검증하는 테스트는 아닙니다.
-
-한 가지 실험: 질문과 근거는 유지한 채 답변만 7일 → 30일로 바꿉니다.<br>
-그 뒤 질문만 엉뚱하게 바꿔 relevance와 facts가 어떤 다른 질문을 평가하는지 비교하세요.
+먼저 위 요청의 판정을 확인합니다. 이어서 동일한 질문과 근거를 보내되 답변만 ‘7일’에서 ‘30일’로 바꿔 다시 비교합니다.<br>
+다음 비교에서는 원래 답변을 사용하고 질문만 바꿉니다. `relevance`와 `facts`가 각각 어떤 변화에 반응하는지 살펴보세요.
 
 ## 확인 질문
 

@@ -4,6 +4,9 @@
 
 선택 읽기 · [원격 도구로 옮기기](../../curriculum.md#원격-도구로-옮기기)
 
+“1만 5천 원 이하 음료를 하나씩 모두 사면 배송비까지 얼마인가요?”라는 질문에서 모델은 음료와 가격 상한을 읽습니다.<br>
+찾은 상품 전체의 가격을 계산하려면 Java가 검색을 먼저 실행하고, 검색에서 얻은 ID를 계산 도구에 넘겨야 합니다.
+
 04단원의 구조화 응답을 사용하는 [Lesson03SearchConditionExtractor](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03SearchConditionExtractor.java)가 질문을 `SearchConditions`로 바꿉니다.
 
 | 필드 | 의미 |
@@ -27,7 +30,11 @@ sequenceDiagram
     J->>J: 총예산 비교와 결과 작성
 ```
 
-## 서비스 전체 코드
+## Java가 검색 결과를 다음 도구에 넘기는 코드
+
+`run()`에서 먼저 `executeTool("searchProducts", ...)`를 호출합니다.<br>
+그 결과에서 상품 ID를 모아 다음 `executeTool("quoteCart", ...)`의 `additionalProductIds`에 넣습니다.<br>
+기본 데이터에서는 Java가 P004와 P005를 모두 넘깁니다.
 
 이 비교 실습은 `McpToolExecutor`라는 보조 객체로 원격 도구를 실행합니다.<br>
 `executeTool(도구 이름, 인자)`를 호출하면 MCP 서버로 요청을 보내고 성공한 호출의 인자·결과를 기록합니다.<br>
@@ -44,6 +51,9 @@ sequenceDiagram
 
 
 [전체 소스: Lesson03McpWorkflowService.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03McpWorkflowService.java)
+
+<details>
+<summary>서비스 전체 코드</summary>
 
 ```java
 package com.example.ailearning.l11mcp.lesson03_workflow;
@@ -103,6 +113,8 @@ public class Lesson03McpWorkflowService {
 }
 ```
 
+</details>
+
 `toolExecutor.executeTool()`의 이름과 호출 위치가 코드에 정해져 있습니다.<br>
 조건 추출 프롬프트에는 도구 목록을 보내지 않습니다.<br>
 `productIds`는 검색 결과에서 얻으므로 상품이 두 개여도 모두 계산에 전달합니다.<br>
@@ -113,7 +125,12 @@ public class Lesson03McpWorkflowService {
 `toolCalls`는 위 보조 객체가 기록한 실제 성공 호출 목록입니다.<br>
 조건을 강제로 고정하는 추가 동작은 [11-5](05-hybrid.md)에서 별도로 연결합니다.
 
-## 실행
+## 테스트: 검색한 상품 ID가 모두 계산에 넘어가는지 확인
+
+[11-6의 대표 테스트 표](06-compare.md#테스트-세-방식의-호출-비교하기)에서 `Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다`를 실행합니다.<br>
+검증문에서 두 번째 호출의 `additionalProductIds`가 `["P004","P005"]`이고 계산 결과의 `total`이 `25400`인지 확인합니다.
+
+## 직접 실행: 음료 검색과 묶음 배송 계산하기
 
 ```bash
 curl http://127.0.0.1:8106/api/mcp/workflow \
