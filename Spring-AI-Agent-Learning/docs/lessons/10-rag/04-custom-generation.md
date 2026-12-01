@@ -1,26 +1,20 @@
-# 10-4. 질문과 관련된 정책만 검색해 답변 만들기
+# 10-4. 검색한 정책을 모델에 보내 답변 만들기
 
-**학습 목표** Spring AI의 표준 Advisor와 직접 구성한 RAG를 비교해, 모델에 전달할 근거의 범위와 검색 결과가 없을 때의 모델 호출 여부를 누가 정하는지 설명합니다.
+**학습 목표** Spring AI에서 검색한 정책을 고객 질문과 함께 채팅 모델에 어떻게 보내는지 설명합니다.<br>
+정책을 하나도 찾지 못했을 때 Java 코드가 모델 호출을 어디서 생략하는지도 확인합니다.
 
 상세 설명 · [7단원 본문](../../book/07-grounded-answers.md)
 
-## 한 문서에 여러 정책이 있을 때
+## 고객이 개봉한 상품의 반품을 물으면
 
-[10-03-02](03-02-custom-indexing.md)에서 `policies/`의 배송·반품 정책 파일을 제목별로 나누어 저장했습니다.<br>
-이 수업은 정책 문의를 받아 관련 항목을 검색한 후, 그 원문을 질문과 함께 채팅 모델에 전달합니다.
+> 상품을 개봉했는데 단순 변심으로 반품할 수 있나요?
 
-| 단계 | 사용하는 내용 |
-|---|---|
-| 원본 문서 | 두 정책 파일에 담긴 배송비·발송 일정·미개봉 반품·개봉 반품·환불·쿠폰의 여섯 항목 |
-| 벡터 검색 | 질문과 유사한 정책 항목을 최대 두 개 선택 |
-| LLM 입력 | 고객 질문 + 검색된 항목의 원문·ID |
-| 고객 답변 | 관련 근거에서 질문에 필요한 내용을 골라 작성 |
+앱이 개봉 반품 정책을 찾으면, 단순 변심 제한과 불량·오배송 예외가 함께 담긴 원문을 고객 질문과 함께 모델에 보냅니다.<br>
+[10-03-02](03-02-custom-indexing.md)에서 제목별로 나누어 저장한 정책을 이때 검색합니다.
 
-**정책 파일 전체를 채팅 LLM에 보내는 것이 아닙니다.**<br>
-Vector Store가 관련 항목을 검색하고, Java가 그 결과만 프롬프트에 넣습니다.<br>
-그 항목 안에서 질문에 맞는 답변을 작성하는 일은 채팅 LLM이 담당합니다.
+## 1. 검색한 정책을 채팅 모델에 보내기
 
-## 1. 관련 정책 항목을 검색하기
+### 벡터 저장소에서 정책 찾기
 
 [Lesson0302PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java)의 검색 메서드입니다.<br>
 `policyVectorStore`에는 10-03-02에서 준비한 항목별 벡터와 원문이 저장되어 있습니다.
@@ -43,12 +37,10 @@ public List<PolicySearchResult> searchPolicies(String question) {
 `topK(2)`는 최대 결과 개수이고 `similarityThreshold(0.65)`는 유사도 하한입니다.<br>
 이 값은 예제의 출발값이며, 실제 모델과 질문에서 검색 결과를 확인해 조정합니다.
 
-### 여기서 “발췌”는 어느 범위일까?
+### 검색한 정책의 원문을 함께 보내는 이유
 
-이 예제의 발췌 단위는 **정책 항목**입니다.<br>
-문서 전체에서 관련 항목을 선택하지만, 항목 내부의 문장까지 질문별로 잘라내지는 않습니다.
-
-예를 들어 `return-opened`를 찾으면 다음 원문을 함께 전달합니다.
+앱은 검색에서 찾은 **정책 항목 전체**를 보냅니다.<br>
+개봉 반품 정책인 `return-opened`를 찾았다면 다음 원문을 전달합니다.
 
 ```text
 [return-opened] 개봉한 상품은 단순 변심으로 반품할 수 없습니다.
@@ -58,38 +50,15 @@ public List<PolicySearchResult> searchPolicies(String question) {
 
 “반품할 수 없습니다”만 남기면 불량 상품도 반품할 수 없다는 잘못된 안내로 이어질 수 있습니다.<br>
 따라서 검색된 항목의 조건과 예외를 함께 보내고, 모델에는 고객 질문에 필요한 답변을 요청합니다.<br>
-미개봉 반품 항목이 함께 검색될 수도 있으므로 질문의 개봉 여부도 구분해야 합니다.
+검색 결과는 최대 두 항목이라 개봉 반품과 미개봉 반품 정책이 함께 검색될 수도 있습니다.<br>
+이 경우 Java는 찾은 두 항목을 보내고, 모델은 고객의 개봉 여부에 맞춰 답변을 작성합니다.
 
 제목·항목 구조가 명확하면 이 예제처럼 Java에서 검색 단위를 준비할 수 있습니다.<br>
 문장 단위로 더 정교하게 추리려면 별도 처리나 모델 호출을 추가할 수도 있지만, 이번 예제는 기존 항목별 검색으로 구성합니다.
 
-## 2. 검색 결과에 따라 생성 호출 결정하기
+### 검색한 원문과 질문을 사용자 메시지에 담기
 
-[Lesson04RagService.answer()](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java)는 검색 → 모델 요청 → 출처 검증 순서로 처리합니다.<br>
-검색 결과가 없으면 채팅 모델 호출을 생략합니다.<br>
-기본 `answer(question)`는 같은 질문을 검색과 생성에 사용합니다.<br>
-`answerWithSearchQuestion()`은 두 입력을 분리하는 메서드이며, 검색 질문을 별도로 만드는 [10-7 선택 실습](07-follow-up-search.md)에서 재사용합니다.
-
-```java
-public Reply answer(String question) {
-    return answerWithSearchQuestion(question, question);
-}
-
-public Reply answerWithSearchQuestion(String customerQuestion, String searchQuestion) {
-    List<PolicySearchResult> retrievedPolicies = policySearch.searchPolicies(searchQuestion);
-    if (retrievedPolicies.isEmpty()) {
-        return new Reply("NO_CONTEXT", "관련 정책 근거가 없습니다.", List.of());
-    }
-    UnverifiedAnswer unverifiedAnswer = requestGroundedAnswer(customerQuestion, retrievedPolicies);
-    return verifyCitations(unverifiedAnswer, retrievedPolicies);
-}
-```
-
-`retrievedPolicies`는 검색한 원문, `unverifiedAnswer`는 아직 출처를 확인하지 않은 모델 답변입니다.
-
-## 3. 검색한 원문과 질문만 모델에 전달하기
-
-같은 클래스의 `requestGroundedAnswer()` 전체입니다.<br>
+[`Lesson04RagService.requestGroundedAnswer()`](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java)의 전체 메서드입니다.<br>
 `map()`은 검색 결과만 `[ID] 원문`으로 바꾸고, `joining("\n")`은 그 결과를 하나의 참고 문자열로 묶습니다.
 
 ```java
@@ -116,11 +85,10 @@ private UnverifiedAnswer requestGroundedAnswer(String question, List<PolicySearc
 }
 ```
 
-원본 파일을 다시 읽어 프롬프트에 넣는 코드가 없습니다.<br>
-`policyContext`는 이번에 검색한 항목으로만 구성합니다.<br>
+`.user(...)`에 고객 질문을 먼저 넣고, `REFERENCE_START`와 `REFERENCE_END` 사이에 검색한 정책 원문을 담습니다.<br>
 `UnverifiedAnswer`는 04단원의 `.entity()`로 받는 `answerable`·`answer`·`sourceIds` 응답 record입니다.
 
-다음은 위 질문에 대한 답변의 예입니다.<br>
+다음은 개봉한 상품의 단순 변심 반품 문의에 대한 답변 예시입니다.<br>
 실제 모델은 다른 문장으로 답할 수 있습니다.
 
 > 개봉한 상품은 단순 변심으로 반품할 수 없습니다. 불량이나 다른 상품이 도착한 경우에는 별도로 확인받을 수 있습니다.
@@ -128,6 +96,35 @@ private UnverifiedAnswer requestGroundedAnswer(String question, List<PolicySearc
 이 답변에 배송비·쿠폰 조건을 나열할 필요는 없습니다.<br>
 응답의 `answer`는 고객 안내, `sources`는 답변에 인용한 정책 원문을 확인하는 용도입니다.<br>
 출처 ID가 맞는지 확인하는 코드와 그 검사의 한계는 [10-5](05-evidence.md)에서 다룹니다.
+
+## 2. 검색 결과에 따라 생성 호출 결정하기
+
+로컬 테스트에서는 고객이 “우주 여행”이라고 물으면 검색 결과가 0건이 되도록 설정합니다.<br>
+[`Lesson04RagService.answer()`](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java)에서 검색 결과가 비면 `if` 문이 `NO_CONTEXT`와 “관련 정책 근거가 없습니다.”를 바로 반환합니다.<br>
+이 지점에서 처리가 끝나므로 채팅 모델을 호출하는 `requestGroundedAnswer()`까지 가지 않습니다.
+
+```java
+public Reply answer(String question) {
+    return answerWithSearchQuestion(question, question);
+}
+
+public Reply answerWithSearchQuestion(String customerQuestion, String searchQuestion) {
+    List<PolicySearchResult> retrievedPolicies = policySearch.searchPolicies(searchQuestion);
+    if (retrievedPolicies.isEmpty()) {
+        return new Reply("NO_CONTEXT", "관련 정책 근거가 없습니다.", List.of());
+    }
+    UnverifiedAnswer unverifiedAnswer = requestGroundedAnswer(customerQuestion, retrievedPolicies);
+    return verifyCitations(unverifiedAnswer, retrievedPolicies);
+}
+```
+
+`retrievedPolicies`에는 검색한 정책 항목이 들어 있습니다.<br>
+검색 결과가 없어도 질문을 벡터로 바꾸는 임베딩 호출은 검색 단계에서 이미 일어났습니다. 이 분기에서는 채팅 모델 호출만 생략됩니다.
+
+이 예제의 `answer(question)`는 같은 질문을 검색과 답변 생성에 사용합니다.<br>
+두 질문을 따로 넘기는 방식은 [10-7 선택 실습](07-follow-up-search.md)에서 살펴봅니다.
+
+다음 그림은 이 예제에서 검색 결과가 있을 때와 없을 때의 흐름을 보여 줍니다.
 
 ```mermaid
 sequenceDiagram
@@ -151,17 +148,27 @@ sequenceDiagram
     end
 ```
 
-임베딩 모델은 질문을 벡터로 바꾸고, Vector Store가 그 벡터로 관련 항목을 찾습니다.<br>
-채팅 모델은 검색한 원문으로 답변을 작성합니다.<br>
-검색 결과가 없더라도 질문 임베딩 호출은 이미 발생했으며, 이후 채팅 생성 호출만 생략됩니다.
+## 3. 같은 빈 검색에서 기본 Advisor와 비교하기
+
+“우주 여행”을 물어 검색 결과가 0건인 상황을 두 구현에서 비교합니다.<br>
+10-2의 기본 Advisor는 채팅 모델 호출을 이어가므로 요청이 1회입니다.<br>
+10-4에서는 Java가 `NO_CONTEXT`를 반환하므로 채팅 모델 요청이 0회입니다. [10-2의 두 구현 비교](02-standard-advisor.md#테스트-2-검색-결과가-없을-때-두-구현의-모델-호출-비교하기)
 
 ## 4. 검색 원문과 답변 비교하기
+
+### 직접 실행. 개봉 반품 문의 보내기 (선택)
 
 “상품을 개봉했는데 단순 변심으로 반품할 수 있나요?”라는 질문으로 관련 정책을 검색하고 모델 답변을 비교합니다.<br>
 검색 결과에는 단순 변심 제한과 불량·오배송 예외가 함께 있어야 합니다.
 
 [실습 모듈 README](../../../labs/10-03-custom-rag/README.md)를 참고해 루트 `.env`에 `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_MODEL`을 설정합니다.<br>
 저장소 루트에서 앱을 실행한 뒤 다른 터미널에서 요청합니다.
+
+> [!WARNING]
+> **[⚠️ 주의] 앱을 시작할 때부터 실제 API를 호출합니다**
+>
+> 앱 시작 시 문서를 벡터로 바꿀 때부터 API 사용량이 발생합니다.<br>
+> 아래의 검색과 답변 요청도 실제 OpenAI를 사용합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:bootRun
@@ -188,31 +195,46 @@ curl -sS http://127.0.0.1:8100/api/rag \
 
 | 확인 위치 | 확인할 내용 |
 |---|---|
-| `/sources`의 `text` | 관련 정책을 찾았는가? 필요한 조건과 예외가 포함되는가? |
+| `/api/rag/sources`의 `text` | 관련 정책을 찾았는가? 필요한 조건과 예외가 포함되는가? |
 | `/api/rag`의 `answer` | 개봉·단순 변심 조건에 맞게 답하는가? 관계없는 정책을 나열하지 않는가? |
 | `/api/rag`의 `sources` | 답변에 사용한 정책 항목과 출처를 확인할 수 있는가? |
 
-## 5. 로컬 테스트로 전달 범위 확인하기
+실행을 마치면 서버 터미널에서 Ctrl+C를 눌러 종료합니다.
 
-[Lesson04RagLocalModelTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java)는 채팅 모델이 받은 실제 HTTP 요청의 `messages`를 출력합니다.<br>
-반품 질문에는 반품 원문을, 배송비 질문에는 배송비 원문을 보내고 관계없는 항목은 보내지 않았는지 검사합니다.<br>
-반품 조건과 불량 등 예외를 함께 전달하는지도 확인합니다.
+## 5. 테스트. 모델에 보낸 정책 확인하기
+
+### 로컬 테스트
+
+[Lesson04RagLocalModelTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java)는 앱이 대역 서버에 보낸 채팅 요청의 `messages`를 출력합니다.<br>
+고정 임베딩과 채팅 응답을 사용하므로 API 키 없이 실행할 수 있습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson04RagLocalModelTest'
 ```
 
-이 테스트의 임베딩 벡터와 채팅 답변은 고정값입니다.<br>
-전달 범위와 오류 처리를 확인하며, 실제 모델이 관련 항목을 잘 찾고 정확히 답하는지는 [Live 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagOpenAiLiveTest.java)와 실제 질문으로 별도 확인합니다.
+`개봉_반품_질문에는_제한과_예외를_함께_전달한다`의 콘솔에서 **채팅 모델에 전달한 질문과 정책 항목**을 찾습니다.<br>
+사용자 메시지의 `[return-opened]` 아래에 단순 변심 반품 제한과 불량·오배송 예외가 함께 들어 있는지 봅니다.<br>
+같은 클래스의 배송비 테스트는 배송비 질문에 필요한 원문이 전달되고 반품·쿠폰 등 다른 항목이 빠지는지 확인합니다.
 
-## 직접 완성하기: 검색 근거를 모델에 전달하기
+### 실제 모델 테스트 (선택)
 
-기존 코드를 보관한 뒤 `requestGroundedAnswer()`의 `.user(...)`를 임시로 `.user("질문: " + question)`으로 바꿔 보세요.<br>
-그 상태에서는 채팅 모델 요청에서 어떤 근거가 빠질지 먼저 예상합니다.
+[Live 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagOpenAiLiveTest.java)는 4절과 같은 루트 `.env`를 사용해 실제 OpenAI를 호출합니다.<br>
+개봉 반품을 묻는 테스트의 자동 통과 조건은 상태가 `ANSWERED`이고, 답변에 내용이 있으며, 응답의 `sources`에 `return-opened`가 포함되는 것입니다.<br>
+답변이 단순 변심 반품 제한과 불량·오배송 예외를 정확히 안내했는지는 학습자가 4절의 비교 표에 따라 원문과 대조합니다.
 
-1. 로컬 테스트를 실행해 원문과 출처 ID 검증이 실패하는지 확인합니다.<br>
-   고정 응답 서버는 프롬프트에 근거가 없어도 준비한 답변을 반환하므로, 답변 내용만으로는 누락을 찾을 수 없습니다.
-2. `.user(...)`를 다음과 같이 복원하고 다시 실행합니다.
+## 실험. 모델 요청에서 정책 원문을 빼 보기
+
+개봉 반품 문의에 대한 로컬 테스트 한 건으로, 정책 원문이 모델 요청에 들어가는지 확인합니다. 각 단계에서 같은 명령을 사용합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test \
+  --tests '*Lesson04RagLocalModelTest.개봉_반품_질문에는_제한과_예외를_함께_전달한다'
+```
+
+1. **변경 전** 위 명령을 실행해 테스트가 통과하는지 확인합니다.
+2. **변경 후** `requestGroundedAnswer()`의 `.user(...)`를 임시로 `.user("질문: " + question)`으로 바꿉니다.<br>
+   같은 명령을 다시 실행하면 채팅 요청의 `messages`에 `[return-opened]`와 정책 원문이 있는지 확인하는 `assertThat(messages).contains(...)` 검증에서 실패합니다.
+3. **복원 후** `.user(...)`를 아래와 같이 복원하고 같은 명령을 실행해 다시 통과하는지 확인합니다.
 
 ```java
 .user("질문: " + question + "\nREFERENCE_START\n" + policyContext + "\nREFERENCE_END")
@@ -223,7 +245,8 @@ curl -sS http://127.0.0.1:8100/api/rag \
 
 `policyContext`를 만들기만 해서는 모델에 전달되지 않습니다.<br>
 질문과 함께 요청 메시지에 담아야 합니다.<br>
-로컬 테스트는 전송 메시지에 반품 원문이 있고 배송·쿠폰 같은 무관한 항목은 없는지 확인합니다.
+대역 서버는 정책 원문을 받지 않아도 준비된 답변과 출처 ID를 반환합니다.<br>
+서비스는 이 ID를 검색 결과와 대조하기 때문에 응답 상태는 `ANSWERED`일 수 있습니다. 정책이 실제로 전달됐는지는 위의 요청 메시지 검사로 확인합니다.
 
 </details>
 

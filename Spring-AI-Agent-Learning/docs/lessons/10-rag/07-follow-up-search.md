@@ -1,6 +1,8 @@
 # 10-7. 이전 대화를 참고해 검색 질문 만들기
 
-**학습 목표** 대화 이력이 검색에 자동 반영되지 않는 이유와, 재작성한 질문은 벡터 검색에 쓰고 원래 대화와 새 근거는 모델 입력에 쓰는 역할 차이를 설명합니다.
+**학습 목표** 이 예제에서 이전 대화가 벡터 검색에 자동으로 전달되지 않는 이유를 설명합니다.<br>
+앞 대화를 참고해 “그럼 개봉했으면?”을 검색할 수 있는 질문으로 바꿉니다.<br>
+검색할 때와 답변을 만들 때 각각 어떤 내용을 보내는지 구분합니다.
 
 선택 읽기 · [실행 환경·저장소·로컬 모델](../../curriculum.md#실행-환경저장소로컬-모델)
 
@@ -8,12 +10,15 @@
 
 ## 왜 현재 질문만 검색하면 어려울까?
 
-후속 질문에서는 고객이 앞서 언급한 상품이나 정책의 이름을 생략할 수 있습니다.<br>
-이전 대화를 참고해 검색 질문을 명확하게 만드는 작업을 **질문 재작성**이라고 합니다.<br>
-메모리에 대화가 있다는 사실만으로 벡터 검색이 그 대화를 자동 참고하지는 않습니다.
+> **고객** 미개봉 상품의 반품 기간은?<br>
+> **상담 챗봇** 수령 후 7일 이내입니다.<br>
+> **고객** 그럼 개봉했으면?
 
-이 실습에서는 이전 질문·답변 한 쌍을 직접 전달합니다.<br>
-이전 답변은 검색할 대상을 이해하는 데만 쓰고, 실제 정책 답변의 근거는 이번에 검색한 문서로 확인합니다.
+벡터 검색에는 코드가 넘긴 문장이 들어갑니다. “그럼 개봉했으면?”만 보내면 앞에서 말한 **상품의 반품**이 빠집니다.<br>
+이 예제는 이전 질문·답변 한 쌍과 현재 질문을 모델에 직접 보내 “개봉한 상품의 반품 조건은 무엇인가요?”처럼 맥락 없이도 읽을 수 있는 검색 문장을 받습니다. 이것이 **질문 재작성**입니다.
+
+검색에는 새로 만든 질문을 사용합니다.<br>
+답변을 만들 때는 고객이 실제로 한 질문과 앞 대화, 이번 검색에서 찾은 정책을 모델에 보냅니다. 앞 대화는 질문의 대상을 파악하는 데 쓰고, 정책 안내는 이번에 찾은 원문을 근거로 삼도록 요청합니다.
 
 ```mermaid
 sequenceDiagram
@@ -35,15 +40,15 @@ sequenceDiagram
     end
 ```
 
-## 코드를 순서대로 읽기
+## 검색할 문장과 답변에 필요한 대화를 나눠 보내기
 
 [Lesson07FollowUpRagService 전체 코드](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson07_followup/Lesson07FollowUpRagService.java)는 기존 모듈의 새 패키지에 있습니다.<br>
 별도 Controller 없이 테스트에서 Service를 호출합니다.
 
-1. `ChatClient`에 이전 질문·답변과 현재 질문을 전달합니다.
-2. `.entity(SearchQuestion.class)`로 검색 질문을 받습니다.<br>
+1. 첫 채팅 모델 요청에 이전 질문·답변과 현재 질문을 전달합니다.
+2. `.entity(SearchQuestion.class)`로 “개봉한 상품의 반품 조건은 무엇인가요?” 같은 검색 질문을 받습니다.<br>
    `SearchQuestion`은 `String question` 하나를 담는 이 실습의 record입니다.
-3. 빈 검색 질문이면 중단합니다.
+3. 모델이 돌려준 검색 질문이 비어 있으면 Java에서 예외를 던지고 처리를 중단합니다.
 4. 기존 `Lesson04RagService.answerWithSearchQuestion()`에 대화와 검색 질문을 따로 전달합니다.
 
 호출 부분을 발췌하면 다음과 같습니다.
@@ -52,42 +57,39 @@ sequenceDiagram
 var answer = ragService.answerWithSearchQuestion(conversationQuestion, searchQuestion.question());
 ```
 
-첫 인자는 **답변 생성에서 읽을 원래 대화**, 두 번째 인자는 **벡터 검색에 사용할 질문**입니다.<br>
-모델이 재작성한 문장을 고객이 실제로 한 말처럼 바꿔 넣지 않습니다.<br>
-기존 `answer(question)`는 두 인자에 같은 질문을 전달하므로 10-4의 기본 동작은 유지됩니다.
+첫 인자인 `conversationQuestion`에는 위 대화 세 줄이 들어 있습니다. 10-4의 서비스는 이 대화에 검색한 정책 원문을 붙여 답변을 요청합니다.<br>
+두 번째 인자인 `searchQuestion.question()`은 앞 대화를 참고해 다시 쓴 문장이고, 벡터 검색에 사용합니다.<br>
+[10-4의 기본 요청](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기)은 두 인자에 같은 질문을 전달합니다.
 
-## 실행하고 확인하기
+## 테스트. 검색 요청과 답변 요청에 들어간 내용 확인하기
 
-아래 대화에서 고객의 마지막 질문을 그대로 검색할 때 빠지는 내용이 무엇인지 예상해 보세요.
+### 로컬 테스트
 
-| 대화 | 내용 |
-|---|---|
-| 이전 질문 | 미개봉 상품의 반품 기간은? |
-| 이전 답변 | 수령 후 7일 이내입니다. |
-| 현재 질문 | 그럼 개봉했으면? |
-| 검색할 질문의 예 | 개봉한 상품의 반품 조건과 예외는 무엇인가? |
-
-[로컬 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson07_followup/Lesson07FollowUpRagLocalModelTest.java)는 질문 재작성과 답변 생성을 고정 응답 두 개로 재현합니다.<br>
-실제 임베딩 API 대신 고정 벡터를 쓰지만 `SimpleVectorStore`와 RAG 코드는 실제로 실행합니다.
+[로컬 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson07_followup/Lesson07FollowUpRagLocalModelTest.java)는 위 대화를 사용합니다.<br>
+모델의 검색 질문과 최종 답변은 준비된 값이고, `SimpleVectorStore`와 RAG 코드는 실제로 실행합니다. API 키 없이 저장소 루트에서 실행합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson07FollowUpRagLocalModelTest'
 ```
 
-출력에서 `searchQuestion`과 `answer`를 확인합니다.<br>
-테스트는 임베딩 요청에 재작성한 질문이 들어갔는지, 답변 생성 요청에는 원래 대화와 검색된 정책이 들어갔는지 검사합니다.<br>
-질문 재작성이 비면 검색·두 번째 채팅 요청이 발생하지 않는지도 확인합니다.
+`이전_대화로_보충한_질문을_검색에_쓰고_원래_질문으로_답한다`의 콘솔에서 **검색 질문과 답변**을 찾습니다.<br>
+검증문은 임베딩 요청에 “개봉한 상품의 반품 조건”이 들어가고, 두 번째 채팅 요청에 이전 질문과 “그럼 개봉했으면?”, 검색한 `[return-opened]`가 들어가는지 확인합니다.<br>
+`검색_질문이_비면_검색과_답변_생성을_진행하지_않는다`에서는 재작성 요청 1회 뒤에 질문 임베딩과 두 번째 채팅 요청이 생략되는지 검사합니다.
 
-[실제 OpenAI 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson07_followup/Lesson07FollowUpRagOpenAiLiveTest.java)는 루트 `.env`의 채팅·임베딩 설정을 사용합니다.
+### 실제 모델 테스트 (선택)
+
+[실제 OpenAI 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson07_followup/Lesson07FollowUpRagOpenAiLiveTest.java)는 루트 `.env`의 채팅·임베딩 설정을 사용합니다.<br>
+테스트가 앱을 시작할 때 문서 임베딩을 호출하며, 질문 검색과 채팅 요청에도 실제 API 사용량이 발생합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson07FollowUpRagOpenAiLiveTest'
 ```
 
-앱 시작 시 문서 임베딩, 실행 시 질문 임베딩과 채팅 요청이 발생합니다.<br>
-근거를 찾은 정상 흐름에서는 재작성과 답변 생성으로 채팅 요청이 두 번 필요합니다.<br>
-재작성은 성공했지만 검색 결과가 없으면 재작성용 채팅 요청 1회와 질문 임베딩까지 실행하고, 답변 생성은 생략합니다.<br>
-고정 응답 테스트는 연결 경로를 확인하며, 실제 재작성의 정확성은 Live 결과를 읽고 판단해야 합니다.
+검색 질문이 비어 있지 않고, 답변 상태가 `ANSWERED`이며, 출처에 `return-opened`가 포함되면 자동 검사를 통과합니다.<br>
+출력된 검색 질문이 앞 대화에서 생략된 반품 대상을 제대로 보충했는지는 직접 읽어 확인합니다.
+
+정책을 찾으면 재작성과 답변 생성으로 채팅 모델을 두 번 호출합니다.<br>
+검색 질문을 만들었지만 정책을 못 찾으면 재작성용 채팅 요청과 질문 임베딩은 이미 수행했고, 두 번째 채팅 요청인 답변 생성은 생략합니다.
 
 ## 확인 질문
 
