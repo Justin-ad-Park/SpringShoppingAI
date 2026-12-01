@@ -31,6 +31,19 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 - `withChunkSize(chunkSize)`는 한 청크의 목표 토큰 수를 지정합니다.
 - `withMinChunkSizeChars(40)`은 앞쪽에서 잘라 너무 짧아지는 것을 피하면서 문장부호로 경계를 조정할 기준입니다. 이 비교에서는 두 호출 모두 40으로 맞춥니다.
 
+> [!TIP]
+> **[💡 참고] 문장 중간에서도 청크가 나뉠 수 있습니다**
+>
+> `40`은 글자 수로, 문장부호나 줄바꿈에서 잘랐을 때 앞 조각이 너무 짧아지는지 판단하는 기준입니다.<br>
+> `120`은 청크를 만들 때 먼저 가져오는 토큰 수입니다.<br>
+> 예를 들어 긴 반품 안내 문장의 처음 120토큰 안에 마침표·물음표·느낌표나 줄바꿈이 없다면, 120토큰을 가져온 위치에서 잘라 한 문장이 두 청크에 걸칠 수 있습니다. [Spring AI 2.1.0의 분할 코드](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-commons/src/main/java/org/springframework/ai/transformer/splitter/TokenTextSplitter.java#L203-L279)
+>
+> **`TokenTextSplitter`의 문장부호 설정 발췌**
+>
+> ```java
+> private static final List<Character> DEFAULT_PUNCTUATION_MARKS = List.of('.', '?', '!', '\n');
+> ```
+
 ## 테스트. 같은 정책 파일을 두 청크 크기로 나눠 비교하기
 
 반품 정책 파일에는 미개봉 반품, 개봉 반품, 환불 정책이 들어 있습니다.<br>
@@ -44,10 +57,19 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 
 [단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java)가 같은 파일을 800토큰과 120토큰으로 각각 나눕니다. 교재의 파일이나 설정을 수정할 필요 없이 한 번 실행해 두 출력을 비교합니다.
 
-| 목표 크기 | 콘솔에서 볼 값 |
-|---|---|
-| 800토큰 | 청크 1개. 이 청크에는 미개봉 반품, 개봉 반품, 환불 제목이 모두 들어 있습니다. |
-| 120토큰 | 청크 5개. 출력된 조각마다 `policies/return-policies.md` 경로가 표시됩니다. |
+| 목표 크기 | 콘솔에 출력되는 값 | 테스트 코드의 검증 |
+|---|---|---|
+| 800토큰 | 청크 1개와 그 청크의 본문·파일 경로 `policies/return-policies.md` | 청크가 하나이고, 본문에 미개봉 반품·개봉 반품·환불 제목이 모두 있으며, 파일 경로가 원본과 일치하는지 확인합니다. |
+| 120토큰 | 청크 5개와 각 청크의 본문·파일 경로 `policies/return-policies.md` | 각 청크의 본문이 비어 있지 않고 대체 문자 `�`가 없는지 확인합니다. 각 파일 경로가 원본과 일치하는지도 확인합니다. |
+
+테스트는 같은 파일을 두 설정으로 나눈 뒤, 120토큰 설정의 청크 수가 800토큰 설정의 청크 수보다 많은지 확인합니다.
+
+> [!TIP]
+> **[💡 참고] 청크 경계에서 문자가 깨지는 이유**
+>
+> UTF-8에서는 한글 ‘반’과 이모지 ‘🛒’처럼 한 문자가 여러 바이트로 표현될 수 있습니다.<br>
+> 그 바이트들이 청크 경계 양쪽으로 갈리면, 각 청크를 글자로 되돌릴 때 원래 글자 대신 대체 문자 `�`(U+FFFD)가 나타날 수 있습니다.<br>
+> 이 테스트는 120토큰으로 나눈 청크를 현재 방식대로 UTF-8로 변환했을 때 대체 문자 `�`가 생겼는지 확인합니다.
 
 > [!NOTE]
 > **[🧪 실습 확인] 청크 개수와 함께 분할 경계 읽기**
