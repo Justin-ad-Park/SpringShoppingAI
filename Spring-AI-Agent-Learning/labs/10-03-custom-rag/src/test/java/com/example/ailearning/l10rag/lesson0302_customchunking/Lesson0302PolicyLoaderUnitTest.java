@@ -27,13 +27,13 @@ class Lesson0302PolicyLoaderUnitTest {
     }
 
     @Test
-    void 반품_조건과_예외는_같은_문서_조각에_남긴다() throws Exception {
+    void 문서_ID가_return_opened인_청크의_내용을_검증한다() throws Exception {
         var openedReturnPolicy = Lesson0302PolicyLoader.loadDocuments().stream()
                 .filter(document -> document.getId().equals("return-opened"))
                 .findFirst()
                 .orElseThrow();
         System.out.println("개봉 반품 정책 원문: " + openedReturnPolicy.getText());
         assertThat(openedReturnPolicy.getText()).contains("단순 변심으로 반품할 수 없습니다", "불량", "주문과 다른 상품", "주문 번호");
-        assertThat(openedReturnPolicy.getText()).doesNotContain("무료배송", "쿠폰", "환불은 원래");
+        assertThat(openedReturnPolicy.getText()).doesNotContain("무료배송", "쿠폰", "환불");
     }
 }

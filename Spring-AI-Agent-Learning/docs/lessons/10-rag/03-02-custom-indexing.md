@@ -196,6 +196,23 @@ public final class Lesson0302PolicyLoader {
 출처는 실제 파일의 상대 경로와 청크 ID로 만듭니다.<br>
 모델이 파일 이름을 임의로 생성하도록 맡기지 않습니다.
 
+
+> [!TIP]
+> **[💡 참고] 정책 파일을 어떤 값으로 정렬할까?**
+>
+>         return Arrays.stream(policyFiles)
+>                .sorted(Comparator.comparing(Resource::getDescription))
+>                .toList();
+>
+> `findPolicyFiles()`는 클래스패스에서 발견한 파일을 일정한 순서로 읽기 위해 `getDescription()`이 반환한 설명 문자열을 기준으로 정렬합니다.<br>
+>
+> Resource::getDescription은
+> - 일반 폴더의 `FileSystemResource`는 절대 경로를 담아 `file [/…/build/resources/main/policies/delivery-policies.md]`처럼 반환합니다. [FileSystemResource.getDescription()](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/io/FileSystemResource.html#getDescription())
+> - JAR 내부의 `UrlResource`는 JAR 위치와 그 안의 파일 경로를 담아 `URL [jar:file:/…/policy-fixture.jar!/policies/delivery-policies.md]`처럼 반환합니다. [UrlResource.getDescription()](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/io/UrlResource.html#getDescription())
+>
+> IntelliJ에서 `getResources(...)` 다음 줄에 중단점을 두고 `policyFiles[0].getDescription()`을 평가하면 현재 실행에서 정렬에 쓰이는 값을 볼 수 있습니다.
+
+
 ## 만든 문서를 벡터 저장소에 적재하기
 
 다음은 [Lesson0302PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java)의 생성자 발췌입니다.<br>
