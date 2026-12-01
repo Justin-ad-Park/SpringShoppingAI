@@ -285,15 +285,32 @@ sequenceDiagram
     V->>E: 질문 임베딩
     E-->>V: 질문 벡터
     V-->>R: 검색한 정책 항목 원문과 ID
-    alt 검색 결과가 있음
-        R->>M: 질문 + 검색한 항목의 원문과 ID
-        M-->>R: answerable, 답변, sourceIds
-        R->>R: 답변 가능 여부와 출처 ID 확인
-        R-->>Customer: 답변 또는 보류 안내
-    else 검색 결과가 없음
-        R-->>Customer: NO_CONTEXT 안내
+    break 검색 결과가 없음
+        R-->>Customer: NO_CONTEXT 안내 후 처리 종료
     end
+    R->>M: 질문 + 검색한 항목의 원문과 ID
+    M-->>R: answerable, 답변, sourceIds
+    R->>R: verifyCitations 시작 - 모델의 명시적인 답변 불가 여부 검사
+    break 응답이 있고 answerable이 false
+        R-->>Customer: NO_ANSWER 안내 후 처리 종료
+    end
+    R->>R: 응답 객체·answerable true·답변 본문·출처 ID 목록의 필수값 검사
+    break 필수값 누락
+        R-->>Customer: INVALID_CITATION 안내 후 처리 종료
+    end
+    R->>R: 모든 출처 ID가 이번 검색 결과에 있는지 검사
+    break 검색 결과에 없는 출처 ID가 있음
+        R-->>Customer: INVALID_CITATION 안내 후 처리 종료
+    end
+    R->>R: 검색 결과에서 인용한 정책만 골라 citedPolicies 생성
+    R-->>Customer: ANSWERED + unverifiedAnswer.answer() + citedPolicies
 ```
+
+그림의 `break`는 조건을 만족하면 안내를 반환하고 **이번 요청의 처리를 종료**한다는 뜻입니다. 해당 경로에서는 아래 단계로 진행하지 않습니다.<br>
+검색 결과 없음은 `answerWithSearchQuestion()`에서, 이후 세 검사는 `verifyCitations()`에서 코드 순서대로 처리합니다. 모든 검사를 통과해야 마지막 `ANSWERED` 반환에 도달합니다.
+
+`ANSWERED` 경로에서는 모델 답변과 실제 검색 결과에서 고른 인용 정책을 고객에게 반환합니다.<br>
+이때 검증하는 것은 필수 응답값과 출처 ID의 존재 여부이며, 답변의 모든 주장이 정책 원문과 일치하는지까지 자동 검증한 것은 아닙니다.
 
 ## 3. 같은 빈 검색에서 기본 Advisor와 비교하기
 
