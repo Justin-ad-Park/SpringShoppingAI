@@ -28,7 +28,7 @@ return requestMessages;
 > **[💡 참고] 새 서비스의 대화 메모리 설계**
 >
 > `ChatMemory`와 `MessageChatMemoryAdvisor`는 Spring AI 2.1.0부터 사용 중단 예정입니다.<br>
-> 새 설계에서는 공식 문서의 Session Memory 이전 방법을 참고합니다. [Spring AI 대화 메모리 이전 안내](https://docs.spring.io/spring-ai/reference/api/chat-memory.html#migrating-to-session-memory)
+> [08-9 선택 실습](../lessons/08-advisors/09-session-memory.md)에서 세션 메모리로 같은 허브티 질문을 처리하고 저장된 메시지를 비교할 수 있습니다. [Spring AI 대화 메모리 이전 안내](https://docs.spring.io/spring-ai/reference/api/chat-memory.html#migrating-to-session-memory)
 
 ## 실패한 사용자 질문은 언제 남을까?
 

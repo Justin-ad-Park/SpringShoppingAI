@@ -274,4 +274,4 @@ Live 테스트는 실제 가격 도구가 실행됐는지 확인합니다.<br>
 [08-7](07-tool-loop-order.md)은 로거의 출력으로 **체인이 어느 구간에서 다시 실행되는지** 확인합니다.<br>
 이 수업의 [로컬 테스트](../../../labs/08-00-advisors/src/test/java/com/example/ailearning/l08advisors/lesson08_memoryorder/Lesson08MemoryOrderLocalModelTest.java)는 여기에 더해 **메모리에 남은 메시지의 역할과 내용**을 확인합니다.
 
-[이전: 도구 반복과 Advisor 배치](07-tool-loop-order.md) · [08단원 목차](../08-advisors.md)
+[이전: 도구 반복과 Advisor 배치](07-tool-loop-order.md) · [08단원 목차](../08-advisors.md) · [다음 선택 실습: 세션 메모리](09-session-memory.md)

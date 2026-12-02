@@ -112,8 +112,8 @@ Advisor를 누가 구현했는지와 어느 요청에 적용할지는 따로 선
 | 용도 | 클래스 | 하는 일 | 샘플 위치 |
 |---|---|---|---|
 | 로깅 | [`SimpleLoggerAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/SimpleLoggerAdvisor.java) | 요청과 정상 응답을 DEBUG 로그로 출력 | [08-1](08-advisors/01-built-in.md) |
-| 대화 메모리 | [`SessionTurnAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-session-advisor/src/main/java/org/springframework/ai/session/advisor/SessionTurnAdvisor.java) | 대화 세션을 찾거나 만들고, `ChatClient` 요청 한 번을 대화의 한 차례로 관리 |  |
-| 대화 메모리 | [`SessionMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-session-advisor/src/main/java/org/springframework/ai/session/advisor/SessionMemoryAdvisor.java) | 모델을 호출할 때 이전 대화를 모델 입력에 넣고 새 메시지를 세션에 저장 |  |
+| 대화 메모리 | [`SessionTurnAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-session-advisor/src/main/java/org/springframework/ai/session/advisor/SessionTurnAdvisor.java) | 대화 세션을 찾거나 만들고, `ChatClient` 요청 한 번을 대화의 한 차례로 관리 | [08-9](08-advisors/09-session-memory.md) |
+| 대화 메모리 | [`SessionMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-session-advisor/src/main/java/org/springframework/ai/session/advisor/SessionMemoryAdvisor.java) | 모델을 호출할 때 이전 대화를 모델 입력에 넣고 새 메시지를 세션에 저장 | [08-9](08-advisors/09-session-memory.md) |
 | 대화 메모리 | [`MessageChatMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/MessageChatMemoryAdvisor.java) | 이전 대화를 메시지 목록으로 모델 입력에 넣고 현재 대화를 저장 | [08-3](08-advisors/03-memory.md) |
 | 대화 메모리 | [`VectorStoreChatMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-vector-store-advisor/src/main/java/org/springframework/ai/chat/client/advisor/vectorstore/VectorStoreChatMemoryAdvisor.java) | 벡터 저장소에서 관련 대화를 검색해 시스템 메시지에 넣고 대화를 저장 |  |
 | 검색 기반 답변(RAG) | [`QuestionAnswerAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-vector-store-advisor/src/main/java/org/springframework/ai/chat/client/advisor/vectorstore/QuestionAnswerAdvisor.java) | 벡터 저장소에서 질문과 관련된 문서를 검색해 모델 입력에 추가 | [10-2](10-rag/02-standard-advisor.md) |
@@ -162,6 +162,7 @@ Spring AI가 제공하는 Advisor로 해결되지 않는 공통 처리는 [08-4]
 | [08-6. 도구 실행과 모델 재요청](08-advisors/06-tool-loop.md) | 한 질문에 여러 모델 요청이 필요한 이유 | `Lesson06ToolLoopChatService` | 도구 결과를 담은 두 번째 모델 요청 |
 | [08-7. 도구 반복과 Advisor 배치](08-advisors/07-tool-loop-order.md) | DEFAULT_ORDER를 기준으로 배치 | `Lesson07ToolLoopOrderChatService` | 전체 처리 1회와 각 모델 요청의 기록 |
 | [08-8. 대화 메모리와 도구 메시지](08-advisors/08-memory-advisor-order.md) | 메모리 Advisor 배치 변경 | `Lesson08MemoryOrderChatService` | 기본 배치와 반복 안의 저장 메시지 비교 |
+| [08-9. 세션 메모리와 도구 메시지 (선택)](08-advisors/09-session-memory.md) | 두 세션 Advisor의 역할과 기본 배치 | `Lesson09SessionMemoryChatService` | 허브티 가격 조회 과정에서 세션에 저장된 네 메시지 |
 
 ## 실행하기
 

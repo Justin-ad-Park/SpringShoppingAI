@@ -3,6 +3,7 @@ dependencies {
     testImplementation project(':Spring-AI-Agent-Learning:test-support')
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+    implementation 'org.springframework.ai:spring-ai-session-advisor'
 }
 
 // 저장소 루트의 .env를 읽도록 실행 위치를 맞춥니다.
