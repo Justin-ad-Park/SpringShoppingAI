@@ -5,8 +5,18 @@
 ## 같은 허브티 질문으로 비교하기
 
 고객이 “허브티 가격은 얼마인가요?”라고 한 번 묻습니다.<br>
-첫 번째 모델 호출에서 가격 조회 도구를 요청하고, 두 번째 모델 호출에서 도구가 반환한 `12000`을 받아 답변합니다.<br>
-[08-8](08-memory-advisor-order.md)과 같은 질문과 도구를 사용해 기본 설정에서 저장되는 메시지를 비교합니다.
+**세션**은 같은 대화의 여러 질문과 답변을 묶는 단위입니다. 테스트에서는 `tea-price`라는 세션 ID를 사용합니다.<br>
+이 세션에서 허브티 질문을 받고 최종 답변을 돌려주기까지가 고객 요청 **한 차례(turn)**입니다. 그 안에서 모델은 두 번 호출됩니다.
+
+| 한 차례 안의 처리 | 어떤 Advisor가 무엇을 하나요? |
+|---|---|
+| 첫 모델 호출 전 | `SessionTurnAdvisor`가 세션을 찾거나 만듭니다. `SessionMemoryAdvisor`는 모델에 보낼 고객 질문을 저장합니다. |
+| 첫 모델 응답 후 | 모델이 가격 조회 도구를 요청합니다. `SessionMemoryAdvisor`가 이 요청을 저장합니다. |
+| 두 번째 모델 호출 전 | 조회 결과인 `12000`이 새 모델 입력에 들어갑니다. `SessionMemoryAdvisor`가 도구 결과를 저장합니다. |
+| 두 번째 모델 응답 후 | `SessionMemoryAdvisor`가 최종 답변을 저장합니다. `SessionTurnAdvisor`가 고객 요청 한 차례를 마무리합니다. |
+
+같은 세션에서 고객이 다음 질문을 하면 새 차례가 시작됩니다.<br>
+아래는 [08-8](08-memory-advisor-order.md)과 같은 질문과 도구로 기본 설정에서 저장한 메시지를 비교한 결과입니다.
 
 | 메모리 구성 | 고객 요청 횟수 | 모델 호출 횟수 | 저장된 메시지 |
 |---|---|---|---|
@@ -26,9 +36,6 @@ this.chatClient = ChatClient.builder(chatModel)
         .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
         .build();
 ```
-
-1. `SessionTurnAdvisor`는 첫 모델 호출 전에 세션을 찾거나 만들고, 마지막 모델 응답을 받은 뒤 대화 한 차례를 마무리합니다.
-2. `SessionMemoryAdvisor`는 모델 호출 전후에 실행됩니다. 첫 호출에서는 고객 질문과 모델의 도구 호출 요청을, 두 번째 호출에서는 도구 실행 결과와 최종 답변을 저장합니다.
 
 `SessionAdvisors.builder(sessionService).build()`는 두 Advisor를 기본 `order`로 준비합니다.<br>
 각 요청의 `.advisors(SessionAdvisors.session(sessionId))`는 사용할 세션을 지정합니다. 같은 `sessionId`로 다음 질문을 보내면 세션에 남은 메시지를 다음 모델 입력에 사용할 수 있습니다. [Spring AI의 ChatClient 세션 연결 안내](https://docs.spring.io/spring-ai/reference/api/session/chat-client.html)

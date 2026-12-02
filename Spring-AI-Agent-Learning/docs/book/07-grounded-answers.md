@@ -2,7 +2,18 @@
 
 **학습 목표** RAG에서 검색한 내용을 모델에 전달하는 방식과, 근거가 없거나 모델이 제시한 출처가 맞지 않을 때 응답 처리 기준을 정하는 주체를 설명합니다.
 
-“미개봉 반품 기간”에는 정책을 찾아 답할 수 있습니다. “우주 여행”은 쇼핑 정책에서 근거를 찾기 어렵습니다. 두 예제에서 이 질문을 넣고 **검색이 비었을 때 채팅 요청을 보내는지**부터 비교합니다.
+## 어떤 근거를 언제 모델에 보낼까?
+
+고객이 “미개봉 상품은 언제까지 반품할 수 있나요?”라고 묻습니다.<br>
+앱은 벡터 저장소에서 “미개봉 상품은 수령 후 7일 이내 반품할 수 있습니다”라는 정책을 찾습니다.<br>
+이어서 **고객 질문과 검색한 정책 원문을 함께** 채팅 모델에 보내고, 모델은 그 자료를 참고해 고객에게 보여 줄 답변을 씁니다.<br>
+이처럼 필요한 자료를 찾아 채팅 모델의 입력에 더하는 방식이 **RAG**입니다. [급식표 예시로 보는 RAG](../lessons/10-rag.md#개념-먼저-이해하기)
+
+고객이 “우주 여행”을 물으면 쇼핑 정책에서 관련 문서를 찾기 어렵습니다.<br>
+이 실습의 [표준 Advisor](../lessons/10-rag/02-standard-advisor.md)는 검색한 문서가 0건이어도 모델에 질문을 보냅니다.<br>
+직접 구성한 예제에서는 Java가 모델 호출을 생략하고 관련 정책 근거가 없다고 응답합니다.
+
+### 테스트. 검색 결과가 없을 때 모델 요청 횟수 비교하기
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-00-rag-advisor:test --tests '*Lesson02AdvisorRagLocalModelTest'
@@ -16,9 +27,7 @@
 
 로컬 테스트는 두 모듈의 정책 문서와 비슷하지 않은 임베딩을 “우주 여행”에 지정합니다. 요청 수는 테스트의 대역 기록을 읽은 값입니다. [표준 Advisor 테스트](../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagLocalModelTest.java) · [직접 구성 테스트](../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java)
 
-## 어떤 근거를 언제 모델에 보낼까?
-
-RAG는 질문에 관련된 자료를 검색해 모델 요청에 함께 넣는 방법입니다. 앞 단원의 벡터 검색 결과에 질문을 합치면 모델이 답변에 사용할 원문을 받습니다. 기본 Advisor는 요청을 구성하는 과정에서 검색하고 모델 호출을 이어갑니다. [표준 RAG Advisor](../lessons/10-rag/02-standard-advisor.md)
+### Java가 모델 호출 여부를 결정하는 위치
 
 직접 구성 버전에서는 Java가 검색과 모델 호출 사이에서 다음 행동을 고릅니다. [Lesson04RagService](../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java)의 해당 메서드에서 발췌한 코드입니다.
 

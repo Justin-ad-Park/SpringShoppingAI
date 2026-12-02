@@ -64,6 +64,10 @@
 계층형 분류는 이런 상하위 관계를 이용한 분류입니다.<br>
 모델을 반드시 두 번 호출해야 한다는 뜻은 아닙니다.
 
+![반품 RETURN의 소분류 FEE와 교환 EXCHANGE의 소분류 FEE. 소분류 코드는 같지만 각각 반품 배송비 문의와 교환 배송비 문의를 가리킵니다.](../img/intent-hierarchy-fee.jpg)
+
+같은 `FEE`가 반품과 교환에 모두 있습니다. 대분류와 소분류를 함께 읽으면 `RETURN:FEE`는 반품 배송비 문의, `EXCHANGE:FEE`는 교환 배송비 문의로 구분됩니다.
+
 다음은 [intent-catalog.json](../../../labs/13-05-intent-classification/src/main/resources/intent-catalog.json)에서 RETURN 대분류만 남긴 발췌입니다.<br>
 실제 `intents` 목록에는 대분류 10개와 각각 4개의 소분류가 있습니다.
 
@@ -101,7 +105,6 @@ AWS 원문의 `sub_intents`는 이름 문자열 목록입니다.<br>
 이 실습은 업무 경계를 한글로 설명하려고 각 항목을 `sub_intent`와 `description`을 가진 객체로 확장했습니다.<br>
 `RETURN:FEE`는 두 코드를 읽기 쉽게 붙인 표기이며, 응답 JSON에서는 두 필드로 나눕니다.
 
-같은 FEE가 반품과 교환에 모두 있을 수 있으므로 소분류 이름만으로 식별하지 않습니다.<br>
 반품 RETURN과 환불 REFUND도 구분합니다.<br>
 여기의 대분류는 상담 업무이고, 기본 상담 예제 `Intent.category`의 음료·생활 같은 상품 종류와는 다릅니다.
 

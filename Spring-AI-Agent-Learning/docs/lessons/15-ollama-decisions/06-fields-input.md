@@ -8,6 +8,21 @@
 이번에는 고객 문장과 주문 상태·배송 후 경과일을 각각 이름 붙인 값으로 전달합니다.<br>
 `fields(...)`는 이 값들을 하나의 JSON 객체로 보내는 입력 방식입니다.
 
+## 주문 정보와 함께 어떤 판단을 요청할까?
+
+예를 들어 “받은 상품을 반품하고 싶어요”에 `orderStatus=DELIVERED`와 `daysSinceDelivery=2`를 함께 보냅니다.<br>
+Java는 모델에 고객의 말과 배송이 완료된 지 이틀이라는 주문 정보를 보냅니다.<br>
+이 정보를 읽고 `.option(...)`으로 지정한 세 가지 안내 유형 중 하나를 고르도록 요청합니다.
+
+| 모델에 제공하는 선택지 | 애플리케이션에서 읽는 의미 |
+|---|---|
+| `ORDER_PAYMENT` | 주문 또는 결제 문의 |
+| `EXPLAIN_RETURN` | 배송이 완료된 상품의 반품 방법 문의 |
+| `OTHER_QUESTION` | 단순 문의 또는 서비스 정책 문의 |
+
+이 사례의 기대값은 **`EXPLAIN_RETURN`**, 즉 반품 방법을 안내할 문의라는 분류입니다.<br>
+반품 자격 확인이나 반품 접수·환불은 별도 업무입니다.
+
 ## 실행 코드 읽기
 
 [Lesson06OrderContextDecisionService](../../../labs/15-00-ollama-decisions/src/main/java/com/example/ailearning/l15ollama/lesson06_fields/Lesson06OrderContextDecisionService.java)의 전체 코드입니다.
@@ -71,9 +86,8 @@ public class Lesson06OrderContextDecisionService {
 }
 ```
 
-`.text(...)` 대신 `.fields(...)`를 사용했으며, 선택지를 제시하고 답을 읽는 방식은 앞의 Choice와 같습니다.<br>
-이 실습은 입력 구조를 확인하기 위해 주문 정보를 요청 본문으로 받습니다.<br>
-`EXPLAIN_RETURN`은 반품 안내가 필요하다는 분류이며, 반품 자격 승인·접수·환불을 수행한 결과가 아닙니다.
+이 실습은 주문 정보를 HTTP 요청 본문으로 받아 `.fields(...)`에 넣습니다.<br>
+모델이 고른 안내 유형은 `response.getChoice("next_action")`에서 읽습니다.
 
 > [!TIP]
 > **[💡 참고] 실제 서비스에서 주문 정보를 가져오는 곳**
@@ -94,14 +108,11 @@ curl -sS http://127.0.0.1:8115/api/ollama/order-context \
 실제 판단은 [Lesson06OrderContextLiveTest](../../../labs/15-00-ollama-decisions/src/test/java/com/example/ailearning/l15ollama/lesson06_fields/Lesson06OrderContextLiveTest.java)로 확인합니다.<br>
 실행 명령과 준비 순서는 [실습 README](../../../labs/15-00-ollama-decisions/README.md)에 있습니다.
 
-## 기본 모델의 실제 결과 읽기
-
-2026-11-24에 `d1-omni:600m`으로 위 한국어 반품 사례를 실행했을 때 `ASK_CLARIFICATION`이 선택됐습니다.<br>
-이 예제의 기대값인 `EXPLAIN_RETURN`과 달라 관련 Live 테스트는 실패했습니다.<br>
-같은 뜻의 고객 문장을 영어로 전달한 비교에서는 `EXPLAIN_RETURN`이 선택됐습니다.
-
-API가 응답했다는 사실과 모델이 기대한 안내를 선택했다는 사실은 구분해야 합니다.<br>
-기본 모델은 한국어 최적화 모델이 아니므로, 이 결과를 반품 가능 여부의 확정 판단으로 사용하지 않습니다.<br>
-수치와 비교 조건은 [실제 추론 검증 기록](../../verification/15-ollama-and-ai21-upgrade.md#한국어영어-교차-확인)에서 확인할 수 있습니다.
+> [!TIP]
+> **[💡 참고] 2026-11-24에 기록한 Ollama 응답**
+>
+> `d1-omni:600m` 검증 기록에는 한국어 반품 사례가 기대값과 달라 실패했고, 영어 비교에서는 `EXPLAIN_RETURN`을 받았다고 나옵니다.<br>
+> 당시 한국어 결과로 기록된 `ASK_CLARIFICATION`은 위 샘플의 세 선택지에 없습니다. 남아 있는 기록만으로는 이 값이 반환된 경로까지 확인할 수 없습니다.<br>
+> 본 실습에서 확인할 값은 위의 세 선택지와 테스트의 기대값입니다. 당시 입력과 비교 결과는 [실제 추론 검증 기록](../../verification/15-ollama-and-ai21-upgrade.md#한국어영어-교차-확인)에서 볼 수 있습니다.
 
 [15단원 목차](../15-ollama-decisions.md)
