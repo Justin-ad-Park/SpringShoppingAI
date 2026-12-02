@@ -22,23 +22,33 @@
 
 ```mermaid
 sequenceDiagram
+    participant Caller as 호출자
     participant S as Lesson07FollowUpRagService
     participant M as 채팅 모델
     participant R as Lesson04RagService
     participant V as 정책 검색
+    Caller->>S: 이전 질문·답변과 현재 질문
     S->>M: 이전 대화와 현재 질문으로 검색 질문 작성
-    M-->>S: 독립적인 검색 질문
+    M-->>S: SearchQuestion 응답 객체
+    S->>S: 응답 객체와 검색 질문의 null·빈 문자열 검사
+    break 검색 질문을 얻지 못함
+        S-->>Caller: IllegalStateException으로 종료
+    end
     S->>R: 원래 대화와 검색 질문
     R->>V: 재작성한 질문으로 검색
     V-->>R: 정책 검색 결과
     alt 관련 정책이 있음
         R->>M: 원래 대화와 검색한 정책으로 답변 요청
         M-->>R: 답변과 출처 ID
-        R-->>S: 출처 ID를 확인한 결과
+        R->>R: verifyCitations로 답변 가능 여부·필수값·출처 ID 검사
+        R-->>S: ANSWERED 또는 NO_ANSWER 또는 INVALID_CITATION
     else 검색 결과가 비어 있음
         R-->>S: NO_CONTEXT
     end
+    S-->>Caller: 검색 질문과 RAG 처리 결과 반환
 ```
+
+그림의 `break` 경로에서는 질문 임베딩과 답변 생성으로 진행하지 않습니다. 정책 검색 이후의 검사는 [10-4의 반환 순서](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기)를 재사용합니다.
 
 ## 검색할 문장과 답변에 필요한 대화를 나눠 보내기
 

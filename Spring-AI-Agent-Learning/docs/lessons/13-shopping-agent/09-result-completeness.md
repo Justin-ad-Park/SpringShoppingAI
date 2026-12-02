@@ -53,20 +53,29 @@ System.out.println(result.missingResults());
 
 ```mermaid
 sequenceDiagram
+    participant Caller as 호출자
     participant S as Lesson09CompleteCounselService
     participant A as Spring AI ChatClient
     participant M as 모델
-    participant W as 기존 CounselWorkflow
-    participant C as 누락 검사기
+    participant W as Lesson02CounselWorkflow
+    participant C as Lesson09ResultCompletenessChecker
+    Caller->>S: answer(고객 질문)
     S->>A: 고객 질문과 요구 추출 지시
     A->>M: 상품 추천과 정책 안내의 필요 여부 요청
     M-->>A: 두 값이 담긴 JSON 응답
     A-->>S: entity로 변환한 Lesson09RequiredResults
-    S->>W: 원래 고객 질문으로 상담 처리
+    S->>S: 응답 객체 null 검사와 requiredResults.validate()
+    break 응답이 없거나 필요한 결과 두 종류가 모두 false
+        S-->>Caller: IllegalArgumentException으로 종료
+    end
+    S->>W: 원래 고객 질문과 빈 이전 대화 목록으로 상담 처리
     W-->>S: CounselResult
     S->>C: 필요한 결과와 실제 결과 대조
     C-->>S: 기본 상담 결과와 추가 판정
+    S-->>Caller: 검사 결과 반환
 ```
+
+그림의 `break`는 요구 추출 결과가 없거나 두 요구가 모두 false이면 예외로 종료한다는 뜻입니다. 이때 기존 상담과 도구 실행으로 진행하지 않습니다.
 
 첫 모델 호출은 필요한 결과를 추출할 뿐, 도구를 실행하지 않습니다.<br>
 그 뒤 기존 Workflow가 조건 추출·도구 선택·금액과 ID 검증을 수행합니다.<br>

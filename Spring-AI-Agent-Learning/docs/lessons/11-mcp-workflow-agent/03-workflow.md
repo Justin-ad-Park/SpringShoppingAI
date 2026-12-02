@@ -17,18 +17,34 @@
 
 ```mermaid
 sequenceDiagram
+    participant C as 호출자
     participant J as Lesson03McpWorkflowService
     participant L as 모델
     participant M as shopping-mcp
+    C->>J: run(질문)
     J->>L: 질문에서 조건 추출
     L-->>J: SearchConditions
+    J->>J: 검색 조건의 필수값 확인
+    break 카테고리 또는 상품 가격 상한이 없음
+        J-->>C: NEEDS_INPUT 반환 후 종료
+    end
     J->>M: searchProducts(확정 조건)
     M-->>J: 상품 목록
     J->>J: 검색 결과에서 ID 전체 수집
+    break 상품 ID가 없음
+        J-->>C: NO_RESULTS 반환 후 종료
+    end
     J->>M: quoteCart(empty, 상품 ID 목록)
-    M-->>J: 상품 합계·배송비·총액
-    J->>J: 총예산 비교와 결과 작성
+    M-->>J: 상품 합계·배송비·총액과 valid
+    J->>J: 견적의 valid 확인
+    break 유효하지 않은 견적
+        J-->>C: IllegalStateException으로 종료
+    end
+    J->>J: 총예산이 있으면 배송비 포함 총액과 비교
+    J-->>C: OVER_BUDGET 또는 COMPLETED와 금액·호출 기록 반환
 ```
+
+그림의 `break`는 조건을 만족하면 이번 실행이 종료되어 아래 호출을 진행하지 않는다는 뜻입니다. 조건 부족과 빈 검색 결과는 상태를 반환하고, 유효하지 않은 견적은 예외로 종료합니다.
 
 ## Java가 검색 결과를 다음 도구에 넘기는 코드
 

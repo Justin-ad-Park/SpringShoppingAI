@@ -28,19 +28,25 @@ LLM-as-a-judge는 **모델이 다른 답변의 평가자 역할을 맡는 방식
 sequenceDiagram
     actor U as 학습자
     participant C as Lesson02EvaluationController
+    participant S as Lesson02AnswerEvaluator
     participant E as Spring AI Evaluator
     participant M as 평가 모델
     U->>C: 질문과 근거와 후보 답변
-    C->>E: EvaluationRequest
+    C->>S: 선택한 평가 메서드 호출
+    S->>S: EvaluationRequest 구성
+    S->>E: evaluate(EvaluationRequest)
     E->>M: 평가 프롬프트
     M-->>E: YES 또는 NO
-    E-->>C: EvaluationResponse
-    C-->>U: isPass 값
+    E-->>S: EvaluationResponse
+    S->>S: isPass()로 통과 여부 읽기
+    S-->>C: boolean 반환
+    C-->>U: true 또는 false 반환
 ```
 
 그림에는 답변을 새로 만드는 호출이 없습니다.<br>
 학습자는 평가할 답변을 HTTP 요청으로 전달합니다.<br>
 `Lesson02AnswerEvaluator`는 답변을 새로 생성하지 않고, 전달받은 답변을 평가하기 위해 모델을 호출합니다.<br>
+Controller는 평가를 위임하고, Service가 `EvaluationRequest`를 만들어 Evaluator에 전달합니다. Service가 `EvaluationResponse.isPass()`를 읽어 반환한 boolean을 Controller가 HTTP 응답으로 보냅니다.<br>
 두 API 중 하나를 선택해 관련성 또는 사실 일치를 평가합니다.
 
 ## Service를 한 메서드씩 읽기

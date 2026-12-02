@@ -27,25 +27,40 @@ Java는 상품 종류와 예산을 먼저 확인합니다. 두 값이 있고 개
 
 ```mermaid
 sequenceDiagram
-    participant S as 상담 서비스
+    participant Caller as 호출자
+    participant S as Lesson10ShoppingAndReturnService
     participant C as Spring AI ChatClient
     participant M as 채팅 모델
     participant P as ProductCatalog
     participant R as PolicySearch
+    Caller->>S: answer(고객 질문)
     S->>C: 고객 질문과 두 업무의 입력 추출 지시
     C->>M: 구조화 응답 요청
     M-->>C: 카테고리, 총예산, 개봉 상태
     C-->>S: entity로 변환된 요청 객체
-    alt 세 입력을 모두 확인함
-        S->>P: 상품과 배송비 포함 총액 조회
-        P-->>S: 상품 금액 정보
-        S->>R: 개봉 상태에 맞는 검색어로 정책 조회
-        R-->>S: 검색된 정책 문서
-        Note over S: 상품 결과와 해당 정책을 확인해 답변과 상태를 만듦
-    else 필요한 입력이 빠짐
-        Note over S: NEEDS_INPUT과 확인 질문을 반환
+    S->>S: 응답 객체와 상품 조건 확인
+    break 응답이 없거나 상품 종류·예산이 유효하지 않음
+        S-->>Caller: NEEDS_INPUT과 상품 종류·예산 확인 질문 반환
+    end
+    S->>S: 개봉 상태 확인
+    break 개봉 상태가 없음
+        S-->>Caller: NEEDS_INPUT과 개봉 여부 확인 질문 반환
+    end
+    S->>P: 상품 검색과 후보별 배송비 포함 총액 조회
+    P-->>S: 상품별 금액 정보
+    S->>S: 예산 이내 상품 중 총액이 가장 낮은 상품 선택
+    S->>R: 개봉 상태에 맞는 검색어로 정책 조회
+    R-->>S: 검색된 정책 문서
+    S->>S: 개봉 상태에 맞는 문서 ID 선택
+    S->>S: 조회 결과에 따라 안내 문장과 상태 구성
+    alt 추천 상품과 해당 반품 정책이 모두 있음
+        S-->>Caller: COMPLETE와 답변·상품·정책 반환
+    else 한쪽 이상의 결과가 없음
+        S-->>Caller: MISSING_RESULTS와 답변·조회 결과 반환
     end
 ```
+
+그림의 `break`에서는 추가 질문을 반환하고 종료하므로 두 조회를 실행하지 않습니다. 입력이 갖춰지면 상품 추천 결과가 없어도 반품 정책 조회는 이어서 수행하며, 마지막에 두 결과의 존재 여부로 상태를 정합니다.
 
 1. [Lesson10ShoppingAndReturnService](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnService.java)의 `answer()`에서 `.call().entity(...)`를 찾으세요.<br>
    Spring AI가 모델의 JSON 응답을 [요청 record](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnRequest.java)로 변환합니다.<br>
