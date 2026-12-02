@@ -84,6 +84,8 @@ class Lesson02AdvisorRagLocalModelTest {
         server
                 .embeddings()
                 .setVectorFunction(text -> {
+                    // 정책 문서 [0,1,0]과 유사도 0.6인 질문: 정확히 일치하지 않아도 하한 0.5를 통과해야 한다.
+                    if (text.equals("미개봉 반품 기간")) return new float[]{0.8f, 0.6f, 0};
                     if (text.contains("배송") || text.contains("운송")) return new float[]{1, 0, 0};
                     if (text.contains("반품") || text.contains("개봉")) return new float[]{0, 1, 0};
                     return new float[]{0, 0, 1};

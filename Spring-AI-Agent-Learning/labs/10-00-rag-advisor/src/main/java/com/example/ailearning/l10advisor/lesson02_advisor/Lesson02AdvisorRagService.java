@@ -18,7 +18,7 @@ public class Lesson02AdvisorRagService {
         var questionAnswerAdvisor = QuestionAnswerAdvisor.builder(policyVectorStore)
                 .searchRequest(SearchRequest.builder()
                         .topK(1)
-                        .similarityThreshold(0.7)
+                        .similarityThreshold(0.5)
                         .build())
                 .build();
         chatClient = builder

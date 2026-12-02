@@ -52,13 +52,15 @@ Service 전체는 아래처럼 짧게 유지합니다.<br>
 ```java
 package com.example.ailearning.l10advisor.lesson02_advisor;
 
+import org.springframework.context.annotation.Profile;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.stereotype.Service;
 
-@org.springframework.context.annotation.Profile("!indexing-only")
+@Profile("!indexing-only")
 @Service
 public class Lesson02AdvisorRagService {
     private final ChatClient chatClient;
@@ -68,7 +70,7 @@ public class Lesson02AdvisorRagService {
         var questionAnswerAdvisor = QuestionAnswerAdvisor.builder(policyVectorStore)
                 .searchRequest(SearchRequest.builder()
                         .topK(1)
-                        .similarityThreshold(0.7)
+                        .similarityThreshold(0.5)
                         .build())
                 .build();
         chatClient = builder
@@ -86,8 +88,9 @@ public class Lesson02AdvisorRagService {
 }
 ```
 
-`topK(1)`은 최대 문서 수, `similarityThreshold(0.7)`은 유사도 기준입니다.<br>
-이 수치는 실제 질문 세트로 조정합니다.
+`topK(1)`은 최대 문서 수, `similarityThreshold(0.5)`은 유사도 기준입니다.<br>
+이 수치는 실제 질문 세트로 조정합니다. 이번 반품 예제의 실제 모델 실행에서는 질문 “미개봉 상품의 반품 기간은 며칠인가요?”와 정책 원문의 유사도가 약 0.617로 측정되어, 기존 하한 0.7에서는 관련 문서가 제외됐습니다. 그래서 이 예제의 출발값을 0.5로 조정했습니다.<br>
+0.5는 한국어 검색에 공통으로 적합한 값이 아닙니다. 모델·문서·질문이 달라지면 다시 측정해야 하며, 하한을 낮추면 무관한 문서도 들어올 수 있습니다.
 
 ## 실제 실행
 
@@ -127,6 +130,69 @@ curl -sS http://127.0.0.1:8103/api/advisor-rag \
 - **실행** 로컬 테스트의 `반품_기간을_물으면_검색한_정책을_모델에_보낸다()`를 봅니다. 테스트가 위 질문을 보내 검색과 모델 호출을 실행합니다.
 - **확인** 테스트의 `messages` 검증에서 “가상 쇼핑몰 반품 정책”과 “7일”을 찾습니다. 두 문구는 검색한 정책 본문이 모델 요청에 들어갔다는 증거입니다.
 
+
+### 🔽 실제 Live 테스트의 RequestBody와 답변
+
+<details>
+<summary><strong>👉 클릭하여 정책이 포함된 요청 JSON과 답변 펼치기</strong></summary>
+
+2026-12-02에 [Lesson02AdvisorRagOpenAiLiveTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson02_advisor/Lesson02AdvisorRagOpenAiLiveTest.java)의 `실제_OpenAI로_RAG_Advisor의_답변을_받는다()`를 실제 OpenAI에 실행한 결과입니다.<br>
+아래는 `QuestionAnswerAdvisor`가 처리한 뒤 HTTP로 전송한 RequestBody입니다. JSON 구조와 값을 유지하되 `content`의 줄바꿈을 펼친 **읽기용 표시**이므로 그대로 전송할 수 있는 JSON은 아닙니다. 인증 헤더는 포함하지 않습니다.
+
+```text
+{
+  "messages": [
+    {
+      "content": "
+        미개봉 상품의 반품 기간은 며칠인가요?
+
+        Context information is below, surrounded by ---------------------
+
+        ---------------------
+        가상 쇼핑몰 반품 정책: 미개봉 상품은 수령 후 7일 이내 반품할 수 있습니다. 개봉 상품은 단순 변심 반품이 불가합니다.
+        ---------------------
+
+        Given the context and provided history information and not prior knowledge,
+        reply to the user comment. If the answer is not in the context, inform
+        the user that you can't answer the question.
+      ",
+      "role": "user"
+    }
+  ],
+  "model": "gpt-4.1-mini"
+}
+```
+
+이 요청에는 `role: user`인 메시지 하나가 있습니다. 서비스가 `.user(question)`으로 넣은 질문 뒤에 Advisor가 검색한 정책 원문과 답변 지시를 덧붙였습니다.
+
+| 요청 본문에서 볼 부분 | 의미 |
+|---|---|
+| 첫 줄의 반품 기간 질문 | 서비스가 받은 사용자 질문 |
+| 두 구분선 사이의 반품 정책 | 벡터 저장소에서 검색한 원문. 미개봉 7일과 개봉 상품 제한이 함께 전달됨 |
+| `Given the context ...` 이후 | 전달한 문맥을 근거로 답하고, 답이 없으면 알리라는 Advisor의 지시 |
+| `model` | 이 실행에서 요청한 채팅 모델 `gpt-4.1-mini`. 환경 설정에 따라 달라짐 |
+
+`QuestionAnswerAdvisor`가 기존 질문·답변 쌍을 자동으로 만들어 보내는 것은 아닙니다. 이 예제는 대화 메모리를 연결하지 않았으므로, 현재 질문과 검색 근거를 보내 새 답변을 생성합니다. 검색 전에 만들어 둔 답변을 전송한 것도 아닙니다.
+
+이 요청에 대해 모델이 반환하고 `.content()`로 읽은 답변은 다음과 같습니다.
+
+```text
+미개봉 상품의 반품 기간은 수령 후 7일 이내입니다.
+```
+
+위 JSON은 **모델에 보낸 요청**이며, 바로 위 문장은 **모델에서 받은 답변**입니다. 현재 서비스와 `/api/advisor-rag`는 답변 문자열을 반환하므로, 사용자 API 응답이 위 RequestBody JSON인 것은 아닙니다.<br>
+이번 실행에서는 검색 후보 점수가 약 0.616이었고, 하한 0.5를 통과한 정책이 Context에 포함됐습니다. 테스트는 비어 있지 않은 답변과 실제 전송 본문의 정책 원문 포함을 검사합니다. 답변 전체의 정확성은 원문과 대조해 확인해야 하며, 실제 문장·검색 점수는 실행에 따라 달라질 수 있습니다.
+
+같은 테스트를 다시 실행하려면 저장소 루트에서 다음 명령을 사용합니다. 콘솔의 `검색 후보`, `OpenAI 채팅 RequestBody`, `RAG Advisor 답변`을 함께 읽으세요. 실제 임베딩·채팅 API 사용량이 발생하며, 점수 관찰용 비교 검색 때문에 질문 임베딩 요청이 한 번 더 발생합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-00-rag-advisor:test --tests '*Lesson02AdvisorRagOpenAiLiveTest' --rerun
+```
+
+**🔼 ============================= 요청 JSON과 답변 끝**
+
+</details>
+
 ### 테스트 2. 검색 결과가 없을 때 두 구현의 모델 호출 비교하기
 
 - **질문** “우주 여행”
@@ -158,7 +224,7 @@ curl -sS http://127.0.0.1:8103/api/advisor-rag \
     --tests '*Lesson02AdvisorRagOpenAiLiveTest'
   ```
 
-- **확인** 두 콘솔 출력의 `RAG Advisor 답변`을 읽고, 모델이 안내한 기간이 수령 후 7일에서 수령 후 10일로 바뀌는지 비교합니다. Live 테스트의 통과 조건은 답변을 받는 것입니다.
+- **확인** 두 콘솔 출력의 `RAG Advisor 답변`을 읽고, 모델이 안내한 기간이 수령 후 7일에서 수령 후 10일로 바뀌는지 비교합니다. Live 테스트는 답변 수신뿐 아니라 요청 본문에 정책 원문이 포함됐는지도 검사합니다.
 - **원복** 정책 파일의 반품 기간을 7일로 되돌립니다.
 
 ### 실험 2. `topK`를 높이면 검색 결과가 늘어나는지 확인하기

@@ -128,6 +128,12 @@ class Lesson04RagLocalModelTest {
         assertThat(body.path("status").asString()).isEqualTo("ANSWERED");
         assertThat(body.path("sources").get(0).path("id").asString()).isEqualTo("return-opened");
         assertThat(messages).contains("[return-opened]", "단순 변심으로 반품할 수 없습니다", "불량", "주문과 다른 상품");
+        // 근거 ID 표기와 반환 방법은 시스템 지시로, 실제 선택 후보는 사용자 메시지로 전달한다.
+        var requestMessages = MODEL.chat().getRequests().getFirst().path("messages");
+        assertThat(requestMessages.get(0).path("role").asString()).isEqualTo("system");
+        assertThat(requestMessages.get(0).path("content").asString())
+                .contains("각 정책은 [근거 ID] 원문 형식", "대괄호 안의 값", "대괄호 없이", "이번에 제공한 정책의 근거 ID만");
+        assertThat(requestMessages.get(1).path("content").asString()).contains("[return-opened]");
         assertThat(messages).doesNotContain("[shipping]", "[delivery-schedule]", "[refund]", "[coupon]");
     }
 
