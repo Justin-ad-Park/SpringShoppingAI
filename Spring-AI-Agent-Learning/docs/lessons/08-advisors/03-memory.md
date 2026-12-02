@@ -265,6 +265,42 @@ Spring AI 2.1.0가 제공하는 `MessageChatMemoryAdvisor`는 모델 호출 전�
 저장 기능을 `MessageChatMemoryAdvisor`에 맡기면 저장 시점도 그 클래스의 구현을 따릅니다.<br>
 07단원의 성공 후 저장 정책까지 그대로 유지되는 것은 아닙니다.
 
+## 🔽 네 메모리 Advisor 비교
+
+<details>
+<summary><strong>👉 클릭하여 허브티 예시로 실행 시점과 저장 내용 비교 펼치기</strong></summary>
+
+고객이 **“허브티 가격이 얼마예요?”**라고 묻습니다.<br>
+서비스는 `ChatClient`에 이 질문을 한 번 보냅니다.<br>
+모델은 가격 조회 도구를 요청할 때 한 번, 조회 결과를 바탕으로 답변을 만들 때 한 번, 총 두 번 호출됩니다.
+
+1. **첫 번째 모델 호출**에서 모델이 허브티 가격 조회를 요청합니다. `ToolCallingAdvisor`가 도구를 실행해 `12,000원`이라는 결과를 받습니다.
+2. **두 번째 모델 호출**에는 그 도구 결과도 들어갑니다. 모델이 “허브티는 12,000원입니다.”라고 답하면 고객 요청이 끝납니다.
+
+고객이 질문을 보내고 최종 답변을 받을 때까지가 **대화 한 차례**입니다.<br>
+세션 방식에서는 `SessionAdvisors`로 두 Advisor를 함께 등록합니다.<br>
+`SessionTurnAdvisor`는 세션을 찾거나 만들어 대화 한 차례를 관리합니다.<br>
+`SessionMemoryAdvisor`는 이전 대화를 모델에 넣고 이번 요청의 메시지를 저장합니다. [Spring AI 세션 Advisor API](https://docs.spring.io/spring-ai/docs/current/api/org/springframework/ai/session/advisor/SessionAdvisors.html)
+
+아래 표는 Spring AI 2.1.0에서 이 요청이 정상 완료된 경우를 비교합니다.<br>
+‘마지막 모델 응답 후’는 모델이 최종 답변을 만든 뒤부터 `ChatClient`가 서비스에 그 답변을 돌려주기 전까지입니다.
+
+| Advisor | 실행 시점 | 모델에 전달하는 이전 대화 | 이번 요청에서 저장하는 메시지 |
+|---|---|---|---|
+| `SessionTurnAdvisor` | 기본 `order`에서 첫 모델 호출 전과 마지막 모델 응답 후 | — | — |
+| `SessionMemoryAdvisor` | 기본 `order`에서 **각 모델 호출 전과 응답 후** | 세션의 이전 대화를 메시지로 추가합니다. | 세션에 **고객 질문, 도구 호출 요청, 도구 실행 결과, 최종 답변**을 저장합니다. |
+| `MessageChatMemoryAdvisor` | **기본 `order`** · 첫 모델 호출 전과 마지막 모델 응답 후<br>**`ToolCallingAdvisor.DEFAULT_ORDER + 100`** · 각 모델 호출 전과 응답 후 | 두 설정 모두 `ChatMemory`에서 읽은 이전 대화를 메시지로 추가합니다. | **기본 `order`** · 고객 질문과 최종 답변<br>**`ToolCallingAdvisor.DEFAULT_ORDER + 100`** · 고객 질문, 도구 호출 요청, 도구 실행 결과, 최종 답변 |
+| `VectorStoreChatMemoryAdvisor` | 기본 `order`에서 첫 모델 호출 전과 마지막 모델 응답 후 | 기본 `order`에서는 첫 모델 호출 전에 같은 대화 ID의 과거 대화 중 현재 질문과 비슷한 내용을 한 번 검색합니다.<br>검색한 내용은 시스템 메시지에 텍스트로 추가합니다. | 벡터 저장소에 **고객 질문과 최종 답변**을 텍스트로 저장합니다. |
+
+허브티 예시에서 `MessageChatMemoryAdvisor`를 기본 순서로 두면 `before()`와 `after()`가 각각 한 번 실행됩니다.<br>
+`order`를 `ToolCallingAdvisor.DEFAULT_ORDER + 100`으로 높이면 첫 번째와 두 번째 모델 호출에서 각각 `before()`와 `after()`가 실행됩니다. [08-8 비교 실습](08-memory-advisor-order.md)
+
+벡터 저장소 방식의 검색 조건과 저장 시점은 [Spring AI 2.1.0의 VectorStoreChatMemoryAdvisor 소스](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-vector-store-advisor/src/main/java/org/springframework/ai/chat/client/advisor/vectorstore/VectorStoreChatMemoryAdvisor.java)에서 확인할 수 있습니다.
+
+**🔼 ============================= 메모리 Advisor 비교 끝**
+
+</details>
+
 ## 확인 질문
 
 1. 메모리 Advisor를 등록한 뒤에도 이전 메시지 조립과 저장을 서비스에서 다시 수행해야 하나요?

@@ -112,15 +112,20 @@ Advisor를 누가 구현했는지와 어느 요청에 적용할지는 따로 선
 | 용도 | 클래스 | 하는 일 | 샘플 위치 |
 |---|---|---|---|
 | 로깅 | [`SimpleLoggerAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/SimpleLoggerAdvisor.java) | 요청과 정상 응답을 DEBUG 로그로 출력 | [08-1](08-advisors/01-built-in.md) |
+| 대화 메모리 | [`SessionTurnAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-session-advisor/src/main/java/org/springframework/ai/session/advisor/SessionTurnAdvisor.java) | 대화 세션을 찾거나 만들고, `ChatClient` 요청 한 번을 대화의 한 차례로 관리 |  |
+| 대화 메모리 | [`SessionMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-session-advisor/src/main/java/org/springframework/ai/session/advisor/SessionMemoryAdvisor.java) | 모델을 호출할 때 이전 대화를 모델 입력에 넣고 새 메시지를 세션에 저장 |  |
 | 대화 메모리 | [`MessageChatMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/MessageChatMemoryAdvisor.java) | 이전 대화를 메시지 목록으로 모델 입력에 넣고 현재 대화를 저장 | [08-3](08-advisors/03-memory.md) |
 | 대화 메모리 | [`VectorStoreChatMemoryAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-vector-store-advisor/src/main/java/org/springframework/ai/chat/client/advisor/vectorstore/VectorStoreChatMemoryAdvisor.java) | 벡터 저장소에서 관련 대화를 검색해 시스템 메시지에 넣고 대화를 저장 |  |
 | 검색 기반 답변(RAG) | [`QuestionAnswerAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-vector-store-advisor/src/main/java/org/springframework/ai/chat/client/advisor/vectorstore/QuestionAnswerAdvisor.java) | 벡터 저장소에서 질문과 관련된 문서를 검색해 모델 입력에 추가 | [10-2](10-rag/02-standard-advisor.md) |
-| 검색 기반 답변(RAG) | [`RetrievalAugmentationAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java) | 질문 변환·문서 검색·문맥 구성 등 여러 검색 단계를 조합해 답변 생성을 지원 |  |
+| 검색 기반 답변(RAG) | [`RetrievalAugmentationAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java) | 질문 변환·문서 검색·문맥 구성 등 여러 검색 단계를 조합해 답변 생성을 지원 | [10-08](10-rag/08-modular-rag.md) |
 | 도구 호출 | [`ToolCallingAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/ToolCallingAdvisor.java) | 모델이 요청한 도구를 실행하고 결과를 모델에 다시 보내는 반복 호출을 처리 | [08-6](08-advisors/06-tool-loop.md) |
 | 도구 탐색 | [`ToolSearchToolCallingAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/advisors/spring-ai-tool-search-advisor/src/main/java/org/springframework/ai/chat/client/advisor/toolsearch/ToolSearchToolCallingAdvisor.java) | 많은 도구 중 필요한 도구를 검색하고 그 정의를 모델에 순차적으로 제공하며 실행 |  |
 | 입력 차단 | [`SafeGuardAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/SafeGuardAdvisor.java) | 사용자 입력에 설정한 금칙어가 있으면 모델 호출을 차단하고 정해진 응답을 반환. 단순 단어 검사이므로 종합적인 유해성 판정 기능은 아님 |  |
 | 구조화 응답 검증 | [`StructuredOutputValidationAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/StructuredOutputValidationAdvisor.java) | 모델의 JSON 응답을 스키마로 검사하고 실패하면 오류를 알려 정해진 횟수 안에서 재요청. 스트리밍 응답은 지원하지 않음 |  |
 | 응답 캐시 | [`SemanticCacheAdvisor`](https://github.com/spring-projects/spring-ai/blob/v2.1.0/vector-stores/spring-ai-redis-semantic-cache/src/main/java/org/springframework/ai/chat/cache/semantic/SemanticCacheAdvisor.java) | 의미가 비슷한 질문의 캐시된 답변을 찾으면 재사용하고, 없으면 모델을 호출해 답변을 캐시에 저장 |  |
+
+`MessageChatMemoryAdvisor`는 Spring AI 2.1.0에서 사용 중단 예정으로 표시되었으며, 3.0.0에서 제거될 예정입니다.<br>
+새 코드에서는 `SessionAdvisors`로 `SessionTurnAdvisor`와 `SessionMemoryAdvisor`를 함께 구성할 수 있습니다. [Spring AI 공식 Advisor 안내](https://docs.spring.io/spring-ai/reference/api/advisors.html)
 
 Spring AI가 제공한다는 것은 라이브러리에 해당 기능을 구현한 클래스가 있다는 뜻입니다.<br>
 모두가 08단원 모듈에 포함되거나 자동으로 활성화되는 것은 아닙니다.<br>
