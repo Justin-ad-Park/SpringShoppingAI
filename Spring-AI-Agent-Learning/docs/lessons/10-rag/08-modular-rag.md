@@ -401,6 +401,70 @@ OpenAI와 Jev의 HTTP 응답은 고정하고, Advisor, 벡터 저장소, 문서 
 `policyContext`에는 **답변 모델의 입력에 사용한 정책의 ID와 파일 경로**가 들어갑니다.<br>
 답변이 문서를 실제 인용했는지, 모든 내용이 정책과 일치하는지는 답변과 원문을 서로 비교해 확인합니다.
 
+## 선택 실습. 검색 중간 결과를 콘솔에서 보기
+
+고객이 “제가 직접 주문한 미개봉 상품입니다. 받은 날부터 며칠 안에 반품을 신청할 수 있고, 주문 내역에서 어떤 메뉴를 눌러야 하나요?”라고 묻습니다.<br>
+질문이 검색 문장으로 바뀌는 순간부터 최종 답변을 받는 순간까지 콘솔에서 확인합니다.<br>
+[단계별 출력 서비스](../../../labs/10-08-modular-rag/src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagServiceForTrace.java)는 각 단계의 Spring AI 객체를 호출하고, 받은 결과를 출력한 뒤 다음 단계로 넘깁니다.<br>
+로컬 테스트와 Live 테스트는 이 서비스를 주입받아 기본 실습과 같은 방식으로 `answer(질문)`을 호출합니다.
+
+| 후보 정책 | 담고 있는 정보 |
+|---|---|
+| [`return-index`](../../../labs/10-08-modular-rag/src/main/resources/policies/trace/return-index.md) | 반품 기간과 신청 메뉴를 어디에서 읽을 수 있는지 알려 주는 목차 |
+| [`return-guide`](../../../labs/10-08-modular-rag/src/main/resources/policies/trace/return-guide.md) | 14일이라는 반품 기한과 온라인 주문 내역에서 신청할 수 있다는 안내 |
+| [`return-sealed`](../../../labs/10-08-modular-rag/src/main/resources/policies/trace/return-sealed.md) | 반품 기한과 정확한 메뉴 이름인 ‘반품 접수’가 모두 있는 정책 |
+
+출력 실습은 유사도 점수로 후보를 미리 걸러 내지 않고 검색 문장마다 최대 세 건을 가져옵니다.<br>
+세 문서는 모두 미개봉 반품을 다루므로 벡터 검색에 함께 나타날 수 있습니다. Jev의 선별 단계에서는 질문에 답할 정보가 있는지를 보고, 재정렬 단계에서는 남은 문서 가운데 질문에 더 구체적으로 답하는 정책을 먼저 놓습니다.
+
+예를 들어 생성자는 `withSearchOutput(policyRetriever)`가 만든 람다를 `.documentRetriever(...)`에 등록합니다.<br>
+실제 요청에서 Spring AI가 검색 문장을 넘기면, 람다가 검색기를 호출해 찾은 정책의 ID를 출력하고 문서 목록을 반환합니다.
+
+```java
+private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetriever) {
+    return question -> {
+        List<Document> foundPolicies = policyRetriever.retrieve(question);
+        System.out.printf("[3. 벡터 검색] %s → %s%n", question.text(), policyIds(foundPolicies));
+        return foundPolicies;
+    };
+}
+```
+
+[로컬 테스트](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceLocalModelTest.java)는 채팅·임베딩 응답과 문서 판정값을 고정합니다.<br>
+벡터 검색, 중복 제거, 선별, 재정렬은 실제 Spring AI 코드가 처리합니다. 저장소 루트에서 아래 명령을 실행하면 API 키 없이 결과를 볼 수 있습니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-08-modular-rag:test --tests '*Lesson08ModularRagTraceLocalModelTest'
+```
+
+| 콘솔 표시 | 확인할 내용 |
+|---|---|
+| `[1. 재작성]`, `[2. 검색 표현]` | 재작성한 문장과 검색에 사용할 문장 세 개 |
+| `[3. 벡터 검색]`, `[4. 결과 병합]` | 문장마다 찾은 정책 ID와, 중복을 제거한 후보 목록. 검색은 병렬로 실행되므로 3번 줄 세 개의 순서는 달라질 수 있습니다. |
+| `[5. 선별]` | 답에 필요한 기한이나 메뉴 이름이 없는 `return-index`가 빠집니다. |
+| `[6. 재정렬]` | 점수를 `return-sealed=0.98`, `return-guide=0.75` 순으로 표시합니다. 두 점수를 보여 준 뒤 가장 높은 한 건을 선택합니다. |
+| `[7. 전달할 정책 원문]`, `[8. 최종 답변]` | 선택된 `return-sealed`의 원문과 “수령 후 14일 이내에 ‘반품 접수’ 메뉴에서 신청”이라는 답변 |
+
+### 실제 OpenAI와 Jev로 같은 질문 확인하기
+
+[Live 테스트](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceOpenAiJevLiveTest.java)는 위와 같은 미개봉 반품 질문과 정책을 사용합니다.<br>
+[실습 README](../../../labs/10-08-modular-rag/README.md#직접-실행)에 나온 루트 `.env` 설정이 필요하며, 실행하면 OpenAI와 Jev API 사용량이 발생합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-08-modular-rag:test --tests '*Lesson08ModularRagTraceOpenAiJevLiveTest'
+```
+
+콘솔에서는 실제 임베딩으로 찾은 문서, Jev가 선별한 문서와 재정렬 점수, 선택한 정책 원문을 순서대로 확인합니다.<br>
+테스트는 세 문서가 검색되고 목차가 제외된 뒤 두 문서가 점수순으로 표시되는지 확인합니다.<br>
+마지막으로 `return-sealed` 한 건이 선택되고 답변에 ‘14일’과 ‘반품 접수’ 메뉴가 들어가는지 확인합니다.
+
+> [!TIP]
+> **[💡 참고] SimpleLoggerAdvisor가 보여 주는 범위**
+>
+> `SimpleLoggerAdvisor`는 자신이 연결된 `ChatClient`의 요청과 응답을 로그에 남깁니다.<br>
+> 예를 들어 기본 `order`가 `0`인 RAG Advisor 뒤에 로거를 `order(1)`로 배치하면 정책 본문이 붙은 최종 모델 요청과 응답을 볼 수 있습니다.<br>
+> 도구 호출 반복 안의 로거는 각 모델 요청과 응답을 보여 줍니다. 문서 검색·병합·선별·재정렬은 RAG Advisor의 `before()` 안에서 실행되므로, 위 실습처럼 각 단계의 반환값을 출력하면 중간 목록도 확인할 수 있습니다. [SimpleLoggerAdvisor 소스](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/SimpleLoggerAdvisor.java) · [RAG Advisor 소스](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java)
+
 ## 직접 실행. 미개봉 반품 기간 묻기
 
 [실습 README](../../../labs/10-08-modular-rag/README.md)에 따라 루트 `.env`의 OpenAI 및 TypeSafe 설정을 준비합니다.<br>
