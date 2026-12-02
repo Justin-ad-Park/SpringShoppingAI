@@ -27,8 +27,9 @@ OPENAI_EMBEDDING_MODEL=<사용 가능한 임베딩 모델 ID>
 | 실행 모듈 | 루트 .env에서 사용하는 값 |
 |---|---|
 | `02-00-first-chat`, `02-05-model-timeout-retry`, `04`~`08`(05 보충 모듈 포함), `11-00-mcp-workflow-agent`, `12-02-model-evaluation`, `12-04-observability` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
-| `09-00-embeddings-search` | `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL` — 채팅 모델은 사용하지 않음 |
-| `10-03-custom-rag`, `10-00-rag-advisor`, `12-00-evaluation`, `13-00-shopping-agent`, `13-08-limited-agent` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` |
+| `09-00-embeddings-search`, `10-07-policy-reload` | `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL` — 채팅 모델은 사용하지 않음 |
+| `10-03-custom-rag`, `10-00-rag-advisor`, `10-06-follow-up-rag`, `12-00-evaluation`, `13-00-shopping-agent`, `13-08-limited-agent` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` |
+| `10-08-modular-rag` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, `TYPESAFE_API_KEY`. `TYPESAFE_DEFAULT_MODEL`은 선택 |
 | `02-04-multiple-models` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` |
 
 `13-05-intent-classification`과 `13-06-intent-quality-evaluation`은 13단원 선택 보충입니다.<br>
@@ -126,6 +127,14 @@ Live 테스트를 제공하는 모듈은 README에 실행 조건과 클래스명
 
 Live의 문장은 실행마다 달라질 수 있습니다.<br>
 실제 도구 선택·검색 품질·평가 결과는 출력으로 확인하며, 고정 응답 테스트의 결과와 구분합니다.
+
+## 10단원 선택 RAG 실습
+
+| 교재 | 실행 안내 | 기본 포트 |
+|---|---|---|
+| [10-06 후속 질문 검색](lessons/10-rag/06-follow-up-search.md) | [10-06-follow-up-rag](../labs/10-06-follow-up-rag/README.md) | 8126 |
+| [10-07 정책 갱신](lessons/10-rag/07-policy-reload.md) | [10-07-policy-reload](../labs/10-07-policy-reload/README.md) | 8127 |
+| [10-08 모듈형 RAG](lessons/10-rag/08-modular-rag.md) | [10-08-modular-rag](../labs/10-08-modular-rag/README.md) | 8128 |
 
 ## 11단원 MCP 실습
 

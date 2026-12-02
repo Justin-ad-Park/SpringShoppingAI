@@ -1,7 +1,6 @@
-package com.example.ailearning.l10rag.lesson07_followup;
+package com.example.ailearning.l10followup.lesson06_followup;
 
 import com.example.ailearning.testsupport.output.TestNamePrinter;
-import java.util.List;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -10,8 +9,8 @@ import static org.assertj.core.api.Assertions.*;
 /** 실제 OpenAI를 사용한다. 저장소 루트 .env가 필요하며 API 사용량이 발생한다. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
         properties = "spring.ai.openai.timeout=30s")
-class Lesson07FollowUpRagOpenAiLiveTest {
-    @Autowired Lesson07FollowUpRagService service;
+class Lesson06FollowUpRagOpenAiLiveTest {
+    @Autowired Lesson06FollowUpRagService service;
 
     @BeforeEach
     void 테스트_이름_출력(TestInfo testInfo) { TestNamePrinter.printTestName(testInfo); }

@@ -1,0 +1,22 @@
+server:
+  address: 127.0.0.1
+  port: ${LEARNING_PORT:8126}
+
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+  application:
+    name: follow-up-rag
+  ai:
+    openai:
+      base-url: https://api.openai.com/v1
+      api-key: ${OPENAI_API_KEY}
+      timeout: 5s
+      chat:
+        max-retries: 0
+        options:
+          model: ${OPENAI_MODEL}
+      embedding:
+        max-retries: 0
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL}

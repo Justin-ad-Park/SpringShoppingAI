@@ -1,4 +1,4 @@
-package com.example.ailearning.l10rag.lesson07_followup;
+package com.example.ailearning.l10followup.lesson06_followup;
 
 import com.example.ailearning.testsupport.model.OpenAiStubServer;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
@@ -9,12 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import java.util.List;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = "spring.config.import=")
-class Lesson07FollowUpRagLocalModelTest {
+class Lesson06FollowUpRagLocalModelTest {
     static final OpenAiStubServer MODEL = createModelServer();
-    @Autowired Lesson07FollowUpRagService service;
+    @Autowired Lesson06FollowUpRagService service;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {

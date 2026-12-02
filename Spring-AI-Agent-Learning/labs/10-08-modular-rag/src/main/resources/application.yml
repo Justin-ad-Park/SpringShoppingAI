@@ -1,0 +1,32 @@
+server:
+  address: 127.0.0.1
+  port: ${LEARNING_PORT:8128}
+
+spring:
+  application:
+    name: modular-shopping-rag
+  config:
+    import: "optional:file:.env[.properties]"
+  ai:
+    model:
+      decision: systemone
+    openai:
+      base-url: https://api.openai.com/v1
+      api-key: ${OPENAI_API_KEY}
+      timeout: 15s
+      chat:
+        max-retries: 0
+        options:
+          model: ${OPENAI_MODEL}
+      embedding:
+        max-retries: 0
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL}
+    systemone:
+      base-url: https://api.typesafe.ai
+      api-key: ${TYPESAFE_API_KEY}
+      timeout: 10s
+      retry:
+        max-retries: 0
+      decision:
+        model: ${TYPESAFE_DEFAULT_MODEL:jev-latest}

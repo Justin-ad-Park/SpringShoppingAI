@@ -29,7 +29,9 @@ Java로 Spring 애플리케이션을 만들어 본 개발자를 위한 실습서
 
 ### 품질과 운영 판단
 
-7단원 뒤 [모델로 답변 평가하기](lessons/12-evaluation/02-model-judge.md), [토큰 사용량](lessons/12-evaluation/03-usage.md), [Actuator](lessons/12-evaluation/04-actuator.md), [모델 호출 실패 분류](lessons/12-evaluation/05-failures.md)를 읽습니다. 운영 단계의 [RAG](lessons/10-rag/06-production-rag.md), [평가](lessons/12-evaluation/06-production-evaluation.md), [상담 서비스의 경계](lessons/13-shopping-agent/07-production-agent.md), [상담 실행 제한과 추적](lessons/13-shopping-agent/08-execution-limits.md)은 각각 어떤 동작을 운영에서 추가로 확인할지 다룹니다.
+정책을 근거로 답하는 기본 흐름을 익힌 뒤 [후속 질문 재작성](lessons/10-rag/06-follow-up-search.md), [변경된 정책 적재](lessons/10-rag/07-policy-reload.md), [모듈형 RAG로 근거 선별하기](lessons/10-rag/08-modular-rag.md)를 실습합니다.
+
+7단원 뒤 [모델로 답변 평가하기](lessons/12-evaluation/02-model-judge.md), [토큰 사용량](lessons/12-evaluation/03-usage.md), [Actuator](lessons/12-evaluation/04-actuator.md), [모델 호출 실패 분류](lessons/12-evaluation/05-failures.md)를 읽습니다. 운영 단계의 [평가](lessons/12-evaluation/06-production-evaluation.md), [상담 서비스의 경계](lessons/13-shopping-agent/07-production-agent.md), [상담 실행 제한과 추적](lessons/13-shopping-agent/08-execution-limits.md)은 각각 어떤 동작을 운영에서 추가로 확인할지 다룹니다.
 
 ### 모델의 판단을 별도 기능으로 만들기
 
@@ -40,7 +42,7 @@ Java로 Spring 애플리케이션을 만들어 본 개발자를 위한 실습서
 - 첫 호출을 해 본 뒤 [여러 모델 연결](lessons/02-first-call/04-multiple-models.md), [타임아웃과 재시도](lessons/02-first-call/05-model-timeout-retry.md), [Spring AI 선택 기준](lessons/00-llm-and-spring-ai/02-WhySpringAI.md), [LangChain과의 비교](lessons/00-llm-and-spring-ai/01-SpringAIvsLangChain.md)
 - 도구 호출을 해 본 뒤 [실제 도구 호출 기록](lessons/05-tool-calling/04-spy-and-inorder.md), [도구 반복 상한](lessons/05-tool-calling/05-tool-call-limits.md)
 - 대화 메시지를 넘겨 본 뒤 [메시지 창의 동작](lessons/07-add1-메지시_추가개념.md), [JDBC 저장](lessons/07-chat-memory/02-jdbcRepository.md), [Redis와 인메모리 선택](lessons/07-chat-memory/03-RepositorySelection.md), [요청마다 저장소 선택](../labs/07-07-runtime-memory/README.md), [대화 저장 설계](lessons/07-chat-memory/06-production-memory.md)
-- 관련 정책을 찾아 본 뒤 [DJL 로컬 임베딩](lessons/09-01-djl-embeddings.md), [후속 질문의 검색어 보완](lessons/10-rag/07-follow-up-search.md)
+- 관련 정책을 찾아 본 뒤 [DJL 로컬 임베딩](lessons/09-01-djl-embeddings.md)
 
 ## 주제로 찾아보기
 

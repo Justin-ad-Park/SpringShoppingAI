@@ -206,4 +206,4 @@ curl -sS http://127.0.0.1:8100/api/rag \
 보충: [공식 RAG](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html).<br>
 10-1·2의 제공 기능과 비교하면 이 구현이 추가한 책임은 빈 검색 시 생성 생략과 출처 ID 검증입니다.
 
-[이전](04-custom-generation.md) · [다음: 운영 설계](06-production-rag.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)
+[이전](04-custom-generation.md) · [다음: 후속 질문 검색](06-follow-up-search.md) · [단원 목차](../10-rag.md) · [학습 방법](../../learning-guide.md)

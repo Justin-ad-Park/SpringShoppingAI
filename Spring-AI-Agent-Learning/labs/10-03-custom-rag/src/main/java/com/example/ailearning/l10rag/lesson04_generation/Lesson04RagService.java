@@ -26,7 +26,7 @@ public class Lesson04RagService {
         return answerWithSearchQuestion(question, question);
     }
 
-    /** 10-7 선택 실습: 검색에는 풀어 쓴 질문을, 답변 생성에는 고객의 원래 질문을 사용한다. */
+    /** 10-6 선택 실습: 검색에는 풀어 쓴 질문을, 답변 생성에는 고객의 원래 질문을 사용한다. */
     public Reply answerWithSearchQuestion(String customerQuestion, String searchQuestion) {
         List<PolicySearchResult> retrievedPolicies = policySearch.searchPolicies(searchQuestion);
         if (retrievedPolicies.isEmpty()) {

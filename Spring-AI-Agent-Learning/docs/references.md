@@ -72,7 +72,8 @@ Spring Academy의 [Observability Lab](https://spring.academy/courses/spring-ai-i
 유료 강의 본문이나 확인하지 못한 영상 내용을 추정해서 보강하지 않습니다.
 
 단원별 기본 API는 공식 레퍼런스와 실제 2.1.0 소스를 기준으로 합니다.<br>
-새 선택 보충은 [07-6](lessons/07-chat-memory/06-production-memory.md) · [10-6](lessons/10-rag/06-production-rag.md) · [11-7](lessons/11-mcp-workflow-agent/07-production-mcp.md) · [12-6](lessons/12-evaluation/06-production-evaluation.md) · [13-7](lessons/13-shopping-agent/07-production-agent.md)이며 실행 모듈을 추가한 것은 아닙니다.
+운영 설계 보충은 [07-6](lessons/07-chat-memory/06-production-memory.md) · [11-7](lessons/11-mcp-workflow-agent/07-production-mcp.md) · [12-6](lessons/12-evaluation/06-production-evaluation.md) · [13-7](lessons/13-shopping-agent/07-production-agent.md)에서 읽을 수 있습니다.<br>
+[10-8](lessons/10-rag/08-modular-rag.md)은 [Spring Blog의 Modular RAG와 Jev 예제](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/)를 쇼핑 반품 정책에 적용한 독립 실습입니다.
 
 ## 버전과 자료를 읽는 기준
 

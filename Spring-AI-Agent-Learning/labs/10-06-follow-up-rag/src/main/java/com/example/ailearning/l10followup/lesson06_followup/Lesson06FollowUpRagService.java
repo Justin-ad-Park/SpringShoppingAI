@@ -1,19 +1,19 @@
-package com.example.ailearning.l10rag.lesson07_followup;
+package com.example.ailearning.l10followup.lesson06_followup;
 
-import com.example.ailearning.l10rag.lesson04_generation.Lesson04RagService;
+import com.example.ailearning.l10followup.policy.PolicyAnswerService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 /** 이전 대화 한 쌍을 참고해 후속 질문을 독립적인 검색 질문으로 바꾼다. */
 @Service
-public class Lesson07FollowUpRagService {
+public class Lesson06FollowUpRagService {
     public record SearchQuestion(String question) {}
-    public record Reply(String searchQuestion, Lesson04RagService.Reply answer) {}
+    public record Reply(String searchQuestion, PolicyAnswerService.Reply answer) {}
 
     private final ChatClient chatClient;
-    private final Lesson04RagService ragService;
+    private final PolicyAnswerService ragService;
 
-    public Lesson07FollowUpRagService(ChatClient.Builder builder, Lesson04RagService ragService) {
+    public Lesson06FollowUpRagService(ChatClient.Builder builder, PolicyAnswerService ragService) {
         this.chatClient = builder.build();
         this.ragService = ragService;
     }

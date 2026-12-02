@@ -1,6 +1,10 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.8`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.9`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.9 — 2026-12-02
+
+- 벡터 임베딩을 쓰는 실습의 대표 경로를 최초 검증 때 실제 모델로 한 번 실행하고, 이후에는 실제 결과를 다시 확인해야 할 변경이나 요청이 있을 때 Live를 선택합니다.
 
 ## 0.3.8 — 2026-12-01
 

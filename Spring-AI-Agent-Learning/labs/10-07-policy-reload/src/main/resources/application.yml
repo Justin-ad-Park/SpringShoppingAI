@@ -1,0 +1,20 @@
+server:
+  address: 127.0.0.1
+  port: ${LEARNING_PORT:8127}
+
+spring:
+  application:
+    name: policy-reload
+  config:
+    import: "optional:file:.env[.properties]"
+  ai:
+    model:
+      chat: none
+    openai:
+      base-url: https://api.openai.com/v1
+      api-key: ${OPENAI_API_KEY}
+      timeout: 5s
+      embedding:
+        max-retries: 0
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL}

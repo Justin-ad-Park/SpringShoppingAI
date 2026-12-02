@@ -280,7 +280,7 @@ public Reply answerWithSearchQuestion(String customerQuestion, String searchQues
 검색 결과가 없어도 질문을 벡터로 바꾸는 임베딩 호출은 검색 단계에서 이미 일어났습니다. 이 분기에서는 채팅 모델 호출만 생략됩니다.
 
 이 예제의 `answer(question)`는 같은 질문을 검색과 답변 생성에 사용합니다.<br>
-두 질문을 따로 넘기는 방식은 [10-7 선택 실습](07-follow-up-search.md)에서 살펴봅니다.
+두 질문을 따로 넘기는 방식은 [10-6 후속 질문 실습](06-follow-up-search.md)에서 살펴봅니다.
 
 다음 그림은 이 예제에서 검색 결과가 있을 때와 없을 때의 흐름을 보여 줍니다.
 

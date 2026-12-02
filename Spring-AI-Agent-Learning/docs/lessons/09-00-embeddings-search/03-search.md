@@ -178,7 +178,8 @@ threshold 숫자는 실제 질문 세트로 조정해야 하며, 이 예제의 0
 > 문서가 바뀌거나 폐기되면 오래된 내용이 계속 검색되지 않도록 검색 자료를 갱신합니다.
 
 검색한 정책을 답변에 사용하는 단계는 [10단원](../10-rag.md)입니다.<br>
-실제 문서의 갱신·접근 범위와 실패 위치의 구분은 [10-6](../10-rag/06-production-rag.md)에서 이어서 읽습니다.<br>
+문서의 변경을 검색에 반영하는 방법은 [10-7의 정책 갱신](../10-rag/07-policy-reload.md)에서 실습합니다.<br>
+검색한 후보 중 답에 필요한 문서를 고르는 방법은 [10-8의 모듈형 RAG](../10-rag/08-modular-rag.md)에서 다룹니다.<br>
 참고: [Spring AI Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html).
 
 ## 확인 질문
