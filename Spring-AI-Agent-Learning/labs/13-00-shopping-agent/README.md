@@ -1,7 +1,5 @@
 # 13 기본 쇼핑 상담
 
-교재에서 읽을 곳 · [8단원 · 쇼핑 상담 검증](../../docs/book/08-complete-counsel.md)
-
 [교재](../../docs/lessons/13-shopping-agent.md)의 13-1~4를 실행합니다.<br>
 일반 ChatClient로 의도 추출 → 도구 선택 → 실제 조회 결과 검증 → 대화 저장을 연결합니다.
 

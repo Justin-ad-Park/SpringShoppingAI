@@ -109,11 +109,11 @@ Choice·Score·Noul은 같은 키와 모델을 사용합니다.<br>
 
 ## 소주제와 실행 코드
 
-| 순서 | 소주제 | 완료 기준 |
+| 번호 | 부주제 | 완료 기준 |
 |---|---|---|
-| 1 | [Choice: 쇼핑 의도 분류](14-jev/01-choice-intent.md) | 모델의 선택 결과와 서비스가 다시 확인할 조건을 구분합니다. |
-| 2 | [Score: 상담 우선순위](14-jev/02-score-priority.md) | 모델의 점수·확실성 정보와 Java의 상담 우선순위 기준을 구분합니다. |
-| 3 | [Noul: 상담원 연결 요청](14-jev/03-noul-human-support.md) | 참일 가능성과 서비스가 확인 질문을 보내는 판단 기준을 구분합니다. |
+| 14-1 | [Choice: 쇼핑 의도 분류](14-jev/01-choice-intent.md) | 모델의 선택 결과와 서비스가 다시 확인할 조건을 구분합니다. |
+| 14-2 | [Score: 상담 우선순위](14-jev/02-score-priority.md) | 모델의 점수·확실성 정보와 Java의 상담 우선순위 기준을 구분합니다. |
+| 14-3 | [Noul: 상담원 연결 요청](14-jev/03-noul-human-support.md) | 참일 가능성과 서비스가 확인 질문을 보내는 판단 기준을 구분합니다. |
 
 세 수업은 [14-00-jev-decisions](../../labs/14-00-jev-decisions/README.md)를 공유합니다.<br>
 시작 클래스·Controller·세 Service·정책·설정·테스트를 포함하며 다른 단원의 운영 코드를 import하지 않습니다.

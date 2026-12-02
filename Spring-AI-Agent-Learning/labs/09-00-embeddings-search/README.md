@@ -1,6 +1,6 @@
 # 실습 09: 임베딩과 검색
 
-교재에서 읽을 곳 · [6단원 · 정책 검색](../../docs/book/06-policy-search.md)
+교재에서 읽을 곳 · [09단원 임베딩과 검색](../../docs/lessons/09-00-embeddings-search.md)
 
 ## 소수업과 실행 코드
 

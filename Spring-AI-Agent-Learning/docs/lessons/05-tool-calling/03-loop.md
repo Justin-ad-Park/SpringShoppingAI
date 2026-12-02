@@ -4,7 +4,7 @@
 
 “15000원 이하 음료 찾아줘” 한 건에서 첫 모델 응답은 상품 검색 도구를 요청합니다. Java가 조회를 끝내면 다음 모델 요청에 조회 결과와 호출 ID가 함께 들어갑니다.
 
-상세 설명 · [3단원 본문](../../book/03-product-tools.md)
+상위 단원 · [05. Tool Calling: 모델이 요청하고 Java가 실행한다](../05-tool-calling.md)
 
 **실행 코드·설정·테스트:** [labs/05-00-tool-calling](../../../labs/05-00-tool-calling/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

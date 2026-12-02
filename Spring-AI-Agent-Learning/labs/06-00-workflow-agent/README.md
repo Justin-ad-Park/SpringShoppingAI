@@ -1,7 +1,5 @@
 # 06 Workflow·Agent·Hybrid 방식
 
-교재에서 읽을 곳 · [4단원 · Workflow와 Agent](../../docs/book/04-workflow-and-agent.md)
-
 [06단원 교육 문서](../../docs/lessons/06-workflow-agent.md)를 따라 같은 쇼핑 요청의 처리 방식을 비교합니다.<br>
 기본 모듈은 직접 만든 횟수 계수·시간 제한·스레드 실행 코드를 사용하지 않습니다.<br>
 금액·카테고리 검증과 결과 없음 처리는 업무 요구사항으로 유지합니다.

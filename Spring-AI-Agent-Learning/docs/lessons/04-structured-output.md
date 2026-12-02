@@ -4,8 +4,6 @@
 
 “15000원 이하 음료 추천”을 보내면 카테고리와 상한을 Java record로 받을 수 있습니다. 질문이 비었을 때, 모델 응답이 JSON으로 변환되지 않을 때, 변환한 값이 규칙을 어겼을 때를 각각 재현합니다.
 
-상세 설명 · [2단원 본문](../book/02-messages-and-values.md)
-
 ## 개념 먼저 이해하기
 
 고객이 “1만 5천 원 이하 음료를 찾아줘”라고 말했습니다.<br>
@@ -273,13 +271,13 @@ MODEL
 아래 문서는 실패 원인을 더 자세히 확인할 때 읽습니다.
 
 먼저 **입력 검사 → 모델 응답 변환 → 변환된 값 검사** 중 어느 단계에서 실패했는지 구분합니다.<br>
-웹 서버와 Controller의 역할이 낯설면 [0. 웹 요청의 기본 흐름](04-structured-output/00-web-request-basics.md)을 먼저 읽으세요.
+웹 서버와 Controller의 역할이 낯설면 [04-0. 웹 요청의 기본 흐름](04-structured-output/00-web-request-basics.md)을 먼저 읽으세요.
 
 | 보충 문서 | 실패한 단계 | HTTP 상태를 정하는 곳 |
 |---|---|---|
-| [1. entity() 변환 실패와 500](04-structured-output/01-entity-conversion-500.md) | 모델 응답 문자열을 객체로 변환 | 서비스의 `catch`에서 `INTERNAL_SERVER_ERROR` 지정 |
-| [2. validate() 값 검증 실패와 422](04-structured-output/02-value-validation-422.md) | 변환된 객체의 값 검사 | 서비스의 `catch`에서 `UNPROCESSABLE_ENTITY` 지정 |
-| [3. @NotBlank 입력 검증 실패와 400](04-structured-output/03-input-validation-400.md) | Controller 본문 실행 전 질문 검사 | Spring MVC의 기본 입력 검증 처리 |
+| [04-1. entity() 변환 실패와 500](04-structured-output/01-entity-conversion-500.md) | 모델 응답 문자열을 객체로 변환 | 서비스의 `catch`에서 `INTERNAL_SERVER_ERROR` 지정 |
+| [04-2. validate() 값 검증 실패와 422](04-structured-output/02-value-validation-422.md) | 변환된 객체의 값 검사 | 서비스의 `catch`에서 `UNPROCESSABLE_ENTITY` 지정 |
+| [04-3. @NotBlank 입력 검증 실패와 400](04-structured-output/03-input-validation-400.md) | Controller 본문 실행 전 질문 검사 | Spring MVC의 기본 입력 검증 처리 |
 
 500·422는 이 API에서 개발자가 선택한 상태입니다.<br>
 `entity()`나 `IllegalArgumentException`이 숫자를 자동으로 결정하는 것은 아닙니다.<br>

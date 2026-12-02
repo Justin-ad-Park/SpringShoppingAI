@@ -1,7 +1,5 @@
 # 실습 05: Tool Calling
 
-교재에서 읽을 곳 · [3단원 · 상품 도구 호출](../../docs/book/03-product-tools.md)
-
 [교재·실행 예시](../../docs/lessons/05-tool-calling.md)를 먼저 읽습니다.<br>
 모든 명령은 저장소 루트에서 실행합니다.
 

@@ -1,6 +1,10 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.10`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.11`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.11 — 2026-12-02
+
+- 목차·추천 학습 순서·실습 안내에서 실제 교재의 단원과 부주제 번호를 사용하도록 목차 템플릿과 작성·검토 규칙을 맞춥니다.
 
 ## 0.3.10 — 2026-12-02
 

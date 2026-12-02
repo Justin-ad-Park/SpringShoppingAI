@@ -2,7 +2,7 @@
 
 **학습 목표** Spring AI가 Advisor의 order로 요청 진입 순서를 정하는 방식과, 응답이 돌아올 때 응답 후 처리가 역순이 되는 이유를 설명합니다.
 
-상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+상위 단원 · [08. Advisor: AI 호출에 필요한 공통 기능 연결하기](../08-advisors.md)
 
 08-4의 전후 처리 코드는 그대로 두고, Advisor의 개수와 순서 값만 비교합니다.
 

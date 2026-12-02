@@ -1,7 +1,5 @@
 # 실습 04: 구조화 응답
 
-교재에서 읽을 곳 · [2단원 · Java 값으로 받기](../../docs/book/02-messages-and-values.md)
-
 [교육 문서와 전체 실행 안내](../../docs/lessons/04-structured-output.md)를 먼저 읽습니다.<br>
 모든 명령은 저장소 루트에서 실행합니다.
 

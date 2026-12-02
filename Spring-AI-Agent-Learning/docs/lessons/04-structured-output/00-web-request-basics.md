@@ -1,8 +1,8 @@
-# 0. Spring Boot가 준비해 주는 웹 실행 환경
+# 04-0. Spring Boot가 준비해 주는 웹 실행 환경
 
 **학습 목표** 구조화 응답 예제에서 웹 요청이 모델 호출 코드에 도달하기까지 내장 웹 서버·Spring MVC·Controller가 각각 맡는 일을 구분합니다.
 
-상세 설명 · [2단원 본문](../../book/02-messages-and-values.md)
+상위 단원 · [04. 구조화 응답: record로 받고 값 검증하기](../04-structured-output.md)
 
 04단원 보충 문서에서 HTTP 400·500·422를 읽기 위한 배경입니다.<br>
 웹 서버의 생성 과정 대신, **요청을 누가 받고 Controller가 언제 실행되는지**를 확인합니다.

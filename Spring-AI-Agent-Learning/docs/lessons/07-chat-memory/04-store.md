@@ -2,7 +2,7 @@
 
 **학습 목표** `ChatMemory`에서 이전 메시지를 조회해 `ChatClient`에 전달하는 시점과, 새 답변을 저장하는 시점을 구분하고 애플리케이션이 정할 저장 기준을 설명합니다.
 
-상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+상위 단원 · [07. 대화 메모리: 이전 질문과 답변을 다음 프롬프트에 다시 담기](../07-chat-memory.md)
 
 **실행 코드·설정·테스트:** [labs/07-00-chat-memory](../../../labs/07-00-chat-memory/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

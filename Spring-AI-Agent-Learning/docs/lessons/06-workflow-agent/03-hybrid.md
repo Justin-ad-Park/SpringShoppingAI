@@ -2,7 +2,7 @@
 
 **학습 목표** Hybrid에서 Java가 입력과 업무 조건을 확정한 뒤 모델이 허용된 도구 안에서 선택하는 이유와, 어느 결정이 각각의 단계에 속하는지 설명합니다.
 
-상세 설명 · [4단원 본문](../../book/04-workflow-and-agent.md)
+상위 단원 · [06. Workflow와 Agent: 다음 행동을 누가 결정할까?](../06-workflow-agent.md)
 
 **실행 코드·설정·테스트:** [labs/06-00-workflow-agent](../../../labs/06-00-workflow-agent/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

@@ -57,16 +57,16 @@ MCP로 연결한 같은 도구를 고정 절차에서도, 모델이 선택하는
 이후 같은 서버의 검색·계산 도구를 Workflow, Agent, Hybrid에 연결합니다.<br>
 계산 도구 `quoteCart`는 06단원처럼 상품별 배송비를 구하는 대신 장바구니 전체의 배송비를 계산합니다. 데모 장바구니는 빈 상태에서 시작하며, 계산한 뒤에도 실제 장바구니는 바뀌지 않습니다.
 
-| 순서 | 소수업 | 완료 기준 |
+| 번호 | 부주제 | 완료 기준 |
 |---|---|---|
-| 1 | [MCP는 무엇을 연결할까?](11-mcp-workflow-agent/01-connection.md) | MCP 요청을 전달하는 클라이언트와 도구를 실행하는 서버의 역할을 구분합니다. |
-| 2 | [모델 없이 MCP 도구 호출](11-mcp-workflow-agent/02-direct-call.md) | MCP 도구 목록 조회와 애플리케이션의 직접 호출이 각각 반환하는 정보를 구분합니다. |
-| 선택 2 | [제공되는 Provider로 MCP 도구를 모델에 연결](11-mcp-workflow-agent/02-provider-model.md) | 모델이 고른 도구를 Spring AI가 원격으로 호출하는 최소 구성을 설명합니다. |
-| 3 | [Workflow: Java가 순서를 정하기](11-mcp-workflow-agent/03-workflow.md) | 모델의 조건 해석과 Java가 정하는 MCP 도구 호출 순서·인자를 구분합니다. |
-| 4 | [Agent: 모델이 도구 선택하기](11-mcp-workflow-agent/04-agent.md) | 도구 설명을 본 모델의 선택이 Spring AI의 원격 도구 실행으로 이어지는 경로를 설명합니다. |
-| 5 | [Hybrid: Java의 검증 결합](11-mcp-workflow-agent/05-hybrid.md) | 모델의 MCP 도구 선택과 Java의 입력·결과 검증을 구분합니다. |
-| 6 | [같은 요청으로 비교하고 테스트하기](11-mcp-workflow-agent/06-compare.md) | 실제 호출 기록으로 세 방식의 선택과 검증 범위를 설명합니다. |
-| 선택 7 | [원격 도구의 권한과 실패 처리](11-mcp-workflow-agent/07-production-mcp.md) | 도구 발견·실행·업무 완료와 서비스의 권한·재실행 기준을 구분합니다. |
+| 11-1 | [MCP는 무엇을 연결할까?](11-mcp-workflow-agent/01-connection.md) | MCP 요청을 전달하는 클라이언트와 도구를 실행하는 서버의 역할을 구분합니다. |
+| 11-2 | [모델 없이 MCP 도구 호출](11-mcp-workflow-agent/02-direct-call.md) | MCP 도구 목록 조회와 애플리케이션의 직접 호출이 각각 반환하는 정보를 구분합니다. |
+| 11-2 보충 | [제공되는 Provider로 MCP 도구를 모델에 연결](11-mcp-workflow-agent/02-provider-model.md) | 모델이 고른 도구를 Spring AI가 원격으로 호출하는 최소 구성을 설명합니다. |
+| 11-3 | [Workflow: Java가 순서를 정하기](11-mcp-workflow-agent/03-workflow.md) | 모델의 조건 해석과 Java가 정하는 MCP 도구 호출 순서·인자를 구분합니다. |
+| 11-4 | [Agent: 모델이 도구 선택하기](11-mcp-workflow-agent/04-agent.md) | 도구 설명을 본 모델의 선택이 Spring AI의 원격 도구 실행으로 이어지는 경로를 설명합니다. |
+| 11-5 | [Hybrid: Java의 검증 결합](11-mcp-workflow-agent/05-hybrid.md) | 모델의 MCP 도구 선택과 Java의 입력·결과 검증을 구분합니다. |
+| 11-6 | [같은 요청으로 비교하고 테스트하기](11-mcp-workflow-agent/06-compare.md) | 실제 호출 기록으로 세 방식의 선택과 검증 범위를 설명합니다. |
+| 11-7 (선택) | [원격 도구의 권한과 실패 처리](11-mcp-workflow-agent/07-production-mcp.md) | 도구 발견·실행·업무 완료와 서비스의 권한·재실행 기준을 구분합니다. |
 
 ## 실행 코드와 테스트
 

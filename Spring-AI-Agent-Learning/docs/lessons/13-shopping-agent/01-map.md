@@ -2,7 +2,7 @@
 
 **학습 목표** 한 번의 상담에서 Spring AI가 고객 조건을 읽고 도구에 연결하는 시점을 설명합니다. 모델이 고른 결과를 Java가 어디에서 확인하고, 언제 대화를 저장하는지 구분합니다.
 
-상세 설명 · [8단원 본문](../../book/08-complete-counsel.md)
+상위 단원 · [13. 작은 쇼핑 상담 Agent — 배운 개념 연결하기](../13-shopping-agent.md)
 
 **실행 코드·설정·테스트:** [labs/13-00-shopping-agent](../../../labs/13-00-shopping-agent/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

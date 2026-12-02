@@ -1,6 +1,6 @@
 # 실습 12: 평가와 운영 기초
 
-교재에서 읽을 곳 · [7단원 · 검색과 답변 검사](../../docs/book/07-grounded-answers.md#주문-후-7일을-프로그램이-통과시킬-수-있을까)
+교재에서 읽을 곳 · [12단원 평가와 운영 기초](../../docs/lessons/12-evaluation.md) · [12-7 검색과 답변을 따로 평가하기](../../docs/lessons/12-evaluation/07-retrieval-and-generation.md)
 
 ## 소수업과 실행 코드
 

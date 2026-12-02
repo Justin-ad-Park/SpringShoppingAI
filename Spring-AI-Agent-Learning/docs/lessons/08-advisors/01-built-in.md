@@ -2,7 +2,7 @@
 
 **학습 목표** Spring AI의 `SimpleLoggerAdvisor`가 `ChatClient` 요청과 응답을 어느 시점에 볼 수 있는지 설명합니다.
 
-상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+상위 단원 · [08. Advisor: AI 호출에 필요한 공통 기능 연결하기](../08-advisors.md)
 
 02단원의 `ChatClient` 호출을 알고 있다면 시작할 수 있습니다.
 

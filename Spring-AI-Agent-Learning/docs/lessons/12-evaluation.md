@@ -6,8 +6,6 @@
 
 정책에는 상품을 받은 날부터 7일 이내라고 되어 있습니다. 모델이 “30일”이라고 답했다면 어디에서 확인할까요? 맞는 답을 얻었더라도 모델 호출에 걸린 시간과 토큰 사용량은 어떻게 알 수 있을까요?
 
-상세 설명 · [7단원 본문](../book/07-grounded-answers.md)
-
 선수 지식은 10단원의 RAG, HTTP 오류와 Java 예외입니다.
 
 ## 개념 먼저 이해하기
@@ -51,15 +49,15 @@ Spring AI는 평가 도구와 모델 호출 관련 측정 기능을 제공합니
 > 변경 전후를 같은 질문과 근거로 비교하고 모델·프롬프트·문서 버전을 기록합니다.<br>
 > 평균 점수와 함께 실패 사례와 중요한 업무별 결과도 확인합니다. [12-6 반복 평가와 운영 측정](12-evaluation/06-production-evaluation.md)
 
-| 순서 | 소수업 | 실행 모듈 | 완료 기준 |
+| 번호 | 부주제 | 실행 모듈 | 완료 기준 |
 |---|---|---|---|
-| 1 | [고정 사례로 기준 세우기](12-evaluation/01-cases.md) | `12-00-evaluation` | 질문과 기대 결과를 고정하는 이유와 규칙으로 확인할 수 있는 범위를 설명합니다. |
-| 2 | [Evaluator로 모델 응답 평가](12-evaluation/02-model-judge.md) | `12-02-model-evaluation` | `Evaluator`가 모델 판정을 얻는 방식과 고정 규칙 검사와의 차이를 설명합니다. |
-| 3 | [채팅 응답 한 번에서 사용량 읽기](12-evaluation/03-usage.md) | `12-00-evaluation` | `ChatResponse`의 입력·출력 토큰 수가 어떤 호출의 사용량을 나타내는지 설명합니다. |
-| 4 | [Actuator로 기본 메트릭 조회](12-evaluation/04-actuator.md) | `12-04-observability` | Actuator의 호출·시간·토큰 지표와 개별 응답의 사용량을 구분합니다. |
-| 5 | [실패·지연·재시도 관찰](12-evaluation/05-failures.md) | `12-00-evaluation` | 답변 내용 오류·요청 실패·변환 실패를 구분하고 재시도와 경과 시간의 범위를 설명합니다. |
-| 선택 6 | [평가 결과로 변경을 판단하고 운영에서 관찰하기](12-evaluation/06-production-evaluation.md) | 설계 보충 | 고정 사례로 변경 효과를 비교하고 품질과 비용·지연의 관계를 해석합니다. |
-| 선택 7 | [검색 결과와 답변을 따로 평가하기](12-evaluation/07-retrieval-and-generation.md) | `12-00-evaluation`의 별도 패키지 | 검색 실패와 생성 답변 오류, 문구 검사와 의미 검증의 차이를 설명합니다. |
+| 12-1 | [고정 사례로 기준 세우기](12-evaluation/01-cases.md) | `12-00-evaluation` | 질문과 기대 결과를 고정하는 이유와 규칙으로 확인할 수 있는 범위를 설명합니다. |
+| 12-2 | [Evaluator로 모델 응답 평가](12-evaluation/02-model-judge.md) | `12-02-model-evaluation` | `Evaluator`가 모델 판정을 얻는 방식과 고정 규칙 검사와의 차이를 설명합니다. |
+| 12-3 | [채팅 응답 한 번에서 사용량 읽기](12-evaluation/03-usage.md) | `12-00-evaluation` | `ChatResponse`의 입력·출력 토큰 수가 어떤 호출의 사용량을 나타내는지 설명합니다. |
+| 12-4 | [Actuator로 기본 메트릭 조회](12-evaluation/04-actuator.md) | `12-04-observability` | Actuator의 호출·시간·토큰 지표와 개별 응답의 사용량을 구분합니다. |
+| 12-5 | [실패·지연·재시도 관찰](12-evaluation/05-failures.md) | `12-00-evaluation` | 답변 내용 오류·요청 실패·변환 실패를 구분하고 재시도와 경과 시간의 범위를 설명합니다. |
+| 12-6 (선택) | [평가 결과로 변경을 판단하고 운영에서 관찰하기](12-evaluation/06-production-evaluation.md) | 설계 보충 | 고정 사례로 변경 효과를 비교하고 품질과 비용·지연의 관계를 해석합니다. |
+| 12-7 (선택) | [검색 결과와 답변을 따로 평가하기](12-evaluation/07-retrieval-and-generation.md) | `12-00-evaluation`의 별도 패키지 | 검색 실패와 생성 답변 오류, 문구 검사와 의미 검증의 차이를 설명합니다. |
 
 12-1은 모델 없는 Lesson01RuleBasedEvaluatorUnitTest, 12-3은 usage-only 프로필의 Lesson03TokenUsageService로 시작합니다.<br>
 실제 RAG와 규칙·사용량·실패를 결합하는 실행은 12-5입니다.<br>

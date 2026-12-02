@@ -2,7 +2,7 @@
 
 **학습 목표** Agent에서 모델이 목표와 도구 설명을 보고 도구와 인자를 고르는 방식과, Spring AI가 요청된 도구를 실행하고 그 결과를 돌려주는 역할을 구분합니다.
 
-상세 설명 · [4단원 본문](../../book/04-workflow-and-agent.md)
+상위 단원 · [06. Workflow와 Agent: 다음 행동을 누가 결정할까?](../06-workflow-agent.md)
 
 **실행 코드·설정·테스트:** [labs/06-00-workflow-agent](../../../labs/06-00-workflow-agent/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

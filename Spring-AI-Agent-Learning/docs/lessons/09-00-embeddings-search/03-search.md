@@ -2,7 +2,7 @@
 
 **학습 목표** 문자열 검색과 벡터 검색의 차이를 구분하고, Spring AI의 검색 조건 중 결과 개수·유사도 기준·메타데이터 필터가 각각 어떤 결과를 제한하는지 설명합니다.
 
-상세 설명 · [6단원 본문](../../book/06-policy-search.md)
+상위 단원 · [09. 임베딩과 검색: 텍스트를 숫자로 비교하기](../09-00-embeddings-search.md)
 
 **실행 코드·설정·테스트:** [labs/09-00-embeddings-search](../../../labs/09-00-embeddings-search/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.
@@ -82,6 +82,9 @@ API 키 없이 저장소 루트에서 실행합니다.
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:09-00-embeddings-search:test --tests com.example.ailearning.l09search.lesson03_search.Lesson03SearchLocalModelTest
 ```
+
+`표현이_달라도_벡터_검색으로_관련_문서를_찾을_수_있다`의 검증문에서는 “운송 요금”으로 검색한 두 목록을 비교합니다.<br>
+문자열 검색 결과인 `keywordHits`는 비어 있고, 벡터 검색 결과인 `vectorHits`의 첫 문서는 배송 정책 `shipping`입니다.
 
 `검색에_카테고리와_개수와_유사도_조건을_적용한다`의 콘솔에서 반품 문서 범위의 결과가 1개이고 배송 문서 범위의 결과는 비어 있는지 확인합니다.<br>
 같은 테스트 클래스에서 임베딩 API의 정상 벡터 반환도 확인합니다.<br>

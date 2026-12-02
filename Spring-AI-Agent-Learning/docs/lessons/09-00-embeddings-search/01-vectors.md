@@ -2,7 +2,7 @@
 
 **학습 목표** Spring AI의 `EmbeddingModel`에 텍스트를 전달하면 어떤 값이 돌아오는지, 그 값으로 문장 사이의 유사도를 비교하는 이유를 설명합니다.
 
-상세 설명 · [6단원 본문](../../book/06-policy-search.md)
+상위 단원 · [09. 임베딩과 검색: 텍스트를 숫자로 비교하기](../09-00-embeddings-search.md)
 
 **실행 코드·설정·테스트:** [labs/09-00-embeddings-search](../../../labs/09-00-embeddings-search/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

@@ -1,6 +1,6 @@
 # 실행 실습: 표준 Reader·Splitter·RAG Advisor
 
-교재에서 읽을 곳 · [7단원 · 정책을 근거로 답변](../../docs/book/07-grounded-answers.md)
+교재에서 읽을 곳 · [10-1 문서 적재](../../docs/lessons/10-rag/01-standard-indexing.md) · [10-2 표준 RAG Advisor](../../docs/lessons/10-rag/02-standard-advisor.md)
 
 ## 소수업과 실행 코드
 

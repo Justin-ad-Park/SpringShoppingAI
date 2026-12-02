@@ -2,7 +2,7 @@
 
 **학습 목표** Spring AI가 `@Tool` 메서드를 모델이 이해할 수 있는 도구 설명과 입력 형식으로 제공하는 과정과, 실제 Java 메서드가 호출되는 시점을 구분합니다.
 
-상세 설명 · [3단원 본문](../../book/03-product-tools.md)
+상위 단원 · [05. Tool Calling: 모델이 요청하고 Java가 실행한다](../05-tool-calling.md)
 
 **실행 코드·설정·테스트:** [labs/05-00-tool-calling](../../../labs/05-00-tool-calling/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

@@ -1,6 +1,6 @@
-# 실습 01: 첫 모델 호출
+# 실습 02: 첫 모델 호출
 
-교재에서 읽을 곳 · [1단원 · 첫 모델 요청](../../docs/book/01-first-model-request.md) · [2단원 · 메시지와 기본 지시](../../docs/book/02-messages-and-values.md)
+교재에서 읽을 곳 · [02단원 첫 모델 호출](../../docs/lessons/02-first-call.md) · [03단원 ChatClient와 프롬프트](../../docs/lessons/03-chatclient-and-prompts.md)
 
 아래 명령은 모두 **저장소 루트**에서 실행합니다.
 

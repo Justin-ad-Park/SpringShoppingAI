@@ -2,7 +2,7 @@
 
 **학습 목표** 이전 대화를 다음 모델 요청에 다시 보내는 이유와, Spring AI의 `ChatMemory` 보관 정책과 `ChatMemoryRepository`의 저장 역할을 구분합니다.
 
-상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+상위 단원 · [07. 대화 메모리: 이전 질문과 답변을 다음 프롬프트에 다시 담기](../07-chat-memory.md)
 
 **실행 코드·설정·테스트:** [labs/07-00-chat-memory](../../../labs/07-00-chat-memory/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

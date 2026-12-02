@@ -2,7 +2,7 @@
 
 **학습 목표** Advisor의 order가 `ToolCallingAdvisor`보다 앞과 뒤일 때 각각 사용자 요청 한 건의 앞뒤와 개별 모델 요청의 앞뒤에서 실행되는 이유를 설명합니다.
 
-상세 설명 · [5단원 본문](../../book/05-memory-and-advisors.md)
+상위 단원 · [08. Advisor: AI 호출에 필요한 공통 기능 연결하기](../08-advisors.md)
 
 08-5의 `order`와 08-6의 모델 재요청을 먼저 확인하세요.<br>
 이번에는 두 동작을 연결해 배치 위치를 비교합니다.

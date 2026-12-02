@@ -1,7 +1,5 @@
 # 08 Advisor 실습
 
-교재에서 읽을 곳 · [5단원 · 대화 기억과 Advisor](../../docs/book/05-memory-and-advisors.md)
-
 [단원 교재](../../docs/lessons/08-advisors.md)의 실습은 한 모듈에서 실행합니다.<br>
 로거 사용 → 등록 범위 → 메모리 파라미터 → 단일 Advisor 전후 처리 → 두 Advisor의 순서 → 도구 재요청 → 반복 앞뒤 배치 → 메모리 저장 비교 순서로 학습합니다.<br>
 각 Service는 해당 수업에 필요한 기능만 연결합니다.<br>

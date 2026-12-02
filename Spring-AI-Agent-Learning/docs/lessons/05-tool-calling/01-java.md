@@ -2,7 +2,7 @@
 
 **학습 목표** 상품 데이터와 가격 계산은 Java 서비스가 제공한다는 점을 이해하고, 이 서비스가 이후 모델에 연결하는 도구의 실행 결과를 만드는 이유를 설명합니다.
 
-상세 설명 · [3단원 본문](../../book/03-product-tools.md)
+상위 단원 · [05. Tool Calling: 모델이 요청하고 Java가 실행한다](../05-tool-calling.md)
 
 **실행 코드·설정·테스트:** [labs/05-00-tool-calling](../../../labs/05-00-tool-calling/README.md).<br>
 저장소 루트에서 해당 README의 명령으로 실행합니다.

@@ -105,14 +105,14 @@ Service는 [의도 분류 코드](../../labs/15-00-ollama-decisions/src/main/jav
 
 ## 학습 순서
 
-| 순서 | 소주제 | 완료 기준 |
+| 번호 | 부주제 | 완료 기준 |
 |---|---|---|
-| 1 | [설치·서버 시작과 중지](15-ollama-decisions/01-install-and-run.md) | Ollama 서버·모델 파일·Spring AI 클라이언트의 역할을 구분합니다. |
-| 2 | [Choice: 쇼핑 의도 분류](15-ollama-decisions/02-customer-decisions.md) | 선택지와 설명으로 판단 범위를 정하는 방식과 선택 결과의 의미를 설명합니다. |
-| 3 | [Yes/No: 상담원 연결 요청](15-ollama-decisions/03-yes-no.md) | 참일 가능성과 Java가 안내 방식을 정하는 기준을 구분합니다. |
-| 4 | [Score: 상담 시급성](15-ollama-decisions/04-score.md) | 연속 점수와 대표 단계가 각각 무엇을 나타내는지 설명합니다. |
-| 5 | [여러 질문을 한 번에 보내기](15-ollama-decisions/05-multiple-questions.md) | 한 요청에서 여러 판단값을 받는 방식과 개별 모델 호출의 차이를 설명합니다. |
-| 6 | [주문 정보와 함께 판단하기](15-ollama-decisions/06-fields-input.md) | 이름 붙은 입력 필드로 전달한 주문 정보가 모델 판단에 어떤 문맥을 더하는지 설명합니다. |
+| 15-1 | [설치·서버 시작과 중지](15-ollama-decisions/01-install-and-run.md) | Ollama 서버·모델 파일·Spring AI 클라이언트의 역할을 구분합니다. |
+| 15-2 | [Choice: 쇼핑 의도 분류](15-ollama-decisions/02-customer-decisions.md) | 선택지와 설명으로 판단 범위를 정하는 방식과 선택 결과의 의미를 설명합니다. |
+| 15-3 | [Yes/No: 상담원 연결 요청](15-ollama-decisions/03-yes-no.md) | 참일 가능성과 Java가 안내 방식을 정하는 기준을 구분합니다. |
+| 15-4 | [Score: 상담 시급성](15-ollama-decisions/04-score.md) | 연속 점수와 대표 단계가 각각 무엇을 나타내는지 설명합니다. |
+| 15-5 | [여러 질문을 한 번에 보내기](15-ollama-decisions/05-multiple-questions.md) | 한 요청에서 여러 판단값을 받는 방식과 개별 모델 호출의 차이를 설명합니다. |
+| 15-6 | [주문 정보와 함께 판단하기](15-ollama-decisions/06-fields-input.md) | 이름 붙은 입력 필드로 전달한 주문 정보가 모델 판단에 어떤 문맥을 더하는지 설명합니다. |
 
 모든 실습은 [15-00-ollama-decisions](../../labs/15-00-ollama-decisions/README.md) 한 모듈에서 실행합니다.<br>
 각 소주제는 해당 Service와 테스트로 연결되며, 기본 세 Service는 뒤 소주제의 코드를 사용하지 않습니다.
