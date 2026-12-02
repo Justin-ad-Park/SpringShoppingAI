@@ -99,16 +99,22 @@ class Lesson08ModularRagTraceLocalModelTest {
 
         var reply = traceService.answer(QUESTION);
 
+        String originalQuestionLine = QUESTION.replace('\n', ' ');
         assertThat(console.getOut()).containsSubsequence(
                 "[1. 재작성] " + REWRITTEN,
-                "[2. 검색 표현] [" + REWRITTEN + ", " + EXPANSION_ONE + ", " + EXPANSION_TWO + "]",
+                "[2. 검색 표현] " + originalQuestionLine,
+                "[2. 검색 표현] " + REWRITTEN,
+                "[2. 검색 표현] " + EXPANSION_ONE,
+                "[2. 검색 표현] " + EXPANSION_TWO,
                 "[3. 벡터 검색]", "[4. 결과 병합]", "[5. 선별]",
                 "[6. 재정렬] [return-sealed=0.98, return-guide=0.75]",
                 "[7. 전달할 정책 원문] return-sealed", sealedReturnPolicyBody,
                 "[8. 최종 답변] " + ANSWER);
-        for (String searchQuestion : List.of(REWRITTEN, EXPANSION_ONE, EXPANSION_TWO)) {
+        for (String searchQuestion : List.of(originalQuestionLine, REWRITTEN, EXPANSION_ONE, EXPANSION_TWO)) {
             assertThat(console.getOut()).contains("[3. 벡터 검색] " + searchQuestion + " → ");
         }
+        assertThat(MODEL.embeddings().getRequests())
+                .anySatisfy(request -> assertThat(request.path("input").get(0).asString()).isEqualTo(QUESTION));
 
         assertThat(reply.answer()).isEqualTo(ANSWER);
         assertThat(reply.policyContext()).extracting(Lesson08ModularRagServiceForTrace.PolicyContext::id)

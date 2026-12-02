@@ -37,6 +37,7 @@ class Lesson08ModularRagTraceOpenAiJevLiveTest {
         var reply = traceService.answer(QUESTION);
 
         String output = console.getOut();
+        verifyEachQuestionWasSearched(output);
         assertThat(output.lines().filter(line -> line.startsWith("[3. 벡터 검색]")))
                 .anySatisfy(line -> assertThat(line).contains("return-sealed", "return-guide", "return-index"));
         assertThat(output.lines().filter(line -> line.startsWith("[5. 선별]")))
@@ -53,5 +54,24 @@ class Lesson08ModularRagTraceOpenAiJevLiveTest {
         assertThat(reply.policyContext()).extracting(Lesson08ModularRagServiceForTrace.PolicyContext::id)
                 .containsExactly("return-sealed");
         assertThat(reply.answer()).contains("14일", "반품 접수");
+    }
+
+    private static void verifyEachQuestionWasSearched(String output) {
+        String expansionPrefix = "[2. 검색 표현] ";
+        var searchQuestions = output.lines()
+                .filter(line -> line.startsWith(expansionPrefix))
+                .map(line -> line.substring(expansionPrefix.length()))
+                .toList();
+        assertThat(searchQuestions).hasSize(4).doesNotHaveDuplicates();
+        assertThat(searchQuestions.getFirst()).isEqualTo(QUESTION.replace('\n', ' '));
+        assertThat(output.lines()).contains("[1. 재작성] " + searchQuestions.get(1));
+
+        // 병렬 검색이 끝나는 순서는 매번 달라질 수 있으므로 문장 목록을 비교한다.
+        String searchPrefix = "[3. 벡터 검색] ";
+        var searchedQuestions = output.lines()
+                .filter(line -> line.startsWith(searchPrefix))
+                .map(line -> line.substring(searchPrefix.length(), line.lastIndexOf(" → ")))
+                .toList();
+        assertThat(searchedQuestions).containsExactlyInAnyOrderElementsOf(searchQuestions);
     }
 }

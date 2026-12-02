@@ -3,6 +3,7 @@ package com.example.ailearning.l10modular.lesson08_modular;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.springframework.ai.chat.client.ChatClient;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 @Lazy
 public class Lesson08ModularRagServiceForTrace {
     private static final String TRACE_POLICY_DIRECTORY = "policies/trace/";
+    private static final String ORIGINAL_CUSTOMER_QUESTION = "trace.originalCustomerQuestion";
 
     public record PolicyContext(String id, String source) {}
     public record Reply(String answer, List<PolicyContext> policyContext) {}
@@ -83,7 +85,7 @@ public class Lesson08ModularRagServiceForTrace {
 
         // 각 단계의 실행 결과를 콘솔에 출력하는 객체를 등록한다.
         ragAdvisor = RetrievalAugmentationAdvisor.builder()
-                .queryTransformers(withRewriteOutput(queryRewriter))
+                    .queryTransformers(withRewriteOutput(queryRewriter))
                 .queryExpander(withExpansionOutput(queryExpander))
                 .documentRetriever(withSearchOutput(policyRetriever))
                 .documentJoiner(withJoinOutput(policyJoiner))
@@ -99,7 +101,8 @@ public class Lesson08ModularRagServiceForTrace {
                 .prompt()
                 .system("쇼핑 정책에서 확인한 내용만 한국어로 안내하세요.")
                 .user(question)
-                .advisors(ragAdvisor)
+                .advisors(spec -> spec.advisors(ragAdvisor)
+                        .param(ORIGINAL_CUSTOMER_QUESTION, question))
                 .call()
                 .chatResponse();
         String answer = response.getResult().getOutput().getText();
@@ -134,18 +137,23 @@ public class Lesson08ModularRagServiceForTrace {
     private static QueryTransformer withRewriteOutput(QueryTransformer queryRewriter) {
         return question -> {
             Query rewrittenQuestion = queryRewriter.transform(question);
-            System.out.println("[1. 재작성] " + rewrittenQuestion.text());
+            System.out.println("[1. 재작성] " + singleLine(rewrittenQuestion.text()));
             return rewrittenQuestion;
         };
     }
 
-    /** 벡터 검색에 사용할 문장 목록을 출력하는 확장기를 만든다. */
+    /** 고객 원문을 재작성·확장 문장과 함께 검색 목록에 넣고 출력한다. */
     private static QueryExpander withExpansionOutput(QueryExpander queryExpander) {
-        return question -> {
-            List<Query> searchQuestions = queryExpander.expand(question);
-            System.out.println("[2. 검색 표현] "
-                    + searchQuestions.stream().map(Query::text).toList());
-            return searchQuestions;
+        return rewrittenQuestion -> {
+            String customerQuestionText = (String) rewrittenQuestion.context().get(ORIGINAL_CUSTOMER_QUESTION);
+            Query customerQuestion = rewrittenQuestion.mutate().text(customerQuestionText).build();
+
+            // 재작성이나 확장 결과에 똑같은 문장이 있으면 한 번만 검색한다.
+            var searchQuestions = new LinkedHashSet<Query>();
+            searchQuestions.add(customerQuestion);
+            searchQuestions.addAll(queryExpander.expand(rewrittenQuestion));
+            searchQuestions.forEach(question -> System.out.println("[2. 검색 표현] " + singleLine(question.text())));
+            return List.copyOf(searchQuestions);
         };
     }
 
@@ -153,7 +161,7 @@ public class Lesson08ModularRagServiceForTrace {
     private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetriever) {
         return question -> {
             List<Document> foundPolicies = policyRetriever.retrieve(question);
-            System.out.printf("[3. 벡터 검색] %s → %s%n", question.text(), policyIds(foundPolicies));
+            System.out.printf("[3. 벡터 검색] %s → %s%n", singleLine(question.text()), policyIds(foundPolicies));
             return foundPolicies;
         };
     }
@@ -200,5 +208,9 @@ public class Lesson08ModularRagServiceForTrace {
 
     private static List<String> policyIds(List<Document> policies) {
         return policies.stream().map(Document::getId).toList();
+    }
+
+    private static String singleLine(String text) {
+        return text.replaceAll("\\R", " ");
     }
 }

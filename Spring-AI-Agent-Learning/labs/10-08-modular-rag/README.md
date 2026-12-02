@@ -19,6 +19,7 @@ Spring AI의 `RetrievalAugmentationAdvisor`가 질문을 재작성하고 확장�
 ## 선택 실습. 중간 결과 출력하기
 
 [단계별 출력 서비스](src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagServiceForTrace.java)는 미개봉 반품 기한과 신청 메뉴를 묻는 질문으로 [실습용 정책 세 건](src/main/resources/policies/trace/)을 검색합니다.<br>
+고객 질문 원문과 재작성 질문, 확장한 표현 두 개로 각각 검색합니다.<br>
 검색 문장, 문서 ID, 선별 결과, 재정렬 점수, 선택한 원문과 최종 답변을 출력합니다.<br>
 로컬 테스트와 Live 테스트는 이 서비스를 주입받아 기본 실습과 같은 방식으로 `answer(질문)`을 호출합니다.<br>
 [로컬 테스트](src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceLocalModelTest.java)를 실행하면 API 키 없이 결과를 확인할 수 있습니다. [단계별 출력 읽는 법](../../docs/lessons/10-rag/08-modular-rag.md#선택-실습-검색-중간-결과를-콘솔에서-보기)
@@ -29,7 +30,7 @@ Spring AI의 `RetrievalAugmentationAdvisor`가 질문을 재작성하고 확장�
 
 [단계별 출력 Live 테스트](src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceOpenAiJevLiveTest.java)는 로컬 테스트와 같은 질문으로 실제 OpenAI와 Jev를 호출합니다.<br>
 루트 `.env` 설정이 필요하며 API 사용량이 발생합니다.<br>
-세 문서가 검색된 뒤 목차는 선별에서 빠지고, 남은 두 문서 중 ‘반품 접수’ 메뉴까지 알려 주는 정책이 선택되는지 확인합니다.
+네 문장이 각각 검색에 쓰이고, 선별과 재정렬을 거쳐 ‘반품 접수’ 메뉴까지 알려 주는 정책이 선택되는지 확인합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-08-modular-rag:test --tests '*Lesson08ModularRagTraceOpenAiJevLiveTest'

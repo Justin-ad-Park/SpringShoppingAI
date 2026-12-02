@@ -408,6 +408,81 @@ OpenAI와 Jev의 HTTP 응답은 고정하고, Advisor, 벡터 저장소, 문서 
 [단계별 출력 서비스](../../../labs/10-08-modular-rag/src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagServiceForTrace.java)는 각 단계의 Spring AI 객체를 호출하고, 받은 결과를 출력한 뒤 다음 단계로 넘깁니다.<br>
 로컬 테스트와 Live 테스트는 이 서비스를 주입받아 기본 실습과 같은 방식으로 `answer(질문)`을 호출합니다.
 
+단계별 출력 샘플은 **고객 질문 원문, 재작성한 질문, 확장한 표현 두 개**로 각각 검색합니다.
+
+### 🔽 고객이 처음 보낸 질문도 검색하기
+
+<details>
+<summary><strong>👉 클릭하여 고객이 입력한 문장으로도 검색하는 코드 보기</strong></summary>
+
+고객이 말한 ‘직접 주문한’ 같은 조건이 재작성에서 빠질 수 있습니다.<br>
+샘플은 고객이 입력한 문장으로도 검색해 그 결과를 후보에 포함합니다.
+
+**1. `answer()`에서 고객 질문 원문을 이번 요청에 보관합니다.**
+
+아래 발췌 코드의 `.user(question)`은 고객 메시지를 등록합니다.<br>
+`.param(ORIGINAL_CUSTOMER_QUESTION, question)`은 같은 문장을 Advisor가 읽을 수 있도록 이번 요청의 정보에 보관합니다. 이때 키는 클래스에 선언된 `"trace.originalCustomerQuestion"`입니다.
+
+```java
+ChatResponse response = chatClient
+        .prompt()
+        .system("쇼핑 정책에서 확인한 내용만 한국어로 안내하세요.")
+        .user(question)
+        .advisors(spec -> spec.advisors(ragAdvisor)
+                .param(ORIGINAL_CUSTOMER_QUESTION, question))
+        .call()
+        .chatResponse();
+```
+
+**2. 재작성한 질문을 받은 확장기가 고객 질문도 검색 목록에 넣습니다.**
+
+생성자는 `MultiQueryExpander`를 만든 뒤 `withExpansionOutput(queryExpander)`가 반환한 람다를 Advisor에 등록합니다.<br>
+아래는 생성자에서 재작성·확장·검색을 연결하는 부분만 발췌한 코드입니다.
+
+```java
+var queryExpander = MultiQueryExpander.builder()
+        .chatClientBuilder(searchQuestionClientBuilder)
+        .numberOfQueries(2)
+        .includeOriginal(true)
+        .build();
+
+ragAdvisor = RetrievalAugmentationAdvisor.builder()
+        .queryTransformers(withRewriteOutput(queryRewriter))
+        .queryExpander(withExpansionOutput(queryExpander))
+        .documentRetriever(withSearchOutput(policyRetriever))
+        // 문서 병합·선별·재정렬과 모델 입력 구성은 생략
+        .build();
+```
+
+고객 질문이 들어오면 Advisor는 1단계에서 보관한 정보를 `Query.context()`에 담고, 질문을 재작성한 뒤 그 결과를 람다의 `rewrittenQuestion`으로 넘깁니다.<br>
+재작성할 때 `Query`의 문장만 바뀌므로, 람다에서 같은 키로 고객 질문을 꺼낼 수 있습니다. 다음은 `withExpansionOutput()` 전체 코드입니다.
+
+```java
+private static QueryExpander withExpansionOutput(QueryExpander queryExpander) {
+    return rewrittenQuestion -> {
+        String customerQuestionText = (String) rewrittenQuestion.context().get(ORIGINAL_CUSTOMER_QUESTION);
+        Query customerQuestion = rewrittenQuestion.mutate().text(customerQuestionText).build();
+
+        // 재작성이나 확장 결과에 똑같은 문장이 있으면 한 번만 검색한다.
+        var searchQuestions = new LinkedHashSet<Query>();
+        searchQuestions.add(customerQuestion);
+        searchQuestions.addAll(queryExpander.expand(rewrittenQuestion));
+        searchQuestions.forEach(question -> System.out.println("[2. 검색 표현] " + singleLine(question.text())));
+        return List.copyOf(searchQuestions);
+    };
+}
+```
+
+1. `context().get(...)`으로 고객이 입력한 문장을 읽습니다. `mutate().text(...).build()`로 그 문장을 담은 새 `Query`를 만들어 먼저 추가합니다.
+2. `queryExpander.expand(rewrittenQuestion)`이 **재작성한 문장**과 **확장 표현 두 개**를 반환합니다. 재작성한 문장도 반환하는 설정이 `.includeOriginal(true)`입니다. 이 세 문장을 고객 질문 뒤에 붙입니다.
+3. 중복을 제거한 검색 문장을 콘솔에 한 줄씩 출력하고 `List.copyOf(searchQuestions)`로 Advisor에 반환합니다. Advisor는 이 목록의 문장마다 등록된 검색기를 호출합니다.
+
+**🔼 ============================= 고객 질문 원문 검색 설명 끝**
+
+</details>
+
+### 실습용 정책 세 문서
+
 | 후보 정책 | 담고 있는 정보 |
 |---|---|
 | [`return-index`](../../../labs/10-08-modular-rag/src/main/resources/policies/trace/return-index.md) | 반품 기간과 신청 메뉴를 어디에서 읽을 수 있는지 알려 주는 목차 |
@@ -417,18 +492,47 @@ OpenAI와 Jev의 HTTP 응답은 고정하고, Advisor, 벡터 저장소, 문서 
 출력 실습은 유사도 점수로 후보를 미리 걸러 내지 않고 검색 문장마다 최대 세 건을 가져옵니다.<br>
 세 문서는 모두 미개봉 반품을 다루므로 벡터 검색에 함께 나타날 수 있습니다. Jev의 선별 단계에서는 질문에 답할 정보가 있는지를 보고, 재정렬 단계에서는 남은 문서 가운데 질문에 더 구체적으로 답하는 정책을 먼저 놓습니다.
 
-예를 들어 생성자는 `withSearchOutput(policyRetriever)`가 만든 람다를 `.documentRetriever(...)`에 등록합니다.<br>
-실제 요청에서 Spring AI가 검색 문장을 넘기면, 람다가 검색기를 호출해 찾은 정책의 ID를 출력하고 문서 목록을 반환합니다.
+### 🔽 함수형 인터페이스로 벡터 검색 결과 출력하기
+
+<details>
+<summary><strong>👉 클릭하여 검색 결과를 출력하는 람다 코드 펼치기</strong></summary>
+
+Spring AI의 `DocumentRetriever`는 검색 문장 하나를 받아 문서 목록을 돌려주는 `retrieve(Query)`를 구현하면 됩니다.<br>
+이처럼 구현할 동작이 하나인 인터페이스는 **함수형 인터페이스**라고 부릅니다. 샘플의 `question -> { ... }` 람다가 바로 그 `retrieve()`의 동작입니다.
+
+생성자는 실제 벡터 검색기인 `policyRetriever`를 `withSearchOutput()`에 넘깁니다. 그리고 이 메서드가 반환한 람다를 Advisor에 등록합니다.
+
+```java
+.documentRetriever(withSearchOutput(policyRetriever))
+```
+
+Advisor가 검색 문장 하나를 넘길 때마다 다음 코드가 실행됩니다.
 
 ```java
 private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetriever) {
     return question -> {
         List<Document> foundPolicies = policyRetriever.retrieve(question);
-        System.out.printf("[3. 벡터 검색] %s → %s%n", question.text(), policyIds(foundPolicies));
+        System.out.printf("[3. 벡터 검색] %s → %s%n", singleLine(question.text()), policyIds(foundPolicies));
         return foundPolicies;
     };
 }
 ```
+
+1. `policyRetriever.retrieve(question)`이 실제 벡터 검색을 하고 문서 목록을 반환합니다.
+2. `printf()`가 검색 문장과 찾은 정책 ID를 한 줄에 보여 줍니다. `singleLine()`은 콘솔에 표시할 때만 줄바꿈을 공백으로 바꿉니다.
+3. `return foundPolicies`가 검색한 문서 목록을 Advisor에 돌려줍니다. Advisor는 목록을 합친 뒤 선별 단계로 넘깁니다.
+
+예를 들어 로컬 테스트의 검색 결과 한 줄은 다음과 같습니다.
+
+```text
+[3. 벡터 검색] 일반 주문 미개봉 상품의 반품 신청 기간과 주문 내역 메뉴 → [return-sealed, return-index, return-guide]
+```
+
+**🔼 ============================= 벡터 검색 결과 출력 설명 끝**
+
+</details>
+
+### 로컬 테스트로 단계별 출력 확인하기
 
 [로컬 테스트](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceLocalModelTest.java)는 채팅·임베딩 응답과 문서 판정값을 고정합니다.<br>
 벡터 검색, 중복 제거, 선별, 재정렬은 실제 Spring AI 코드가 처리합니다. 저장소 루트에서 아래 명령을 실행하면 API 키 없이 결과를 볼 수 있습니다.
@@ -439,8 +543,8 @@ private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetrie
 
 | 콘솔 표시 | 확인할 내용 |
 |---|---|
-| `[1. 재작성]`, `[2. 검색 표현]` | 재작성한 문장과 검색에 사용할 문장 세 개 |
-| `[3. 벡터 검색]`, `[4. 결과 병합]` | 문장마다 찾은 정책 ID와, 중복을 제거한 후보 목록. 검색은 병렬로 실행되므로 3번 줄 세 개의 순서는 달라질 수 있습니다. |
+| `[1. 재작성]`, `[2. 검색 표현]` | 재작성한 문장과 검색에 사용할 네 문장. 검색 목록에 고객 질문 원문도 표시됩니다. |
+| `[3. 벡터 검색]`, `[4. 결과 병합]` | 문장마다 찾은 정책 ID와 중복을 제거한 후보 목록. 검색은 병렬로 실행되므로 결과가 표시되는 순서는 달라질 수 있습니다. |
 | `[5. 선별]` | 답에 필요한 기한이나 메뉴 이름이 없는 `return-index`가 빠집니다. |
 | `[6. 재정렬]` | 점수를 `return-sealed=0.98`, `return-guide=0.75` 순으로 표시합니다. 두 점수를 보여 준 뒤 가장 높은 한 건을 선택합니다. |
 | `[7. 전달할 정책 원문]`, `[8. 최종 답변]` | 선택된 `return-sealed`의 원문과 “수령 후 14일 이내에 ‘반품 접수’ 메뉴에서 신청”이라는 답변 |
@@ -455,7 +559,8 @@ private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetrie
 ```
 
 콘솔에서는 실제 임베딩으로 찾은 문서, Jev가 선별한 문서와 재정렬 점수, 선택한 정책 원문을 순서대로 확인합니다.<br>
-테스트는 세 문서가 검색되고 목차가 제외된 뒤 두 문서가 점수순으로 표시되는지 확인합니다.<br>
+테스트는 고객 질문 원문, 재작성한 질문, 확장한 표현 두 개가 각각 실제 벡터 검색에 쓰이는지 확인합니다.<br>
+이어서 세 문서가 검색되고 목차가 제외된 뒤 두 문서가 점수순으로 표시되는지 확인합니다.<br>
 마지막으로 `return-sealed` 한 건이 선택되고 답변에 ‘14일’과 ‘반품 접수’ 메뉴가 들어가는지 확인합니다.
 
 > [!TIP]
