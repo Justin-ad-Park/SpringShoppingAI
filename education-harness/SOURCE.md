@@ -1,6 +1,11 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.9`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.10`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.10 — 2026-12-02
+
+- 단원 템플릿에서 개념 설명을 실습 앞에 배치합니다. 작성·검토 기준은 익숙한 예로 기능의 필요와 결과를 설명하는 데 초점을 두고, 이 과정의 RAG와 Document 교재를 작성 예시로 연결합니다.
+- 교재 작업을 수행하는 AI가 삽화의 필요성·위치·요소·관계를 정해 프로젝트 삽화 스킬에 전달하도록 합니다. 크기 조절과 JPG 변환은 스크립트로 실행합니다.
 
 ## 0.3.9 — 2026-12-02
 

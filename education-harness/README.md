@@ -31,19 +31,21 @@
 
 ## 프로젝트 전용 도구
 
-두 도구는 에이전트가 문서·코드를 읽고 판단하는 Skill입니다.<br>
-점검과 반영을 분리하며, 기본 사용 흐름은 다음과 같습니다.
+교재 점검과 반영은 차례로 요청합니다. 삽화가 필요하면 해당 도구를 별도로 사용할 수 있습니다.
 
 ```text
-$education-haness-review 09~10장을 최근 하네스 업데이트 기준으로 점검해줘.
+$education-haness-review 09~10단원을 최근 하네스 업데이트 기준으로 점검해줘.
 
 $education-haness-apply 방금 점검한 R01과 R03을 반영해줘.
+
+$education-haness-illustrate 11-1에 MCP 요청과 응답을 보여 주는 그림을 만들고 JPG로 연결해줘.
 ```
 
 | 도구 | 역할 | 원본 |
 |---|---|---|
 | `education-haness-review` | 단원 범위를 받아 개선 목록 작성. 기본은 읽기 전용 | [점검 Skill](common/tools/education-haness-review/SKILL.md) |
 | `education-haness-apply` | 앞선 점검 결과에서 선택한 항목을 수정하고 관련 검증 수행 | [반영 Skill](common/tools/education-haness-apply/SKILL.md) |
+| `education-haness-illustrate` | 개념 삽화를 만들거나 받은 이미지를 JPG로 저장해 교재에 연결 | [삽화 Skill](common/tools/education-haness-illustrate/SKILL.md) |
 
 비교할 버전을 지정하려면 `0.2.30 이후 변경 기준으로 09장을 점검해줘`처럼 요청합니다.<br>
 생략하면 최신 버전의 변경 기준만 점검하며, `최신 기준 전체로`라고 지정하면 현재 적용되는 기준 전체를 점검합니다.<br>
@@ -55,7 +57,7 @@ $education-haness-apply 방금 점검한 R01과 R03을 반영해줘.
 
 ### 호출과 유지보수
 
-데스크톱 앱에서는 입력창에 `/`를 입력해 **교육작성하네스점검**, **교육작성하네스반영**을 검색·선택합니다.<br>
+데스크톱 앱에서는 입력창에 `/`를 입력해 **교육작성하네스점검**, **교육작성하네스반영**, **교육작성하네스삽화**를 검색·선택합니다.<br>
 `$`를 입력해 Skill 이름으로 선택할 수도 있고, Codex CLI에서는 `/skills` 목록에서 선택할 수 있습니다.<br>
 표시되지 않으면 프로젝트에서 Skill이 활성화되어 있는지 확인하고 앱을 다시 시작합니다.<br>
 호출 방식은 [공식 Skill 안내](https://learn.chatgpt.com/docs/build-skills)와 [슬래시 명령 안내](https://learn.chatgpt.com/docs/reference/slash-commands)를 기준으로 합니다.
@@ -71,9 +73,10 @@ $education-haness-apply 방금 점검한 R01과 R03을 반영해줘.
 mkdir -p .agents/skills
 ln -s ../../education-harness/common/tools/education-haness-review .agents/skills/education-haness-review
 ln -s ../../education-harness/common/tools/education-haness-apply .agents/skills/education-haness-apply
+ln -s ../../education-harness/common/tools/education-haness-illustrate .agents/skills/education-haness-illustrate
 ```
 
-Skill을 지원하지 않는 환경에서는 위 표의 원본 지침을 지정해 같은 점검·반영 작업을 요청할 수 있습니다.
+Skill을 지원하지 않는 환경에서는 위 표의 원본 지침을 지정해 같은 작업을 요청할 수 있습니다.
 
 ## 파일별 기준 위치
 
