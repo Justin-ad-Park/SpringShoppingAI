@@ -128,7 +128,7 @@ private UnverifiedAnswer requestGroundedAnswer(String question, List<PolicySearc
 `UnverifiedAnswer`는 04단원의 `.entity()`로 받는 `answerable`·`answer`·`sourceIds` 응답 record입니다.
 
 `[return-opened]`에서 대괄호 안의 `return-opened`가 정책의 근거 ID입니다. Java가 `policy.id()`를 원문 앞에 붙이고, 시스템 지시가 이 표기의 의미와 `sourceIds`에 넣을 방법을 설명합니다.<br>
-모델은 답변에 사용한 정책의 ID를 골라 `"sourceIds": ["return-opened"]`처럼 반환합니다. Spring AI가 출처를 자동 선택하는 것은 아닙니다. `.entity()`의 스키마는 배열 형식을 안내하고, 아래 출처 검사는 선택한 ID가 실제 검색 결과에 있는지 확인합니다.
+모델은 답변에 사용한 정책의 ID를 골라 `"sourceIds": ["return-opened"]`처럼 반환합니다. `.entity()`의 스키마는 ID를 배열로 반환하도록 형식을 안내합니다.
 
 ### `.entity()`의 응답 형식은 모델에게 어떻게 전달될까?
 
@@ -301,27 +301,12 @@ sequenceDiagram
     end
     R->>M: 질문 + 검색한 항목의 원문과 ID
     M-->>R: answerable, 답변, sourceIds
-    R->>R: verifyCitations 시작 - 모델의 명시적인 답변 불가 여부 검사
-    break 응답이 있고 answerable이 false
-        R-->>Customer: NO_ANSWER 안내 후 처리 종료
-    end
-    R->>R: 응답 객체·answerable true·답변 본문·출처 ID 목록의 필수값 검사
-    break 필수값 누락
-        R-->>Customer: INVALID_CITATION 안내 후 처리 종료
-    end
-    R->>R: 모든 출처 ID가 이번 검색 결과에 있는지 검사
-    break 검색 결과에 없는 출처 ID가 있음
-        R-->>Customer: INVALID_CITATION 안내 후 처리 종료
-    end
-    R->>R: 검색 결과에서 인용한 정책만 골라 citedPolicies 생성
-    R-->>Customer: ANSWERED + unverifiedAnswer.answer() + citedPolicies
+    R->>R: verifyCitations에 모델 답변과 검색 결과 전달
+    R-->>Customer: 검증 결과에 따라 답변 또는 안내 반환
 ```
 
-그림의 `break`는 조건을 만족하면 안내를 반환하고 **이번 요청의 처리를 종료**한다는 뜻입니다. 해당 경로에서는 아래 단계로 진행하지 않습니다.<br>
-검색 결과 없음은 `answerWithSearchQuestion()`에서, 이후 세 검사는 `verifyCitations()`에서 코드 순서대로 처리합니다. 모든 검사를 통과해야 마지막 `ANSWERED` 반환에 도달합니다.
-
-`ANSWERED` 경로에서는 모델 답변과 실제 검색 결과에서 고른 인용 정책을 고객에게 반환합니다.<br>
-이때 검증하는 것은 필수 응답값과 출처 ID의 존재 여부이며, 답변의 모든 주장이 정책 원문과 일치하는지까지 자동 검증한 것은 아닙니다.
+그림의 `break`는 검색 결과가 없으면 안내를 반환하고 이번 요청의 처리를 끝낸다는 뜻입니다. 이때 채팅 모델은 호출하지 않습니다.<br>
+모델 답변을 받으면 Java가 `verifyCitations()`에 답변과 검색 결과를 넘깁니다. 어떤 조건에서 답변을 채택하거나 보류하는지는 [10-5의 답변 검증 순서](05-evidence.md#모델-답변을-검증하는-순서)에서 살펴봅니다.
 
 ## 3. 같은 빈 검색에서 기본 Advisor와 비교하기
 

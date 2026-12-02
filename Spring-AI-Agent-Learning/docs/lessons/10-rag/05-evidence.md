@@ -60,6 +60,36 @@ private Reply verifyCitations(UnverifiedAnswer unverifiedAnswer, List<PolicySear
 }
 ```
 
+## 모델 답변을 검증하는 순서
+
+[10-4](04-custom-generation.md)에서 채팅 모델의 응답을 `UnverifiedAnswer` 객체로 받았습니다.<br>
+여기서는 그다음 단계만 살펴봅니다. `Lesson04RagService`의 `answerWithSearchQuestion()`이 모델 답변과 이번에 검색한 정책 목록을 같은 클래스의 `verifyCitations()`에 넘깁니다.
+
+```mermaid
+sequenceDiagram
+    participant A as answerWithSearchQuestion()
+    participant V as verifyCitations()
+    Note over A,V: 앞 단계는 생략 (10-04)<br/>정책 검색 → 외부 LLM 호출 → 응답을 UnverifiedAnswer로 변환
+    A->>V: 모델 답변과 이번에 검색한 정책 목록
+    V->>V: 모델이 answerable=false로 답했는지 확인
+    break 모델이 답변할 수 없다고 응답
+        V-->>A: NO_ANSWER
+    end
+    V->>V: 응답 객체, answerable=true, 답변 본문, 출처 ID 목록 확인
+    break 응답이 없거나 필요한 값이 빠짐
+        V-->>A: INVALID_CITATION
+    end
+    V->>V: 답변의 출처 ID를 이번 검색 결과와 하나씩 비교
+    break 검색 결과에 없는 출처 ID가 하나라도 있음
+        V-->>A: INVALID_CITATION
+    end
+    V->>V: 검색한 정책 중 인용된 항목만 고름
+    V-->>A: ANSWERED + 모델 답변 + 인용된 정책
+```
+
+각 `break`에 해당하면 `verifyCitations()`가 그 자리에서 결과를 반환합니다.<br>
+예를 들어 이번에 `return-opened`만 검색했는데 모델이 `refund`를 출처로 적으면, 출처 ID를 비교하는 단계에서 `INVALID_CITATION`을 반환합니다.
+
 `unknownSource`를 계산하는 부분에서 모델이 적은 ID를 검색 결과와 하나씩 대조합니다.<br>
 모든 검사를 통과하면 `citedPolicies`에 실제로 검색한 정책 중 모델이 출처로 적은 정책만 담습니다.<br>
 `ANSWERED`가 확인한 범위는 위 표의 조건까지입니다. 답변에 필요한 조건과 예외가 원문과 일치하는지는 아래 실습에서 직접 비교합니다.
