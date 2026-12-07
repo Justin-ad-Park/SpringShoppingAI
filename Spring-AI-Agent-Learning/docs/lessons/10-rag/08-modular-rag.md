@@ -602,4 +602,4 @@ curl -sS http://127.0.0.1:8128/api/rag/modular \
 >
 > [Spring Blog 원문](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/)
 
-[이전: VectorStore 정책 갱신](07-policy-reload.md) · [10단원 목차](../10-rag.md) · [다음: 11단원 MCP](../11-mcp-workflow-agent.md)
+[이전: VectorStore 정책 갱신](07-policy-reload.md) · [10단원 목차](../10-rag.md) · [다음 선택 실습: 키워드로 후보 좁히기](09-keyword-metadata.md)

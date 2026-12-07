@@ -16,8 +16,11 @@ public class ShoppingService {
     private static final Logger log = LoggerFactory.getLogger(ShoppingService.class);
     static final String PRODUCT_SEARCH_CONDITION_EXTRACTION_INSTRUCTION = """
             TASK:EXTRACT
-            명시한 상품 카테고리(category: 음료/생활)와 배송비 포함 총예산(totalBudget)을 추출하세요.
-            예산은 원 단위 정수입니다. 말하지 않은 필드는 null로 두세요.
+            사용자 질문에서 상품 카테고리(category)와 배송비 포함 총예산(totalBudget)을 추출하세요.
+            category는 "음료" 또는 "생활" 중 질문에 해당하는 문자열 하나만 반환하세요.
+            카테고리를 언급하지 않았다면 null로 두고, 선택지들을 합친 문자열을 만들지 마세요.
+            totalBudget은 원 단위 정수입니다. 예를 들어 3만 원은 30000, 천 원은 1000입니다.
+            예산을 말하지 않았다면 추측하지 말고 null로 두세요.
             """;
     static final String SHOPPING_AGENT_INSTRUCTION = """
             TASK:AGENT

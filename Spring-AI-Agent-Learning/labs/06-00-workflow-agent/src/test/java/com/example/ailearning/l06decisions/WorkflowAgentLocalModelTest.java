@@ -185,6 +185,21 @@ class WorkflowAgentLocalModelTest {
         verifyNoInteractions(productCatalog);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"WORKFLOW", "HYBRID"})
+    void 모델이_카테고리_선택지를_합쳐서_반환하면_조회_전에_거부한다(String mode) throws Exception {
+        // Given: JSON 형식은 맞지만, 카테고리는 허용된 단일 값이 아니다.
+        MODEL.chat().setResponseText("{\"category\":\"음료/생활\",\"totalBudget\":30000}");
+
+        // When: 실제 Live 실패에서 확인한 조건 응답을 두 실행 방식에 전달한다.
+        JsonNode result = post(mode, SHOPPING_QUESTION);
+
+        // Then: 임의로 카테고리를 보정하지 않고, 상품 조회 전에 검증 실패로 종료한다.
+        assertThat(result.path("status").asString()).isEqualTo("FAILED");
+        assertThat(MODEL.chat().getRequests()).hasSize(1);
+        verifyNoInteractions(productCatalog);
+    }
+
     @Test
     void 소문자_실행_방식은_모델_호출_전에_거부한다() throws Exception {
         var response = appClient.postText("/api/compare/workflow", "음료 추천");

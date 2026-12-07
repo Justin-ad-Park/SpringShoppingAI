@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 @Timeout(180)
 class WorkflowAgentOpenAiLiveTest {
     private static final String SHOPPING_QUESTION =
-            "친구에게 줄 음료 선물을 찾고 있어요. 배송비까지 3만 원 안에서 추천해 주세요.";
+            "친구에게 줄 음료 카테고리에서 찾고 있어요. 배송비까지 3만 원 안에서 추천해 주세요.";
 
     @Autowired ShoppingService service;
     // 실제 검색·계산을 실행하면서 호출 기록만 남깁니다. 기록은 테스트마다 초기화됩니다.
@@ -39,12 +39,26 @@ class WorkflowAgentOpenAiLiveTest {
     void Workflow는_조건을_추출한_뒤_정해진_순서로_상품과_배송비를_조회한다() {
         RunResult result = run(ExecutionMode.WORKFLOW, SHOPPING_QUESTION);
 
+        // 추출 단계의 실패를 먼저 확인한 뒤, Java가 보장하는 조회 순서를 검사합니다.
+        assertCompleted(result);
         var order = inOrder(productCatalog);
         order.verify(productCatalog).search("음료", 30000);
         order.verify(productCatalog).calculatePriceDetail("P01");
         order.verify(productCatalog).calculatePriceDetail("P02");
         verifyNoMoreInteractions(productCatalog);
+    }
+
+    @Test
+    void Workflow는_음료_선물이라는_자연어에서도_단일_카테고리를_추출한다() {
+        // Given: '카테고리'라는 표현이 없는, 실제 실패했던 자연스러운 고객 질문이다.
+        String question = "친구에게 줄 음료 선물을 찾고 있어요. 배송비까지 3만 원 안에서 추천해 주세요.";
+
+        // When: 수정한 추출 프롬프트로 Workflow를 실행한다.
+        RunResult result = run(ExecutionMode.WORKFLOW, question);
+
+        // Then: 단일 카테고리와 원 단위 예산으로 상품을 조회하고 정상 완료한다.
         assertCompleted(result);
+        verify(productCatalog).search("음료", 30000);
     }
 
     @Test
@@ -115,7 +129,7 @@ class WorkflowAgentOpenAiLiveTest {
 
     private void assertCompleted(RunResult result) {
         // COMPLETED는 실행 완료입니다. 자연어 답변 전체의 사실성을 보증하는 상태가 아닙니다.
-        assertThat(result.status()).isEqualTo("COMPLETED");
+        assertThat(result.status()).as("실행 결과: %s", result).isEqualTo("COMPLETED");
         assertThat(result.answer()).isNotBlank();
     }
 }
