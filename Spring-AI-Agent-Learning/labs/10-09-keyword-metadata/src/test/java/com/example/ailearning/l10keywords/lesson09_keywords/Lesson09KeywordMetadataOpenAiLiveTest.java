@@ -3,11 +3,8 @@ package com.example.ailearning.l10keywords.lesson09_keywords;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import java.util.UUID;
 import com.example.ailearning.l10keywords.lesson09_keywords.support.PolicySearchPrinter;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
-import io.qdrant.client.QdrantClient;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,44 +15,32 @@ import org.springframework.ai.document.Document;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * 실제 OpenAI 키워드 추출·임베딩과 실제 Qdrant를 연결한다. 루트 .env의 OpenAI 설정이 필요하다.
+ * 앱 시작 시 고정 이름의 학습용 컬렉션을 삭제·재생성하고 실제 OpenAI로 정책을 새로 색인한다.
+ * 데이터가 삭제되는 학습용 구성으로 상용 서비스에는 적용하지 않는다. 루트 .env의 OpenAI 설정이 필요하다.
  * 준비: 저장소 루트에서 {@code bash Spring-AI-Agent-Learning/labs/10-09-keyword-metadata/runShell/start-qdrant.sh}.
  * 종료: 같은 폴더의 {@code stop-qdrant.sh}. 실행하면 OpenAI API 사용량이 발생한다.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DirtiesContext
 @Timeout(300)
 class Lesson09KeywordMetadataOpenAiLiveTest {
-    private static final String TEST_COLLECTION = "learning10_keywords_live_" + UUID.randomUUID().toString().replace("-", "");
     private static final List<String> EXPECTED_RETURN_IDS = List.of(
             "return-deadline", "return-defect-cost", "return-opened", "return-shipping-fee");
 
-    @Autowired Lesson09KeywordDocumentService documentService;
-    @Autowired Lesson09KeywordSearchService searchService;
-    @Autowired QdrantClient qdrantClient;
+    @Autowired Lesson09PolicySearchService searchService;
     @Autowired Environment environment;
     private List<Document> indexedPolicies;
 
-    @DynamicPropertySource
-    static void 테스트_컬렉션_분리(DynamicPropertyRegistry registry) {
-        registry.add("spring.ai.vectorstore.qdrant.collection-name", () -> TEST_COLLECTION);
-    }
-
     @BeforeAll
     @Timeout(300)
-    void 실제_모델로_키워드를_추출하고_정책_적재() throws Exception {
+    void 저장된_정책과_모델_설정_출력() {
         System.out.printf("키워드 추출 모델: %s | 임베딩 모델: %s%n",
                 environment.getProperty("spring.ai.openai.chat.options.model"),
                 environment.getProperty("spring.ai.openai.embedding.options.model"));
-        indexedPolicies = documentService.enrichKeywords(documentService.readPolicies());
+        indexedPolicies = searchService.findAllPolicies();
         PolicySearchPrinter.printStoredMetadata(indexedPolicies);
-        searchService.indexPolicies(indexedPolicies);
     }
 
     @BeforeEach
@@ -63,14 +48,9 @@ class Lesson09KeywordMetadataOpenAiLiveTest {
         TestNamePrinter.printTestName(testInfo);
     }
 
-    @AfterAll
-    void 테스트_컬렉션_정리() throws Exception {
-        qdrantClient.deleteCollectionAsync(TEST_COLLECTION).get();
-    }
-
     @Test
-    void 실제_추출_키워드로_여러_반품_정책을_조회하고_저장된_메타데이터를_출력한다() {
-        // Given: 키워드를 고정하거나 보정하지 않고 실제 모델의 추출 결과를 저장했다.
+    void 저장된_키워드로_여러_반품_정책을_조회하고_메타데이터를_출력한다() {
+        // Given: 이번 앱 시작 시 새로 추출하고 저장한 실제 모델의 키워드다.
         assertThat(indexedPolicies).hasSize(8);
 
         // When: '반품'이라는 배열 원소를 가진 정책을 Qdrant에서 조회한다.

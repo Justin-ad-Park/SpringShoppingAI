@@ -8,20 +8,20 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Service;
 
-/** 키워드로 후보를 조회한 뒤, 그 후보 안에서 질문과 가까운 정책을 검색한다. */
+/** 저장된 정책에서 키워드 후보 조회와 벡터 유사도 검색을 수행한다. 문서 적재는 담당하지 않는다. */
 @Service
-public class Lesson09KeywordSearchService {
+public class Lesson09PolicySearchService {
     private final VectorStore policyVectorStore;
     private final QdrantPolicyMetadataSearch policyMetadataSearch;
 
-    public Lesson09KeywordSearchService(VectorStore policyVectorStore, QdrantPolicyMetadataSearch policyMetadataSearch) {
+    public Lesson09PolicySearchService(VectorStore policyVectorStore, QdrantPolicyMetadataSearch policyMetadataSearch) {
         this.policyVectorStore = policyVectorStore;
         this.policyMetadataSearch = policyMetadataSearch;
     }
 
-    public void indexPolicies(List<Document> policies) {
-        policyMetadataSearch.initializeKeywordIndexes();
-        policyVectorStore.add(policies);
+    /** 저장된 정책의 본문과 메타데이터를 조회한다. 모델을 호출하거나 문서를 다시 적재하지 않는다. */
+    public List<Document> findAllPolicies() {
+        return policyMetadataSearch.findAllPolicies();
     }
 
     /** 1차: 저장된 keywords 배열에서 일치하는 원소가 있는 정책을 찾는다. 모델은 호출하지 않는다. */

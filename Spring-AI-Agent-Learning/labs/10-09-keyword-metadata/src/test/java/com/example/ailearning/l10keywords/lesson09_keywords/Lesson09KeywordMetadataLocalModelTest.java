@@ -5,11 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import com.example.ailearning.l10keywords.lesson09_keywords.support.PolicySearchPrinter;
 import com.example.ailearning.testsupport.model.OpenAiStubServer;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
-import io.qdrant.client.QdrantClient;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +16,7 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
@@ -26,6 +25,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 모델 응답은 고정하지만 Qdrant의 저장·배열 필터·벡터 검색은 실제로 실행한다.
+ * 고정 이름의 로컬 전용 컬렉션을 시작할 때 삭제·재생성한다. 같은 로컬 테스트를 동시에 실행하지 않는다.
  * 준비: 저장소 루트에서 {@code bash Spring-AI-Agent-Learning/labs/10-09-keyword-metadata/runShell/start-qdrant.sh}.
  * 종료: 같은 폴더의 {@code stop-qdrant.sh}. API 키는 필요 없다.
  */
@@ -34,14 +34,14 @@ import org.springframework.test.context.DynamicPropertySource;
 @DirtiesContext
 @Timeout(60)
 class Lesson09KeywordMetadataLocalModelTest {
-    private static final String TEST_COLLECTION = "learning10_keywords_local_" + UUID.randomUUID().toString().replace("-", "");
+    private static final String TEST_COLLECTION = "learning10_keyword_policies_local";
     private static final OpenAiStubServer MODEL = new OpenAiStubServer();
     private static final List<String> RETURN_POLICY_IDS = List.of(
             "return-deadline", "return-defect-cost", "return-opened", "return-shipping-fee");
 
-    @Autowired Lesson09KeywordDocumentService documentService;
-    @Autowired Lesson09KeywordSearchService searchService;
-    @Autowired QdrantClient qdrantClient;
+    @Autowired Lesson09PolicyIndexingService indexingService;
+    @Autowired Lesson09PolicySearchService searchService;
+    @Autowired VectorStore policyVectorStore;
     private List<Document> indexedPolicies;
 
     @DynamicPropertySource
@@ -52,10 +52,11 @@ class Lesson09KeywordMetadataLocalModelTest {
         registry.add("spring.ai.openai.base-url", MODEL::getBaseUrl);
         registry.add("spring.ai.vectorstore.qdrant.collection-name", () -> TEST_COLLECTION);
         registry.add("spring.ai.vectorstore.qdrant.dimensions", () -> 3);
+        // 시작 시 색인에도 고정 응답이 필요하므로 Spring 애플리케이션을 만들기 전에 설정한다.
+        configureModelResponses();
     }
 
-    @BeforeAll
-    void 고정_모델_응답으로_정책_적재() throws Exception {
+    private static void configureModelResponses() {
         Map<String, String> keywordResponses = Map.of(
                 "단순 변심 반품 신청 기한", "반품, 신청 기한, 반품, 7일",
                 "단순 변심 반품 배송비", "반품, 배송비, 단순 변심",
@@ -82,8 +83,12 @@ class Lesson09KeywordMetadataLocalModelTest {
             // 키워드로 검색 범위를 제한하는 효과를 확인하기 위한 고정값이며 실제 모델의 판단은 아니다.
             return new float[]{1, 0, 0};
         });
-        indexedPolicies = documentService.enrichKeywords(documentService.readPolicies());
-        searchService.indexPolicies(indexedPolicies);
+    }
+
+    @BeforeAll
+    void 시작할_때_저장한_정책_조회() {
+        indexedPolicies = searchService.findAllPolicies();
+        assertThat(MODEL.chat().getRequests()).hasSize(8);
     }
 
     @BeforeEach
@@ -92,12 +97,33 @@ class Lesson09KeywordMetadataLocalModelTest {
     }
 
     @AfterAll
-    void 테스트_컬렉션과_모델_서버_정리() throws Exception {
-        try {
-            qdrantClient.deleteCollectionAsync(TEST_COLLECTION).get();
-        } finally {
-            MODEL.close();
-        }
+    void 모델_서버_종료() {
+        // 컬렉션은 결과 확인을 위해 남긴다. 다음 앱 시작 시 같은 이름으로 삭제·재생성한다.
+        MODEL.close();
+    }
+
+    @Test
+    void 학습용_초기화를_다시_실행하면_기존_정책을_지우고_8개를_새로_색인한다() throws Exception {
+        // Given: 이전 실행에서 남은 문서를 가정해 정책 한 개를 더 저장한다.
+        Document oldPolicy = indexedPolicies.getFirst().mutate()
+                .id("00000000-0000-0000-0000-000000000001")
+                .metadata("policy_id", "old-policy")
+                .build();
+        policyVectorStore.add(List.of(oldPolicy));
+        assertThat(searchService.findAllPolicies()).hasSize(9);
+        int chatRequestsBefore = MODEL.chat().getRequests().size();
+        int embeddingRequestsBefore = MODEL.embeddings().getRequests().size();
+
+        // When: 앱 시작 시 사용하는 학습용 초기화를 다시 실행한다.
+        indexingService.recreatePolicyIndex();
+
+        // Then: 추가했던 이전 문서는 사라지고, 정책 파일 8개를 모델로 처리해 새로 저장한다.
+        var recreatedPolicies = searchService.findAllPolicies();
+        assertThat(recreatedPolicies).hasSize(8);
+        assertThat(recreatedPolicies).extracting(policy -> policy.getMetadata().get("policy_id"))
+                .doesNotContain("old-policy");
+        assertThat(MODEL.chat().getRequests()).hasSize(chatRequestsBefore + 8);
+        assertThat(MODEL.embeddings().getRequests().size()).isGreaterThan(embeddingRequestsBefore);
     }
 
     @Test
@@ -113,7 +139,6 @@ class Lesson09KeywordMetadataLocalModelTest {
 
         // Then: 4개 정책이 저장소에서 돌아오며, 공백과 중복이 정리된 목록도 보존된다.
         assertThat(indexedPolicies).hasSize(8);
-        assertThat(chatRequestsBefore).isEqualTo(indexedPolicies.size());
         assertThat(candidates).extracting(policy -> policy.getMetadata().get("policy_id"))
                 .containsExactlyElementsOf(RETURN_POLICY_IDS);
         assertThat(candidates.getFirst().getMetadata().get("keywords")).isEqualTo(List.of("반품", "신청 기한", "7일"));

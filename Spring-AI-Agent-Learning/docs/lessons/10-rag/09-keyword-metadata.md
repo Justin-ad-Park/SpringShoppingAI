@@ -2,6 +2,16 @@
 
 **학습 목표** 메타데이터 필터와 인덱스로 벡터 검색 범위를 줄이는 원리를 이해하고, Spring AI와 Qdrant에서 적용하는 방법을 익힙니다.
 
+> [!WARNING]
+> **[⚠️ 주의] 학습용 초기화 — 시작할 때 기존 컬렉션의 데이터를 삭제합니다**
+>
+> 앱과 Live 테스트는 시작할 때마다 `learning10_keyword_policies`를 삭제·재생성하고 정책을 새로 색인합니다.<br>
+> 로컬 테스트도 별도의 고정 컬렉션 `learning10_keyword_policies_local`을 같은 방식으로 초기화합니다.<br>
+> **기존 정책·키워드·벡터가 모두 사라지므로 이 시작 코드를 상용 서비스에 그대로 적용하면 안 됩니다.**<br>
+> 삭제 후 모델 호출이 실패해도 이전 데이터가 복구되는 것은 아닙니다.<br>
+> 상용 서비스는 저장된 데이터를 보존하고 필요한 변경분을 별도로 반영해야 합니다. 이 실습은 학습 흐름을 단순하게 보여 주기 위한 구성입니다.<br>
+> 앱·Live를 다시 시작할 때마다 키워드 추출과 문서 임베딩에 OpenAI API 사용량이 발생합니다.
+
 ## 1. 문서가 방대한 경우 메타데이터 색인으로 범위를 줄인 후 벡터 유사도 검색을 해서 성능을 높일 수 있다.
 
 벡터 유사도 검색은 **질문과 문서를 숫자 벡터로 표현하고, 두 벡터가 얼마나 가까운지 비교해 관련 문서를 찾는 방법**입니다.<br>
@@ -243,6 +253,10 @@ List<Document> foundPolicies = policyVectorStore.similaritySearch(SearchRequest.
 
 ### 저장 준비에서 수행하는 작업
 
+이 학습용 애플리케이션은 시작할 때 고정 이름의 컬렉션을 삭제하고 빈 컬렉션으로 다시 만듭니다.<br>
+그다음 아래 작업을 매번 수행해 정책 8개를 새로 저장합니다.<br>
+검색하는 동안에는 이렇게 저장한 키워드와 문서 벡터를 사용합니다.
+
 | 순서 | 처리 주체와 작업 | 다음 단계에 전달할 값 |
 |---|---|---|
 | 1 | 애플리케이션이 `TextReader`로 파일 읽기 | `List<Document>` |
@@ -274,8 +288,11 @@ List<Document> foundPolicies = policyVectorStore.similaritySearch(SearchRequest.
 | Spring AI 제공 | `KeywordMetadataEnricher.apply()` | 모델이 추출한 키워드를 문서에 추가 |
 | Spring AI 제공 | `VectorStore.add()`·`similaritySearch()` | 임베딩 호출과 저장·검색을 연결 |
 | Qdrant 제공 | 인덱스 생성·`scroll` | 필터 검색 구조 준비와 메타데이터만으로 조회 |
-| 샘플에서 작성 | `Lesson09KeywordDocumentService` | 파일 읽기와 추출 키워드 정리 |
-| 샘플에서 작성 | `Lesson09KeywordSearchService` | 적재·후보 조회·후보 내 검색 연결 |
+| 샘플에서 작성 | `Lesson09PolicyIndexingService` | 파일 읽기·키워드 추출·색인 생성·문서 저장으로 검색 준비 |
+| 샘플에서 작성 | `Lesson09PolicySearchService` | 저장된 정책에서 후보 조회와 벡터 검색 |
+
+`Lesson09PolicyIndexingService`는 **검색할 정책을 준비하고 저장하는 역할**, `Lesson09PolicySearchService`는 **저장된 정책을 조회하는 역할**입니다.<br>
+애플리케이션이 시작할 때 색인 Service가 학습용 컬렉션을 초기화하고 정책을 저장하며, 테스트는 검색 Service로 조회합니다.
 
 ### 7-1. 파일을 읽고 키워드 추출하기
 
@@ -288,7 +305,7 @@ List<Document> policies = new TextReader(resource).read();
 ```
 
 파일 내용을 담은 문서 한 개가 목록으로 반환됩니다.<br>
-[Lesson09KeywordDocumentService.readPolicies()](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordDocumentService.java)는 폴더의 각 파일을 읽어 하나의 목록으로 모으고, 파일명으로 `policy_id`, 첫 줄로 `title`을 추가합니다.<br>
+[Lesson09PolicyIndexingService](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09PolicyIndexingService.java)의 내부 메서드 `readPolicies()`는 폴더의 각 파일을 읽어 하나의 목록으로 모으고, 파일명으로 `policy_id`, 첫 줄로 `title`을 추가합니다.<br>
 각 파일이 짧은 정책 하나이므로 이번에는 청크로 더 나누지 않습니다.
 
 다음은 Spring AI 키워드 추출 기능의 최소 사용 예시입니다.<br>
@@ -326,7 +343,7 @@ keywordMetadataEnricher = new KeywordMetadataEnricher(
 ```
 
 배열 원소로 조회하려면 이 값을 목록으로 바꿔 저장해야 합니다.<br>
-실제 `enrichKeywords()`에서 빈 값 검증을 생략하고 변환·대입 부분을 발췌했습니다.
+Service 내부의 `enrichKeywords()`에서 빈 값 검증을 생략하고 변환·대입 부분을 발췌했습니다.
 
 ```java
 List<String> keywords = Arrays.stream(extractedKeywords.split(","))
@@ -360,17 +377,55 @@ policy.getMetadata().put("keywords", keywords);
 모델이 항상 같은 단어·개수를 반환하는 것은 아닙니다.<br>
 코드가 추출하지 않은 단어를 임의로 보충하지는 않습니다.
 
-### 7-3. 인덱스를 준비하고 문서 적재하기
+### 7-3. 학습용 컬렉션을 시작할 때마다 새로 만들고 색인하기
 
-[Lesson09KeywordSearchService.indexPolicies()](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordSearchService.java)의 두 호출입니다.
+[Lesson09PolicyIndexingService.recreatePolicyIndex()](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09PolicyIndexingService.java)는 기존 컬렉션을 삭제·재생성한 뒤 파일 읽기·키워드 추가·색인을 수행합니다.<br>
+실제 메서드에서 로그 출력만 생략한 발췌입니다.
 
 ```java
-policyMetadataSearch.initializeKeywordIndexes();
-policyVectorStore.add(policies);
+public void recreatePolicyIndex() throws IOException {
+    policyMetadataSearch.recreateCollection();
+    List<Document> policies = readPolicies();
+    List<Document> policiesWithKeywords = enrichKeywords(policies);
+    policyMetadataSearch.initializeKeywordIndexes();
+    policyVectorStore.add(policiesWithKeywords);
+}
 ```
 
-첫 호출은 샘플 메서드로, Qdrant Java 클라이언트 라이브러리(SDK)를 사용해 `keywords`와 `policy_id` 필드에 `keyword` 인덱스를 만듭니다.<br>
-두 번째는 Spring AI API로, 전달받은 문서를 임베딩하고 본문·메타데이터와 함께 Qdrant에 저장합니다.
+처음의 `recreateCollection()`은 **설정된 컬렉션 전체를 삭제하고 다시 생성하는 샘플 메서드**입니다.<br>
+Qdrant SDK를 사용하며, Spring AI가 준비한 벡터 차원·유사도 설정을 읽어 새 컬렉션에도 동일하게 적용합니다.<br>
+컬렉션 이름은 바꾸지 않으므로 이전 실행이 강제 종료되어도 다음 시작에서 같은 컬렉션을 초기화합니다.<br>
+`readPolicies()`와 `enrichKeywords()`는 이 Service 내부에서만 사용하는 `private` 메서드입니다.<br>
+`initializeKeywordIndexes()`는 샘플 메서드로, Qdrant Java 클라이언트 라이브러리(SDK)를 사용해 `keywords`와 `policy_id` 필드에 `keyword` 인덱스를 만듭니다.<br>
+`policyVectorStore.add()`는 Spring AI API로, 키워드를 추가한 문서를 임베딩하고 본문·메타데이터와 함께 Qdrant에 저장합니다.<br>
+테스트가 출력할 메타데이터와 전체 정책 수는 검색 Service의 `findAllPolicies()`로 저장소에서 읽습니다.
+
+이 초기화 메서드를 시작 시 호출하는 코드는 [KeywordMetadataApplication](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/KeywordMetadataApplication.java)에 있습니다.
+
+```java
+@Bean
+ApplicationRunner initializePolicyIndex(Lesson09PolicyIndexingService indexingService) {
+    return args -> indexingService.recreatePolicyIndex();
+}
+```
+
+`ApplicationRunner`는 Spring Boot가 애플리케이션 시작 과정에서 빈 준비를 마친 뒤 한 번 실행하는 초기화 코드입니다.<br>
+`@Bean`으로 등록한 람다는 실행 시 색인 Service를 호출합니다.<br>
+앱을 다시 시작하면 기존 컬렉션을 삭제하고 다시 색인합니다.<br>
+`@SpringBootTest`도 애플리케이션을 시작하므로 같은 초기화 과정을 거칩니다.<br>
+`initialize-schema: true`는 컬렉션이 없을 때 Spring AI가 준비하는 설정입니다.<br>
+이 설정 자체가 기존 데이터를 삭제하는 것은 아니며, 이 실습의 `recreateCollection()`이 별도로 삭제·재생성을 수행합니다.
+
+시작 로그에서 삭제를 알리는 경고와 정책 8개를 색인한 결과를 확인합니다.<br>
+로그 메시지 부분을 발췌하면 다음과 같습니다.
+
+```text
+학습용 초기화: 설정된 Qdrant 컬렉션의 기존 정책을 모두 삭제하고 다시 색인합니다. 상용 서비스에 적용하지 마세요.
+학습용 컬렉션을 다시 생성하고 정책 8개를 색인했습니다.
+```
+
+종료 시에는 컬렉션을 남겨 Dashboard에서 결과를 확인할 수 있게 합니다.<br>
+다음 앱·테스트 시작 때 같은 컬렉션을 초기화하므로 종료 시 정리 코드의 실행 여부에 의존하지 않습니다.
 
 ### 7-4. 키워드로 여러 후보 조회하기
 
@@ -470,13 +525,12 @@ Qdrant 전용 조회 API를 직접 사용한 1차 `scroll`과, Spring AI API로 
 | `refund-period` | 환불 승인 후 영업일 기준 3일 이내 처리 시작 |
 | `refund-method` | 결제 수단에 따라 카드 취소·계좌 입금 |
 
-테스트의 실행 흐름을 모으면 다음과 같습니다.<br>
-두 Service는 Spring에서 주입받으며 각 메서드는 앞 절에서 설명한 샘플 메서드입니다.
+애플리케이션이 시작되면 학습용 컬렉션을 새로 생성하고 색인을 준비합니다.<br>
+테스트의 `@BeforeAll`은 색인을 실행하지 않고 검색 Service로 저장된 정책을 읽어 출력합니다.<br>
+이후 검색 테스트의 흐름은 다음과 같습니다.
 
 ```java
-var policies = documentService.readPolicies();
-var enrichedPolicies = documentService.enrichKeywords(policies);
-searchService.indexPolicies(enrichedPolicies);
+var indexedPolicies = searchService.findAllPolicies();
 
 var candidates = searchService.findKeywordCandidates("반품");
 var foundPolicies = searchService.searchWithinCandidates(
@@ -493,13 +547,17 @@ var foundPolicies = searchService.searchWithinCandidates(
 ```
 
 [로컬 테스트](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordMetadataLocalModelTest.java)는 키워드·임베딩 HTTP 응답을 고정하며, Qdrant 저장·조회·유사도 검색은 실제 컨테이너에서 실행합니다.<br>
-OpenAI API 키는 필요 없습니다.
+OpenAI API 키는 필요 없습니다.<br>
+고정 응답은 앱 시작 전에 설정하고, `learning10_keyword_policies_local` 컬렉션을 삭제·재생성해 검증합니다.<br>
+앱·Live와 다른 컬렉션을 사용하므로 실제 모델로 만든 정책과 고정 벡터가 섞이지 않습니다.<br>
+종료 시에는 삭제하지 않아 결과를 확인할 수 있으며, 다음 실행에서 같은 이름의 컬렉션을 초기화합니다.
 
 | 입력·실행 | 확인할 결과 | 개념·코드와의 연결 |
 |---|---|---|
 | 키워드 문자열에 공백과 중복을 넣어 적재 | 원문과 정리된 `keywords` 목록이 함께 저장됨 | 문자열을 나누고 중복을 제거한 7-2의 처리 |
 | `반품` 키워드로 1차 조회 | 네 반품 정책이 반환되고 모델 요청 수는 증가하지 않음 | 메타데이터 필터는 벡터 없이 저장된 값으로 조회 |
 | 같은 필드에서 `도서산간`으로 조회 | 배송 정책 한 개가 반환됨 | 키워드 값이 바뀌어도 같은 목록 필드를 사용 |
+| 이전 문서를 하나 더 저장한 뒤 초기화 메서드 재호출 | 이전 문서는 사라지고 정책 파일 8개를 다시 모델로 처리해 저장 | 기존 컬렉션을 삭제하고 새로 색인하는 학습용 시작 절차 |
 | 같은 질문·`topK=4`로 전체 정책 검색과 반품 후보 검색을 각각 실행 | 고정 벡터 설정에서 전체 검색은 배송·환불 정책 4개, 반품 후보 검색은 반품 정책 4개를 반환 | 반환 상한은 같게 하고 키워드로 검색 범위를 제한하는 효과 비교 |
 | 없는 키워드 `우주정거장`으로 조회 | 빈 후보·빈 결과, 질문 임베딩 생략 | 후보가 없는 경우의 반환 흐름 |
 
@@ -514,7 +572,7 @@ OpenAI API 키는 필요 없습니다.
 > 순위가 예상과 다르다면 원하는 정책이 후보에 들어왔는지부터 확인합니다.<br>
 > 1차에서 제외된 정책은 2차 유사도 검색에서도 선택될 수 없습니다.
 
-### 테스트 2. 실제 모델로 키워드를 추출하고 질문별 순위 비교하기
+### 테스트 2. 실제 모델로 매번 정책을 준비하고 질문별 순위 비교하기
 
 루트 `.env`에 `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`을 준비하고 실행합니다.<br>
 실제 API 사용량이 발생합니다.<br>
@@ -524,7 +582,11 @@ OpenAI API 키는 필요 없습니다.
 ./gradlew :Spring-AI-Agent-Learning:labs:10-09-keyword-metadata:test --tests '*Lesson09KeywordMetadataOpenAiLiveTest'
 ```
 
-[Live 테스트](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordMetadataOpenAiLiveTest.java)는 실제 추출 값과 저장소에서 조회한 메타데이터를 출력합니다.<br>
+[Live 테스트](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordMetadataOpenAiLiveTest.java)는 앱과 같은 `learning10_keyword_policies` 컬렉션의 정책을 검색합니다.<br>
+시작할 때마다 같은 이름의 컬렉션을 삭제·재생성하고 실제 OpenAI로 키워드를 추출하고 문서를 임베딩합니다.<br>
+정책 8개는 해당 실행의 세 테스트가 함께 사용하고, 종료 후에도 컬렉션을 남겨 둡니다.<br>
+`@BeforeAll`은 저장된 메타데이터를 읽어 출력하는 역할만 합니다.<br>
+재실행할 때도 키워드 추출·문서 임베딩·질문 임베딩 모두 실제 OpenAI API 사용량이 발생합니다.<br>
 같은 반품 후보 목록에 세 질문을 넣어 다음 정책이 1위인지 검증합니다.
 
 비교 테스트와 앞 절의 호출 예시는 전체 순위를 보여 주기 위해 전체 검색의 `topK`를 정책 수로, 후보 내 검색의 `topK`를 후보 수로 지정합니다.<br>
@@ -622,7 +684,8 @@ OpenAI API 키는 필요 없습니다.
 3. 필터는 선택 조건이고 인덱스는 그 조건에 맞는 문서를 효율적으로 찾기 위한 검색 구조입니다.<br>
    메타데이터 필드를 저장했다고 모든 필드의 인덱스가 자동 생성되는 것은 아닙니다.<br>
    이 샘플은 `keywords`와 `policy_id`에 인덱스를 별도로 준비합니다.
-4. 저장 준비에서 문서별 키워드를 추출하고 문서 벡터를 만들어 저장합니다.<br>
+4. 이 학습용 앱은 시작할 때마다 컬렉션을 초기화하고 문서별 키워드를 추출하며 문서 벡터를 새로 저장합니다.<br>
+   해당 실행의 검색에서는 저장된 키워드와 문서 벡터를 사용합니다.<br>
    1차 키워드 조회는 모델을 호출하지 않습니다.<br>
    후보가 있으면 2차 검색에서 질문을 임베딩해 저장된 문서 벡터와 비교합니다.
 5. 후보 범위 외에도 인덱스·저장소의 검색 방법·임베딩 통신·조회 횟수가 시간에 영향을 줍니다.<br>

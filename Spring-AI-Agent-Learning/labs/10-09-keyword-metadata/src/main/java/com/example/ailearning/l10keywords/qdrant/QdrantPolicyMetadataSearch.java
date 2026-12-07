@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import io.qdrant.client.QdrantClient;
+import io.qdrant.client.grpc.Collections.CreateCollection;
 import io.qdrant.client.grpc.Common.Filter;
 import io.qdrant.client.grpc.Common.PointId;
 import io.qdrant.client.grpc.JsonWithInt.Value;
@@ -32,6 +33,25 @@ public class QdrantPolicyMetadataSearch {
         this.collectionName = collectionName;
     }
 
+    /** 학습용 초기화다. 지정된 컬렉션의 모든 데이터를 삭제하므로 상용 서비스의 시작 코드로 사용하면 안 된다. */
+    public void recreateCollection() {
+        try {
+            // Spring AI가 준비한 벡터 차원·거리 계산 설정을 그대로 사용해 빈 컬렉션을 다시 만든다.
+            var vectorsConfig = qdrantClient.getCollectionInfoAsync(collectionName, Duration.ofSeconds(10))
+                    .get().getConfig().getParams().getVectorsConfig();
+            qdrantClient.deleteCollectionAsync(collectionName, Duration.ofSeconds(10)).get();
+            qdrantClient.createCollectionAsync(CreateCollection.newBuilder()
+                    .setCollectionName(collectionName)
+                    .setVectorsConfig(vectorsConfig)
+                    .build(), Duration.ofSeconds(10)).get();
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Qdrant 학습용 컬렉션 초기화 중 중단되었습니다.", error);
+        } catch (ExecutionException error) {
+            throw new IllegalStateException("Qdrant 학습용 컬렉션을 다시 생성하지 못했습니다.", error.getCause());
+        }
+    }
+
     public void initializeKeywordIndexes() {
         try {
             // keywords 배열 원소와 2차 검색의 policy_id 조건을 각각 인덱싱한다.
@@ -51,17 +71,26 @@ public class QdrantPolicyMetadataSearch {
         }
     }
 
+    /** 저장된 메타데이터 출력과 정책 수 확인에 사용한다. 벡터는 조회하지 않는다. */
+    public List<Document> findAllPolicies() {
+        return findPolicies(Filter.getDefaultInstance());
+    }
+
     public List<Document> findPoliciesByKeyword(String keyword) {
         Filter keywordFilter = Filter.newBuilder()
                 .addMust(matchKeyword("keywords", keyword))
                 .build();
+        return findPolicies(keywordFilter);
+    }
+
+    private List<Document> findPolicies(Filter filter) {
         List<Document> candidates = new ArrayList<>();
         PointId nextPageOffset = null;
         try {
             do {
                 var request = ScrollPoints.newBuilder()
                         .setCollectionName(collectionName)
-                        .setFilter(keywordFilter)
+                        .setFilter(filter)
                         .setWithPayload(enable(true))
                         .setLimit(100);
                 if (nextPageOffset != null) {
@@ -77,9 +106,9 @@ public class QdrantPolicyMetadataSearch {
             } while (nextPageOffset != null);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Qdrant 키워드 조회 중 중단되었습니다.", error);
+            throw new IllegalStateException("Qdrant 정책 조회 중 중단되었습니다.", error);
         } catch (ExecutionException error) {
-            throw new IllegalStateException("Qdrant 키워드 조회에 실패했습니다.", error.getCause());
+            throw new IllegalStateException("Qdrant 정책 조회에 실패했습니다.", error.getCause());
         }
         // 1차 결과는 관련성 순위가 아니다. 실습 출력이 읽기 쉽도록 정책 ID순으로 정렬한다.
         return candidates.stream()
