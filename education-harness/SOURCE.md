@@ -1,6 +1,10 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.11`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.12`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.12 — 2026-12-07
+
+- 교재 이미지의 단원별·공용 저장 기준을 프로젝트 설정에 명시하고, 삽화 스킬의 JPG 저장 예시를 단원 폴더에 맞춥니다.
 
 ## 0.3.11 — 2026-12-02
 

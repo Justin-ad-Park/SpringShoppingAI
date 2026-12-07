@@ -8,7 +8,7 @@ Spring AI에서 `Document`는 **AI가 검색하고 활용할 수 있도록 정�
 
 초등학생도 이해할 수 있도록 비유하면, **도서관에서 책의 내용과 특징을 정리해 놓은 정보 카드**라고 생각하면 됩니다.
 
-![Document 정보 카드. 도서-001에 토끼에 관한 글, 분류·출처·페이지, 관련성 점수 0.95가 담겨 있습니다. 미디어는 null입니다.](../img/rag-document-card.jpg)
+![Document 정보 카드. 도서-001에 토끼에 관한 글, 분류·출처·페이지, 관련성 점수 0.95가 담겨 있습니다. 미디어는 null입니다.](img/rag-document-card.jpg)
 
 이처럼 Document는 정보의 내용뿐만 아니라, 정보를 구분하기 위한 식별자, 정보에 대한 부가 설명, 검색 관련성 점수 등을 함께 담을 수 있습니다.
 
@@ -49,7 +49,7 @@ Document가 담고 있는 실제 글자 정보입니다.<br>
 글자가 아닌 사진, 이미지, 음성 등의 실제 정보를 담는 항목입니다.<br>
 예를 들어 두부에 대한 설명이 글로 되어 있다면 `text`에 담고, 두부의 사진이라면 `media`에 담습니다.
 
-![텍스트 Document에는 두부 설명이 text에 담기고 media는 null입니다. 미디어 Document에는 두부 사진이 media에 담기고 text는 null입니다.](../img/rag-document-text-media.jpg)
+![텍스트 Document에는 두부 설명이 text에 담기고 media는 null입니다. 미디어 Document에는 두부 사진이 media에 담기고 text는 null입니다.](img/rag-document-text-media.jpg)
 
 Spring AI의 Document는 `text`와 `media` 중 하나만 담을 수 있습니다. 두 가지를 동시에 담는 구조는 아닙니다.
 
@@ -84,7 +84,7 @@ Java에서는 `Map<String, Object>` 형태로 관리합니다.
 **사용자가 찾고 있는 정보와 해당 Document가 얼마나 관련 있는지를 나타내는 점수**입니다.<br>
 예를 들어 사용자가 "단백질이 풍부한 음식은 무엇인가요?"라고 검색했다고 가정해 보겠습니다.
 
-![단백질이 풍부한 음식을 검색한 관련성 점수 예시. 두부 0.97, 달걀 0.93, 사과 0.35, 자전거 0.05입니다.](../img/rag-document-relevance-scores.jpg)
+![단백질이 풍부한 음식을 검색한 관련성 점수 예시. 두부 0.97, 달걀 0.93, 사과 0.35, 자전거 0.05입니다.](img/rag-document-relevance-scores.jpg)
 
 일반적으로 점수가 높을수록 사용자의 질문과 관련성이 높다는 의미입니다.<br>
 Document를 처음 만들었거나 검색 관련성 점수가 부여되지 않았다면 `null`일 수 있습니다.
@@ -123,7 +123,7 @@ Document document = Document.builder()
 
 Document는 RAG를 구현할 때 정보를 수집하고, 가공하고, 저장하고, 검색하는 과정에서 사용되는 표준 데이터 객체입니다.
 
-![원본 데이터에서 Document를 읽은 뒤 분할하고 임베딩해 벡터 저장소에 저장합니다. 질문과 관련된 Document를 검색해 채팅 모델에 전달합니다.](../img/rag-document-pipeline.jpg)
+![원본 데이터에서 Document를 읽은 뒤 분할하고 임베딩해 벡터 저장소에 저장합니다. 질문과 관련된 Document를 검색해 채팅 모델에 전달합니다.](img/rag-document-pipeline.jpg)
 
 여기서 중요한 점은 하나의 PDF 파일이 반드시 하나의 Document가 되는 것은 아니라는 것입니다. 긴 문서를 여러 개의 작은 정보 단위(Chunk)로 나누면 각각의 Chunk도 하나의 Document가 될 수 있습니다.
 

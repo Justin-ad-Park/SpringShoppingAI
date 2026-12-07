@@ -64,7 +64,7 @@
 계층형 분류는 이런 상하위 관계를 이용한 분류입니다.<br>
 모델을 반드시 두 번 호출해야 한다는 뜻은 아닙니다.
 
-![반품 RETURN의 소분류 FEE와 교환 EXCHANGE의 소분류 FEE. 소분류 코드는 같지만 각각 반품 배송비 문의와 교환 배송비 문의를 가리킵니다.](../img/intent-hierarchy-fee.jpg)
+![반품 RETURN의 소분류 FEE와 교환 EXCHANGE의 소분류 FEE. 소분류 코드는 같지만 각각 반품 배송비 문의와 교환 배송비 문의를 가리킵니다.](img/intent-hierarchy-fee.jpg)
 
 같은 `FEE`가 반품과 교환에 모두 있습니다. 대분류와 소분류를 함께 읽으면 `RETURN:FEE`는 반품 배송비 문의, `EXCHANGE:FEE`는 교환 배송비 문의로 구분됩니다.
 

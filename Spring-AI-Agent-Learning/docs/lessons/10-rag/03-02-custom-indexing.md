@@ -10,7 +10,7 @@
 이번에는 `## return-opened`를 경계로 삼아 개봉 반품 제한과 불량·오배송 예외를 한 청크로 보관합니다.<br>
 검색 결과에서 `return-opened`라는 ID와 `policies/return-policies.md#return-opened`라는 출처를 바로 확인할 수 있습니다.
 
-![같은 return-policies.md를 두 방식으로 나눈 그림. 토큰 수 기준에서는 크기에 맞춰 경계를 잡습니다. 정책 제목 기준에서는 개봉 반품 제한과 불량·오배송 예외가 return-opened 청크에 함께 들어갑니다.](../img/rag-chunking-comparison.jpg)
+![같은 return-policies.md를 두 방식으로 나눈 그림. 토큰 수 기준에서는 크기에 맞춰 경계를 잡습니다. 정책 제목 기준에서는 개봉 반품 제한과 불량·오배송 예외가 return-opened 청크에 함께 들어갑니다.](img/rag-chunking-comparison.jpg)
 
 위쪽 줄은 토큰 수에 따라 경계를 잡는 원리를 보여 줍니다. 실제 120토큰 설정에서는 `## return-opened` 제목이 두 번째 청크 끝에, 개봉 반품 정책의 본문은 세 번째와 네 번째 청크에 들어갔습니다. [10-03-01 테스트](03-01-standard-indexing-extension.md#테스트-같은-정책-파일을-두-청크-크기로-나눠-비교하기)
 

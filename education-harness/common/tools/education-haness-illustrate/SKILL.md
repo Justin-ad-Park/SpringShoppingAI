@@ -20,11 +20,11 @@ description: 교재 작업 AI가 지정한 위치·요소·관계에 맞춰 삽�
 
 1. 지정한 위치의 본문과 관련 코드를 확인합니다. 요소의 이름·관계·방향을 프롬프트에 옮겨 Codex 이미지 생성 도구에 전달합니다. 내장 도구를 쓸 수 없으면 사용자가 허용한 경우에 한해 ChatGPT에서 공개 가능한 설명으로 생성할 수 있는지 확인합니다.
 2. 그림을 학습 질문과 대조합니다. 관계나 문구가 지시와 다르면 바로잡은 뒤 저장합니다.
-3. 저장소 루트에서 아래 명령으로 원본을 JPG로 변환합니다. 다른 저장소에서는 대상 경로를 [프로젝트 설정](../../../project.md)에 맞춥니다.
+3. [프로젝트의 교재 이미지 저장 기준](../../../project.md#교재-이미지-저장-위치)에서 대상 경로를 정하고, 저장소 루트에서 아래 명령으로 원본을 JPG로 변환합니다.
 
 ```bash
 bash education-harness/common/tools/education-haness-illustrate/scripts/save-jpg.sh \
-    "/path/to/source.png" "Spring-AI-Agent-Learning/docs/lessons/img/example.jpg"
+    "/path/to/source.png" "Spring-AI-Agent-Learning/docs/lessons/10-rag/img/example.jpg"
 ```
 
 기본 크기는 긴 변 1200px 이하입니다. 글자가 많거나 더 작게 보여 줄 그림은 세 번째 인자로 긴 변의 최대 크기를 조절합니다.<br>

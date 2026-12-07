@@ -10,7 +10,7 @@
 05단원에서는 상담 앱 안에 있는 상품 검색 메서드를 실행했습니다.<br>
 이번에는 상품 데이터가 별도 프로그램인 `shopping-mcp`에 있습니다.
 
-![상담 앱의 MCP 클라이언트가 shopping-mcp로 searchProducts를 요청하고 상품 목록을 받는 그림](../img/mcp-product-search.jpg)
+![상담 앱의 MCP 클라이언트가 shopping-mcp로 searchProducts를 요청하고 상품 목록을 받는 그림](img/mcp-product-search.jpg)
 
 상담 앱의 **MCP 클라이언트**가 `searchProducts`에 음료와 가격 상한을 전달합니다.<br>
 **MCP 서버**인 `shopping-mcp`가 이 조건으로 상품을 검색해 허브티와 드립 커피를 돌려줍니다.<br>

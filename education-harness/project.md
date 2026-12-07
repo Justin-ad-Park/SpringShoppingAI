@@ -44,13 +44,21 @@
 - [학습 방법](../Spring-AI-Agent-Learning/docs/learning-guide.md): 학습자가 직접 읽을 코드와 제공되는 보조 코드 구분.
 - [실행 안내](../Spring-AI-Agent-Learning/docs/run-guide.md): 설정과 실제 실행 위치의 기준 문서.
 - 개념 설명 작성 예시로 [10단원 RAG의 급식표 예시](../Spring-AI-Agent-Learning/docs/lessons/10-rag.md#개념-먼저-이해하기)와 [10-0 Document의 정보 카드](../Spring-AI-Agent-Learning/docs/lessons/10-rag/00-document.md)를 사용합니다. 각각 같은 질문에 대한 두 답의 비교, 구체적인 값으로 구조를 보여 주는 예입니다.
-- 그림 작성은 [공통 기준](common/rules/diagrams.md)을 따릅니다. 교재 삽화 JPG는 [단원 이미지 폴더](../Spring-AI-Agent-Learning/docs/lessons/img)에 둡니다.
+- 그림 작성은 [공통 기준](common/rules/diagrams.md)을 따릅니다.
 - [루트 build.gradle](../build.gradle), [settings.gradle](../settings.gradle), 각 실습 빌드·설정 파일에서 실제 버전과 등록을 확인.
 
 현재 공통 버전은 Java 21 / Spring Boot 4.2.0 / Spring AI 2.1.0입니다.<br>
 숫자만 복사하지 말고 변경 시 실제 빌드를 다시 확인합니다.<br>
 API·설정 설명은 해당 버전의 실제 소스·서명과 공식 문서로 대조합니다.<br>
 문서를 개선한다는 이유로 버전을 올리지 않습니다.
+
+### 교재 이미지 저장 위치
+
+경로는 `Spring-AI-Agent-Learning/docs/`를 기준으로 합니다.
+
+- 한 단원에서만 쓰는 이미지는 `lessons/<단원 폴더>/img/`에 둡니다. 메인 교재와 부주제가 같은 폴더를 사용합니다.
+- 여러 단원이 함께 쓰는 이미지는 공용 `lessons/img/`에 둡니다.
+- 예를 들어 10단원 메인 교재에서는 `10-rag/img/rag-overview.jpg`, 10단원 부주제에서는 `img/rag-document-card.jpg`처럼 문서에서 이미지까지의 상대 경로로 연결합니다.
 
 ## 단원과 실행 모듈
 

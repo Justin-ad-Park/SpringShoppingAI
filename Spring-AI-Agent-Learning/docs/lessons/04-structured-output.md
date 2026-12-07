@@ -33,7 +33,7 @@ Spring AI는 원하는 데이터 구조를 모델에 전달하고 응답을 Java
 
 개념 참고: [Spring AI의 구조화 응답 설명](https://docs.spring.io/spring-ai/reference/api/structured-output.html).
 
-![img.png](img/img.png)
+![img.png](04-structured-output/img/img.png)
 
 ## 실습 안내
 
