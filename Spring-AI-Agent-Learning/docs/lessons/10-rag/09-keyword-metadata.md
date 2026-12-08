@@ -1,11 +1,11 @@
 # 10-9. 키워드로 후보를 좁힌 뒤 질문으로 정책 검색하기
 
-**학습 목표** 메타데이터 필터와 인덱스로 벡터 검색 범위를 줄이는 원리를 이해하고, Spring AI와 Qdrant에서 적용하는 방법을 익힙니다.
+**학습 목표** 메타데이터 색인과 필터 조건을 벡터 검색에 함께 적용해 검색 범위를 줄이고, 두 검색 방식의 성능 차이를 비교합니다.
 
 > [!WARNING]
 > **[⚠️ 주의] 학습용 초기화 — 시작할 때 기존 컬렉션의 데이터를 삭제합니다**
 >
-> 앱과 Live 테스트는 시작할 때마다 `learning10_keyword_policies`를 삭제·재생성하고 정책을 새로 색인합니다.<br>
+> 앱과 기본 Live 테스트는 시작할 때마다 `learning10_keyword_policies`를 삭제·재생성하고 정책을 새로 색인합니다.<br>
 > 로컬 테스트도 별도의 고정 컬렉션 `learning10_keyword_policies_local`을 같은 방식으로 초기화합니다.<br>
 > **기존 정책·키워드·벡터가 모두 사라지므로 이 시작 코드를 상용 서비스에 그대로 적용하면 안 됩니다.**<br>
 > 삭제 후 모델 호출이 실패해도 이전 데이터가 복구되는 것은 아닙니다.<br>
@@ -28,6 +28,11 @@
 또한 저장소에 `keywords`의 **색인(인덱스)**을 미리 만들어, 특정 키워드를 가진 문서 ID를 효율적으로 찾을 수 있게 합니다.<br>
 이 실습에서는 `반품`이라는 값으로 `return-deadline`, `return-defect-cost`, `return-opened`, `return-shipping-fee` 정책을 찾습니다.<br>
 이름은 각 정책 파일명에서 가져온 메타데이터의 `policy_id` 값입니다.
+
+**필터로 범위를 정하고 벡터로 관련성을 판단한다는 논리적 단계가, 반드시 애플리케이션의 두 번 요청을 뜻하지는 않습니다.**<br>
+키워드 필터 조건과 질문 벡터를 Qdrant의 **한 검색 요청에 함께 전달**할 수 있습니다.<br>
+아래 삽화는 저장소가 필터로 범위를 정하고 벡터로 관련성을 판단하는 논리적 단계를 펼쳐 보여 줍니다.<br>
+애플리케이션은 후보 목록을 따로 조회하지 않고, 필터와 벡터를 한 검색 요청에 전달합니다. 이 수업은 ① 전체 벡터 검색과 ③ 키워드 필터 포함 검색을 비교합니다.
 
 ![문서의 본문·임베딩 벡터·메타데이터 구성과 keywords 색인으로 반품 후보를 고른 뒤 질문으로 벡터 유사도 검색을 하는 과정](img/keyword-metadata-index-search.jpg)
 
@@ -145,7 +150,7 @@ Qdrant를 사용하면 애플리케이션은 저장·조회 요청을 외부 저
 |---|---|---|
 | 실행 위치 | Java 애플리케이션 내부 | 별도 컨테이너 |
 | 데이터 보관 | 예제에서 만든 메모리 저장소 | Qdrant 저장 공간과 연결된 Docker 볼륨 |
-| 이 수업과 관련된 기능 | 앞 수업의 기본 검색·필터 복습 | 키워드 배열 원소 조회, 필터용 인덱스, 벡터 검색 |
+| 이 수업과 관련된 기능 | 앞 수업의 기본 검색·필터 복습 | 키워드 배열 원소 필터, 필터용 인덱스, 벡터 검색 |
 | Spring AI에서 사용하는 방법 | `SimpleVectorStore` 구현체 | `QdrantVectorStore` 구현체 |
 
 두 구현체는 Spring AI의 `VectorStore` 인터페이스로 문서 적재·유사도 검색을 사용할 수 있습니다.<br>
@@ -237,7 +242,7 @@ List<Document> foundPolicies = policyVectorStore.similaritySearch(SearchRequest.
 
 `add()`는 문서 벡터를 만들어 본문·메타데이터와 함께 저장합니다.<br>
 `similaritySearch()`는 질문 벡터를 만들어 Qdrant에 검색을 요청하고, 본문·메타데이터·유사도 점수를 가진 Document 목록을 반환합니다.<br>
-7절에서는 이 기본 검색에 키워드 후보 조회와 범위 조건을 추가합니다.
+7절에서는 이 기본 검색에 키워드 필터를 추가합니다.
 
 > [!TIP]
 > **[💡 참고] 본문의 연결 포트와 관리 화면 포트**
@@ -262,20 +267,20 @@ List<Document> foundPolicies = policyVectorStore.similaritySearch(SearchRequest.
 | 1 | 애플리케이션이 `TextReader`로 파일 읽기 | `List<Document>` |
 | 2 | `KeywordMetadataEnricher`가 채팅 모델에 문서별 키워드 요청 | 문서의 `excerpt_keywords` 문자열 |
 | 3 | 애플리케이션이 추출 문자열을 나누고 정리 | 문서의 `keywords` 목록 |
-| 4 | 애플리케이션이 Qdrant 필터용 인덱스 준비 | `keywords`·`policy_id` 인덱스 |
+| 4 | 애플리케이션이 Qdrant 필터용 인덱스 준비 | `keywords` 인덱스 |
 | 5 | `VectorStore.add()`가 임베딩 모델 호출과 Qdrant 저장 연결 | 문서 벡터·본문·메타데이터 |
 
-### 검색 요청마다 수행하는 작업
+### 두 검색 방식
 
-| 순서 | 처리 주체와 작업 | 결과 |
+| 방식 | 애플리케이션이 수행하는 작업 | Qdrant 요청 수 |
 |---|---|---|
-| 1차 | Qdrant가 키워드 조건에 맞는 문서 조회 | 여러 후보 문서. 유사도 점수 없음 |
-| 범위 전달 | 애플리케이션이 후보의 `policy_id` 목록 추출 | 2차 검색의 ID 조건 |
-| 2차 | Spring AI가 질문을 임베딩하고 Qdrant에 ID 조건과 함께 전달 | 후보 안에서 점수순으로 검색한 문서 |
+| ① 단순 벡터 검색 | 필터 조건 없이 질문 벡터로 검색 | 1회 |
+| ③ 키워드 필터+벡터 한 요청 | 키워드 필터 조건과 질문 벡터를 같은 검색 요청으로 전달 | 1회 |
 
-1차 조회에서는 모델을 호출하지 않습니다.<br>
-2차에서는 **질문 벡터를 새로 만들고 저장된 문서 벡터와 비교**합니다.<br>
-문서를 다시 임베딩하거나 키워드를 다시 추출하지 않습니다.
+③은 요청 하나에서 조건과 벡터를 함께 전달한다는 뜻이며, 내부적으로 병렬 실행한다는 뜻은 아닙니다.<br>
+Qdrant가 데이터와 필터 조건에 맞는 검색 방법을 선택합니다.<br>
+기본 Service는 검색 시 질문을 임베딩하지만, 저장된 문서를 다시 임베딩하거나 키워드를 다시 추출하지 않습니다.<br>
+성능 비교 실험은 질문 벡터를 미리 한 번 생성해 재사용하고, 기존 검색 서비스의 실행 시간에서 질문 임베딩 API 통신을 제외합니다.
 
 ## 7. Spring AI와 샘플 코드로 연결하기
 
@@ -289,9 +294,11 @@ List<Document> foundPolicies = policyVectorStore.similaritySearch(SearchRequest.
 | Spring AI 제공 | `VectorStore.add()`·`similaritySearch()` | 임베딩 호출과 저장·검색을 연결 |
 | Qdrant 제공 | 인덱스 생성·`scroll` | 필터 검색 구조 준비와 메타데이터만으로 조회 |
 | 샘플에서 작성 | `Lesson09PolicyIndexingService` | 파일 읽기·키워드 추출·색인 생성·문서 저장으로 검색 준비 |
-| 샘플에서 작성 | `Lesson09PolicySearchService` | 저장된 정책에서 후보 조회와 벡터 검색 |
+| 샘플에서 작성 | `Lesson09PolicySearchService` | 두 검색 방식의 조건 구성과 실행 순서 |
+| 샘플에서 작성 | `QdrantPolicyStore` | Qdrant 컬렉션·색인·문서 관리와 전체 메타데이터 조회 |
 
-`Lesson09PolicyIndexingService`는 **검색할 정책을 준비하고 저장하는 역할**, `Lesson09PolicySearchService`는 **저장된 정책을 조회하는 역할**입니다.<br>
+`Lesson09PolicyIndexingService`는 **검색할 정책을 준비하고 저장하는 역할**, `Lesson09PolicySearchService`는 **두 검색 방식의 흐름을 구성하고 실행하는 역할**입니다.<br>
+`QdrantPolicyStore`는 컬렉션·문서 관리와 출력·정책 수 확인을 위한 전체 메타데이터 조회를 담당합니다.<br>
 애플리케이션이 시작할 때 색인 Service가 학습용 컬렉션을 초기화하고 정책을 저장하며, 테스트는 검색 Service로 조회합니다.
 
 ### 7-1. 파일을 읽고 키워드 추출하기
@@ -343,7 +350,17 @@ keywordMetadataEnricher = new KeywordMetadataEnricher(
 ```
 
 배열 원소로 조회하려면 이 값을 목록으로 바꿔 저장해야 합니다.<br>
-Service 내부의 `enrichKeywords()`에서 빈 값 검증을 생략하고 변환·대입 부분을 발췌했습니다.
+Service 내부의 `enrichKeywords()`는 모델이 반환한 문자열을 `parseKeywords()`에 전달하고 결과 목록을 메타데이터에 넣습니다.<br>
+반복문 안의 실제 호출 부분입니다.
+
+```java
+String extractedKeywords = (String) policy.getMetadata().get("excerpt_keywords");
+String policyId = (String) policy.getMetadata().get("policy_id");
+policy.getMetadata().put("keywords", parseKeywords(extractedKeywords, policyId));
+```
+
+`parseKeywords()`는 문자열 검증과 목록 변환을 담당하는 `private` 메서드입니다.<br>
+아래는 검증 부분을 생략한 목록 변환 코드입니다.
 
 ```java
 List<String> keywords = Arrays.stream(extractedKeywords.split(","))
@@ -351,13 +368,12 @@ List<String> keywords = Arrays.stream(extractedKeywords.split(","))
         .filter(keyword -> !keyword.isEmpty())
         .distinct()
         .toList();
-// 빈 목록 검증 부분 생략
-policy.getMetadata().put("keywords", keywords);
 ```
 
 `split(",")`가 쉼표로 나누고, `map(String::strip)`이 각 원소 앞뒤 공백을 지웁니다.<br>
 `filter`는 빈 원소를 제외하고 `distinct`는 중복을 제거합니다.<br>
 마지막 `toList()`가 목록을 만듭니다.<br>
+`parseKeywords()`는 원문이 없거나 변환된 목록이 비어 있으면 정책 ID를 포함한 예외를 발생시킵니다.<br>
 모델 원문은 남기므로 변환 뒤의 **메타데이터 부분**은 다음처럼 됩니다.
 
 ```json
@@ -380,15 +396,14 @@ policy.getMetadata().put("keywords", keywords);
 ### 7-3. 학습용 컬렉션을 시작할 때마다 새로 만들고 색인하기
 
 [Lesson09PolicyIndexingService.recreatePolicyIndex()](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09PolicyIndexingService.java)는 기존 컬렉션을 삭제·재생성한 뒤 파일 읽기·키워드 추가·색인을 수행합니다.<br>
-실제 메서드에서 로그 출력만 생략한 발췌입니다.
+실제 메서드 전체입니다.
 
 ```java
 public void recreatePolicyIndex() throws IOException {
-    policyMetadataSearch.recreateCollection();
+    policyStore.recreateCollection();
     List<Document> policies = readPolicies();
     List<Document> policiesWithKeywords = enrichKeywords(policies);
-    policyMetadataSearch.initializeKeywordIndexes();
-    policyVectorStore.add(policiesWithKeywords);
+    policyStore.storePolicies(policiesWithKeywords);
 }
 ```
 
@@ -396,8 +411,19 @@ public void recreatePolicyIndex() throws IOException {
 Qdrant SDK를 사용하며, Spring AI가 준비한 벡터 차원·유사도 설정을 읽어 새 컬렉션에도 동일하게 적용합니다.<br>
 컬렉션 이름은 바꾸지 않으므로 이전 실행이 강제 종료되어도 다음 시작에서 같은 컬렉션을 초기화합니다.<br>
 `readPolicies()`와 `enrichKeywords()`는 이 Service 내부에서만 사용하는 `private` 메서드입니다.<br>
-`initializeKeywordIndexes()`는 샘플 메서드로, Qdrant Java 클라이언트 라이브러리(SDK)를 사용해 `keywords`와 `policy_id` 필드에 `keyword` 인덱스를 만듭니다.<br>
+`storePolicies()`는 필터용 색인 생성과 문서 저장을 묶은 `QdrantPolicyStore`의 공개 메서드입니다.<br>
+로그 출력을 생략하면 내부의 핵심 호출은 다음과 같습니다.
+
+```java
+public void storePolicies(List<Document> policies) {
+    initializeKeywordIndex();
+    policyVectorStore.add(policies);
+}
+```
+
+`initializeKeywordIndex()`는 Store 내부의 `private` 메서드로, Qdrant Java 클라이언트 라이브러리(SDK)를 사용해 `keywords` 필드에 `keyword` 인덱스를 만듭니다.<br>
 `policyVectorStore.add()`는 Spring AI API로, 키워드를 추가한 문서를 임베딩하고 본문·메타데이터와 함께 Qdrant에 저장합니다.<br>
+색인 Service는 파일 읽기와 키워드 준비 순서를 보여 주고, Qdrant 관련 삭제·색인 생성·저장은 Store가 담당합니다.<br>
 테스트가 출력할 메타데이터와 전체 정책 수는 검색 Service의 `findAllPolicies()`로 저장소에서 읽습니다.
 
 이 초기화 메서드를 시작 시 호출하는 코드는 [KeywordMetadataApplication](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/KeywordMetadataApplication.java)에 있습니다.
@@ -427,84 +453,62 @@ ApplicationRunner initializePolicyIndex(Lesson09PolicyIndexingService indexingSe
 종료 시에는 컬렉션을 남겨 Dashboard에서 결과를 확인할 수 있게 합니다.<br>
 다음 앱·테스트 시작 때 같은 컬렉션을 초기화하므로 종료 시 정리 코드의 실행 여부에 의존하지 않습니다.
 
-### 7-4. 키워드로 여러 후보 조회하기
+### 7-4. 핵심: 키워드 필터와 벡터 검색을 한 요청으로 처리하기
 
-애플리케이션은 다음 샘플 메서드를 호출합니다.<br>
-입력은 검색할 키워드이고, 반환값은 Qdrant에서 조회한 Document 목록입니다.
+호출자는 키워드·질문·반환 상한만 전달합니다. 후보 목록을 별도로 조회하거나 전달하지 않습니다.
 
 ```java
-List<Document> candidates = searchService.findKeywordCandidates("반품");
+var foundPolicies = searchService.searchWithKeywordFilter(
+        "반품", "상품이 불량이면 돌려보내는 비용은 누가 부담하나요?", 4);
 ```
 
-[QdrantPolicyMetadataSearch](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/qdrant/QdrantPolicyMetadataSearch.java)는 내부에서 다음 Qdrant 조건을 만듭니다.<br>
-`addMust`는 반드시 만족해야 하는 조건을 추가하고, `matchKeyword`는 지정 필드 값과 입력 문자열의 일치를 검사합니다.
+Service 내부의 핵심 부분입니다. 입력 키워드 검증은 생략했습니다.
 
 ```java
-Filter keywordFilter = Filter.newBuilder()
-        .addMust(matchKeyword("keywords", keyword))
+var keywordFilter = new FilterExpressionBuilder()
+        .eq("keywords", keyword.strip())
         .build();
-```
-
-이 조건으로 Qdrant의 `scroll`을 호출해 문서를 조회합니다.<br>
-`scroll`은 질문 벡터가 없는 조회 기능입니다.<br>
-보조 코드는 여러 페이지를 끝까지 읽고 Qdrant 응답을 Document로 변환합니다.<br>
-첫 학습에서는 **입력 키워드 → 후보 문서 목록**의 관계를 확인하고, 페이지 처리의 자세한 구현은 위 소스에서 확인합니다.
-
-후보 문서의 `score`는 `null`입니다.<br>
-샘플이 정책 ID순으로 정렬해 출력하지만, 아직 질문과의 관련성 순위는 아닙니다.
-
-### 7-5. 조회한 후보 안에서 질문으로 유사도 검색하기
-
-1차 결과를 그대로 2차 검색에 전달합니다.
-
-```java
-List<Document> foundPolicies = searchService.searchWithinCandidates(
-        candidates, "상품이 불량이면 돌려보내는 비용은 누가 부담하나요?", candidates.size());
-```
-
-`searchWithinCandidates()`는 후보 문서에서 ID를 읽어 조건을 만듭니다.<br>
-실제 코드의 발췌입니다.
-
-```java
-List<Object> candidatePolicyIds = candidates.stream()
-        .map(policy -> policy.getMetadata().get("policy_id"))
-        .distinct()
-        .toList();
-var candidateFilter = new FilterExpressionBuilder()
-        .in("policy_id", candidatePolicyIds)
-        .build();
-```
-
-`candidatePolicyIds`는 1차에서 선택한 정책 ID 목록입니다.<br>
-여기서 `in`은 문서의 **단일 `policy_id` 값이 그 목록 중 하나인지** 검사합니다.<br>
-1차의 키워드 배열 원소 조회와 구분합니다.<br>
-`List<Object>`는 메타데이터 값과 이 빌더가 받는 목록 타입에 맞춘 선언이며, 이 샘플의 실제 ID 값은 문자열입니다.
-
-이 조건과 질문을 Spring AI에 함께 전달합니다.
-
-```java
 return policyVectorStore.similaritySearch(SearchRequest.builder()
         .query(question)
-        .filterExpression(candidateFilter)
+        .filterExpression(keywordFilter)
         .similarityThreshold(SearchRequest.SIMILARITY_THRESHOLD_ACCEPT_ALL)
         .topK(topK)
         .build());
 ```
 
-`FilterExpressionBuilder`로 만든 조건은 Spring AI의 공통 필터 표현식입니다.<br>
-`QdrantVectorStore`가 이를 Qdrant가 이해하는 필터로 변환해 서버에 전달합니다.<br>
-Qdrant 전용 조회 API를 직접 사용한 1차 `scroll`과, Spring AI API로 조건을 전달하는 이 2차 검색을 구분해 읽습니다. [공식 메타데이터 필터링 설명](https://docs.spring.io/spring-ai/reference/api/vectordbs/qdrant.html#_metadata_filtering)
+`FilterExpressionBuilder`는 Spring AI의 공통 필터 표현식을 만듭니다.<br>
+`QdrantVectorStore`는 질문을 임베딩하고, 이 필터를 Qdrant 형식으로 변환해 질문 벡터와 함께 전달합니다. [공식 메타데이터 필터링 설명](https://docs.spring.io/spring-ai/reference/api/vectordbs/qdrant.html#_metadata_filtering)
 
 - `query`는 임베딩할 질문입니다.
-- `filterExpression`은 Qdrant에서 적용할 후보 ID 조건입니다.<br>
-  검색한 뒤 Java에서 범위 밖 결과를 지우는 방식이 아닙니다.
-- `similarityThreshold`는 결과를 남길 유사도 하한입니다.<br>
-  이번 비교는 후보의 순위를 보기 위해 하한을 모두 허용합니다.
-- `topK`는 반환할 문서 수의 상한입니다.<br>
-  호출 예시의 `candidates.size()`는 그림처럼 후보 네 개의 순위를 모두 받겠다는 뜻입니다.
+- `filterExpression`은 검색 대상을 제한할 조건입니다. Qdrant에서는 `keywords` 배열에 지정한 원소가 있는 문서를 선택합니다. 결과를 받은 뒤 Java에서 문서를 제거하는 방식이 아닙니다.
+- `similarityThreshold`는 결과를 남길 유사도 하한입니다. 이 실습에서는 범위 안의 순위를 확인하려고 모든 점수를 허용합니다.
+- `topK`는 반환 문서 수의 상한입니다. `4`를 지정하면 최대 네 문서를 받습니다.
 
-1차 후보가 비어 있으면 이 샘플은 빈 목록을 반환하며 질문 임베딩과 2차 검색을 생략합니다.<br>
-전체 정책으로 검색 범위를 자동 확대하지 않습니다.
+키워드와 일치하는 문서가 없으면 빈 결과를 받습니다.<br>
+이 메서드는 질문을 임베딩한 뒤 필터와 함께 검색하므로, 빈 결과여도 질문 임베딩 호출은 발생합니다.
+
+### 7-5. 전체 벡터 검색과 비교하기
+
+검색 Service에는 두 검색 메서드만 둡니다. 두 방식 모두 Qdrant에 한 번 검색을 요청합니다.
+
+| 방식 | 메서드 | 검색 대상 |
+|---|---|---|
+| ① 전체 벡터 검색 | `searchByVector(question, topK)` | 저장된 전체 문서 |
+| ③ 키워드 필터 포함 검색 | `searchWithKeywordFilter(keyword, question, topK)` | 지정 키워드가 있는 문서 |
+
+①의 내부 코드는 다음과 같습니다. ③과 달리 `filterExpression`을 지정하지 않습니다.
+
+```java
+return policyVectorStore.similaritySearch(SearchRequest.builder()
+        .query(question)
+        .similarityThreshold(SearchRequest.SIMILARITY_THRESHOLD_ACCEPT_ALL)
+        .topK(topK)
+        .build());
+```
+
+동일한 질문과 `topK`로 실행해 **필터가 검색 범위와 결과에 미치는 영향**을 비교합니다.<br>
+`Lesson09PolicySearchService`가 두 검색 조건을 구성하고, Spring AI의 `QdrantVectorStore`가 필터 변환·임베딩·Qdrant 통신을 연결합니다.<br>
+‘필터 포함 검색’은 키워드 조건과 벡터를 한 요청으로 전달한다는 뜻이며, 서버 내부에서 두 연산을 병렬 실행한다는 뜻은 아닙니다.
 
 ## 8. 테스트로 개념과 동작 확인하기
 
@@ -526,18 +530,19 @@ Qdrant 전용 조회 API를 직접 사용한 1차 `scroll`과, Spring AI API로 
 | `refund-method` | 결제 수단에 따라 카드 취소·계좌 입금 |
 
 애플리케이션이 시작되면 학습용 컬렉션을 새로 생성하고 색인을 준비합니다.<br>
-테스트의 `@BeforeAll`은 색인을 실행하지 않고 검색 Service로 저장된 정책을 읽어 출력합니다.<br>
-이후 검색 테스트의 흐름은 다음과 같습니다.
+기본 Live 테스트는 ① 전체 벡터 검색과 ③ 키워드 필터 포함 검색에 같은 질문과 반환 상한을 전달합니다.
 
 ```java
-var indexedPolicies = searchService.findAllPolicies();
-
-var candidates = searchService.findKeywordCandidates("반품");
-var foundPolicies = searchService.searchWithinCandidates(
-        candidates, "상품이 불량이면 돌려보내는 비용은 누가 부담하나요?", candidates.size());
+String question = "상품이 불량이면 돌려보내는 비용은 누가 부담하나요?";
+var vectorResults = searchService.searchByVector(question, 4);
+var withFilterResults = searchService.searchWithKeywordFilter("반품", question, 4);
+PolicySearchPrinter.printSearchComparison(question, vectorResults, withFilterResults);
 ```
 
-### 테스트 1. 고정 응답으로 저장 값과 범위 제한 확인하기
+`PolicySearchPrinter`는 메타데이터·점수·비교 표의 출력만 담당하는 테스트 지원 클래스입니다.<br>
+테스트에는 검색 입력·메서드 호출·검증문을 남기고, 반복되는 출력 형식은 이 클래스에서 관리합니다.
+
+### 테스트 1. 고정 응답으로 두 검색 방식 비교하기
 
 [실습 README의 준비 안내](../../../labs/10-09-keyword-metadata/README.md#준비)에 따라 기존 Docker Desktop에서 Qdrant를 시작합니다.<br>
 저장소 루트에서 아래 테스트를 실행합니다.
@@ -554,23 +559,21 @@ OpenAI API 키는 필요 없습니다.<br>
 
 | 입력·실행 | 확인할 결과 | 개념·코드와의 연결 |
 |---|---|---|
-| 키워드 문자열에 공백과 중복을 넣어 적재 | 원문과 정리된 `keywords` 목록이 함께 저장됨 | 문자열을 나누고 중복을 제거한 7-2의 처리 |
-| `반품` 키워드로 1차 조회 | 네 반품 정책이 반환되고 모델 요청 수는 증가하지 않음 | 메타데이터 필터는 벡터 없이 저장된 값으로 조회 |
-| 같은 필드에서 `도서산간`으로 조회 | 배송 정책 한 개가 반환됨 | 키워드 값이 바뀌어도 같은 목록 필드를 사용 |
-| 이전 문서를 하나 더 저장한 뒤 초기화 메서드 재호출 | 이전 문서는 사라지고 정책 파일 8개를 다시 모델로 처리해 저장 | 기존 컬렉션을 삭제하고 새로 색인하는 학습용 시작 절차 |
-| 같은 질문·`topK=4`로 전체 정책 검색과 반품 후보 검색을 각각 실행 | 고정 벡터 설정에서 전체 검색은 배송·환불 정책 4개, 반품 후보 검색은 반품 정책 4개를 반환 | 반환 상한은 같게 하고 키워드로 검색 범위를 제한하는 효과 비교 |
-| 없는 키워드 `우주정거장`으로 조회 | 빈 후보·빈 결과, 질문 임베딩 생략 | 후보가 없는 경우의 반환 흐름 |
+| 같은 질문·`topK=4`로 ①·③ 실행 | 고정 벡터에서 ①은 배송·환불 정책 4개, ③은 반품 정책 4개 반환 | 같은 반환 상한에서 검색 범위와 1위 비교 |
+| 없는 키워드 `우주정거장`으로 ③ 실행 | 빈 결과 | 필터 조건을 무시하고 전체 검색으로 범위를 넓히지 않음 |
+| 기존 서비스로 반복 측정 | 두 방식의 총 16회 실행에서 임베딩 HTTP 요청은 질문 준비 1건만 추가 | 검색 중에는 준비한 벡터를 사용해 임베딩 통신 제외 |
 
 로컬 비교 테스트는 배송·환불 정책이 전체 검색의 상위에 나오도록 벡터를 고정합니다.<br>
-`topK=4`로 조건을 맞췄을 때 키워드로 제한한 검색만 반품 정책 4개를 반환하는지 확인합니다.<br>
+정책별 제목·키워드 응답·벡터는 테스트 내부의 `PolicyModelResponse` 목록에 함께 정의합니다.<br>
+`topK=4`로 조건을 맞췄을 때 ③이 반품 정책 4개를 반환하는지 확인합니다.<br>
 두 검색 모두 같은 인덱스가 준비된 저장소를 사용하며, 비교하는 것은 **키워드 조건으로 검색 범위를 제한했는지**입니다.<br>
 이 결과를 실제 모델의 정확도 향상이나 인덱스 자체의 성능 개선으로 해석하지 않습니다.
 
 > [!TIP]
-> **[🛠️ 실습 팁] 먼저 1차 후보 목록을 확인하세요.**
+> **[🛠️ 실습 팁] 순위가 다르면 저장된 키워드도 확인하세요.**
 >
-> 순위가 예상과 다르다면 원하는 정책이 후보에 들어왔는지부터 확인합니다.<br>
-> 1차에서 제외된 정책은 2차 유사도 검색에서도 선택될 수 없습니다.
+> 순위가 예상과 다르다면 Qdrant Dashboard에서 원하는 정책의 `keywords`를 확인합니다.<br>
+> 키워드 조건에서 제외된 정책은 벡터 검색 결과에도 포함되지 않습니다.
 
 ### 테스트 2. 실제 모델로 매번 정책을 준비하고 질문별 순위 비교하기
 
@@ -584,13 +587,18 @@ OpenAI API 키는 필요 없습니다.<br>
 
 [Live 테스트](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordMetadataOpenAiLiveTest.java)는 앱과 같은 `learning10_keyword_policies` 컬렉션의 정책을 검색합니다.<br>
 시작할 때마다 같은 이름의 컬렉션을 삭제·재생성하고 실제 OpenAI로 키워드를 추출하고 문서를 임베딩합니다.<br>
-정책 8개는 해당 실행의 세 테스트가 함께 사용하고, 종료 후에도 컬렉션을 남겨 둡니다.<br>
-`@BeforeAll`은 저장된 메타데이터를 읽어 출력하는 역할만 합니다.<br>
+정책 8개는 해당 테스트 클래스의 모든 사례가 함께 사용하고, 종료 후에도 컬렉션을 남겨 둡니다.<br>
+`@BeforeAll`은 사용 중인 모델 설정만 출력합니다.<br>
 재실행할 때도 키워드 추출·문서 임베딩·질문 임베딩 모두 실제 OpenAI API 사용량이 발생합니다.<br>
-같은 반품 후보 목록에 세 질문을 넣어 다음 정책이 1위인지 검증합니다.
+①·③에 세 질문을 각각 전달해 결과를 출력하고, ③은 키워드 `반품`에 맞는 정책 안에서 다음 정책을 1위로 찾는지 검증합니다.
 
-비교 테스트와 앞 절의 호출 예시는 전체 순위를 보여 주기 위해 전체 검색의 `topK`를 정책 수로, 후보 내 검색의 `topK`를 후보 수로 지정합니다.<br>
-그림도 같은 실행의 후보 네 개와 검색 순위를 모두 표시했습니다.
+질문 비교는 `@ParameterizedTest`로 작성했습니다.<br>
+`@MethodSource("policySearchCases")`는 같은 클래스의 `policySearchCases()`에서 질문과 기대 정책 ID를 읽어 각 행을 독립된 테스트로 실행합니다.<br>
+`@ParameterizedTest`의 `name`에 질문과 기대 정책 ID가 표시되어 실패한 사례를 바로 구분할 수 있습니다.<br>
+한 질문이 실패해도 다른 질문의 테스트는 실행됩니다. 질문 사례 3개와 빈 결과 테스트 1개를 합쳐 Live 실행 건수는 4개입니다.<br>
+정책 적재는 클래스의 앱 시작 시 한 번 수행하며 질문마다 반복하지 않습니다.
+
+기본 Live의 반환 상한은 모두 `topK=4`입니다. ①은 전체에서 네 문서를 반환하는지, ③은 반품 정책 네 개와 질문에 맞는 1위 정책을 반환하는지 검증합니다.
 
 | 질문 | 기대하는 1위 | 결과를 해석하는 근거 |
 |---|---|---|
@@ -598,43 +606,48 @@ OpenAI API 키는 필요 없습니다.<br>
 | 마음이 바뀌었는데 받은 뒤 며칠 안에 반품을 신청해야 하나요? | `return-deadline` | 신청 가능한 기간을 설명 |
 | 단순히 마음이 바뀌어서 보내면 왕복 배송비는 얼마인가요? | `return-shipping-fee` | 단순 변심 반품 금액을 설명 |
 
-실행 결과는 **전체 정책 수 → 1차 후보와 키워드 → 질문별 순위** 순서로 읽습니다.<br>
-같은 질문을 전체 정책에서 검색한 결과도 함께 출력하므로, 필터가 제외한 문서와 남은 후보의 순위를 비교할 수 있습니다.
-
-2026-12-07의 실제 검증에서는 전체 8개 중 반품 후보 4개가 선택됐고, 세 질문 모두 위 표의 정책이 1위였습니다.<br>
-상세 점수와 시간은 아래 실행 발췌에서 확인합니다.
+실행 결과에서는 **문서별 추출 키워드 → 필터가 적용된 검색 결과의 점수·순위**를 확인합니다.<br>
+성능 측정은 아래의 별도 비교 테스트에서 수행합니다.
 
 ### 🔽 실제 OpenAI·Qdrant 실행 결과
 
-2026-12-07에 `gpt-4.1-mini`로 키워드를 추출하고 `text-embedding-3-small`로 임베딩했습니다. Qdrant 1.18.2에서 실행한 콘솔의 첫 질문 결과를 발췌했습니다. 모델의 키워드·점수·시간은 실행마다 달라질 수 있습니다.
+2026-12-08 두 검색 방식으로 정리한 기본 Live 테스트 4개가 모두 통과했습니다. 아래는 같은 질문으로 ①·③을 검색한 실제 출력입니다. 키워드·점수는 실행마다 달라질 수 있습니다.
 
 <details>
-<summary><strong>👉 클릭하여 후보 수와 전체·후보 검색 결과 펼치기</strong></summary>
+<summary><strong>👉 클릭하여 추출 키워드와 ①·③ 검색 결과 펼치기</strong></summary>
 
 ```text
-검색 범위: 전체 8개 → 후보 4개 | 1차 조회 2.54ms
+같은 질문·topK의 ①·③ 비교: 상품이 불량이면 돌려보내는 비용은 누가 부담하나요?
 
-질문: 상품이 불량이면 돌려보내는 비용은 누가 부담하나요?
+[문서별 키워드 추출 결과]
+return-defect-cost
+  excerpt_keywords: 반품, 비용, 불량, 배송비, 판매자
+  keywords: [반품, 비용, 불량, 배송비, 판매자]
+return-shipping-fee
+  excerpt_keywords: 반품, 변심, 배송비, 구매자, 환불
+  keywords: [반품, 변심, 배송비, 구매자, 환불]
+return-opened
+  excerpt_keywords: 반품, 개봉, 위생, 포장, 하자
+  keywords: [반품, 개봉, 위생, 포장, 하자]
+return-deadline
+  excerpt_keywords: 반품, 신청, 기한, 수령일, 사용 상태
+  keywords: [반품, 신청, 기한, 수령일, 사용 상태]
 
-[비교: 필터 없는 전체 검색] 8개
-- return-defect-cost | 불량 상품 반품 비용 | keywords=[반품, 상품, 비용, 배송비, 판매자] | score=0.5094989538192749
+[① 전체 벡터 검색] 4개
+- return-defect-cost | 불량 상품 반품 비용 | keywords=[반품, 비용, 불량, 배송비, 판매자] | score=0.5083560943603516
 - return-shipping-fee | 단순 변심 반품 배송비 | keywords=[반품, 변심, 배송비, 구매자, 환불] | score=0.4167698621749878
-- return-opened | 개봉 상품 반품 제한 | keywords=[반품, 개봉, 위생, 용품, 하자] | score=0.36845719814300537
-- return-deadline | 단순 변심 반품 신청 기한 | keywords=[반품, 신청, 기한, 수령일, 상태] | score=0.33270275592803955
-- delivery-island | 도서산간 추가 배송비 | keywords=[배송, 도서산간, 추가, 배송비, 우편번호] | score=0.28876104950904846
-- delivery-period | 일반 배송 기간 | keywords=[배송, 기간, 지역, 결제, 운송장] | score=0.2444646656513214
-- refund-period | 검수 완료 후 환불 처리 기간 | keywords=[환불, 검수, 처리, 기간, 영업일] | score=0.22193029522895813
-- refund-method | 결제 수단별 환불 방법 | keywords=[환불, 결제, 카드, 계좌, 일정] | score=0.1776932030916214
+- return-opened | 개봉 상품 반품 제한 | keywords=[반품, 개봉, 위생, 포장, 하자] | score=0.35325682163238525
+- return-deadline | 단순 변심 반품 신청 기한 | keywords=[반품, 신청, 기한, 수령일, 사용 상태] | score=0.3273908495903015
 
-[2차: 후보 안에서 유사도 검색] 4개
-- return-defect-cost | 불량 상품 반품 비용 | keywords=[반품, 상품, 비용, 배송비, 판매자] | score=0.5094989538192749
-- return-shipping-fee | 단순 변심 반품 배송비 | keywords=[반품, 변심, 배송비, 구매자, 환불] | score=0.4167698621749878
-- return-opened | 개봉 상품 반품 제한 | keywords=[반품, 개봉, 위생, 용품, 하자] | score=0.36845719814300537
-- return-deadline | 단순 변심 반품 신청 기한 | keywords=[반품, 신청, 기한, 수령일, 상태] | score=0.33270275592803955
-참고 시간: 전체 검색 452.92ms | 후보 검색 320.29ms | 1·2차 합계 322.82ms
+[③ 키워드 필터 포함 검색] 4개
+- return-defect-cost | 불량 상품 반품 비용 | keywords=[반품, 비용, 불량, 배송비, 판매자] | score=0.5096052289009094
+- return-shipping-fee | 단순 변심 반품 배송비 | keywords=[반품, 변심, 배송비, 구매자, 환불] | score=0.41738492250442505
+- return-opened | 개봉 상품 반품 제한 | keywords=[반품, 개봉, 위생, 포장, 하자] | score=0.354496568441391
+- return-deadline | 단순 변심 반품 신청 기한 | keywords=[반품, 신청, 기한, 수령일, 사용 상태] | score=0.3274608850479126
 ```
 
-같은 후보 네 개에서 나머지 두 질문의 1위는 각각 `return-deadline`, `return-shipping-fee`였습니다. 전체 검색에서도 세 질문의 1위는 같았습니다. 이 실행은 후보 범위 제한과 질문별 순위를 확인한 것이며, 필터가 정답률이나 응답 속도를 높였다는 근거는 아닙니다.
+③은 나머지 두 질문에서도 각각 `return-deadline`, `return-shipping-fee`를 1위로 반환했습니다.<br>
+이 테스트는 검색 범위와 결과를 확인합니다. 여기서 출력한 순위만으로 필터가 정확도나 속도를 항상 높인다고 판단하지 않습니다.
 
 **🔼 ============================= 실제 검색 결과 끝**
 
@@ -644,18 +657,8 @@ OpenAI API 키는 필요 없습니다.<br>
 ## 9. 성능과 검색 품질의 결과 해석
 
 필터와 인덱스는 검색 대상을 효율적으로 제한하기 위한 수단입니다.<br>
-위 실행의 `8개 → 4개`는 선택 가능한 문서 범위가 줄었다는 근거입니다.<br>
-현재 테스트가 확인한 것은 후보 조회·범위 제한·질문별 순위이며, 실제 응답 속도가 항상 개선된다는 보장은 아닙니다.
-
-시간 출력에는 질문 임베딩 API 통신도 포함됩니다.<br>
-또 두 단계를 보여 주기 위해 후보 문서를 조회하고 다시 검색하므로 왕복 통신이 추가됩니다.<br>
-작은 데이터의 단발 시간으로 개선율을 계산하기보다, 실제 서비스에서는 같은 질문 벡터·반환 개수·데이터 조건을 맞추고 반복 측정해야 합니다.
-
-> [!TIP]
-> **[💡 참고] 두 단계로 관찰하는 실습과 운영 요청**
->
-> 이 실습은 중간 후보를 확인하려고 두 번 조회합니다.<br>
-> 중간 문서 목록이 필요 없는 서비스에서는 키워드 조건과 벡터 검색을 한 요청으로 결합해 중간 전송을 줄일 수 있습니다.
+기본 테스트는 필터가 적용된 결과와 질문별 1위 정책을 검증합니다.<br>
+응답 속도는 같은 질문·반환 개수·데이터 조건에서 반복 측정해야 하므로, 별도 성능 테스트로 확인합니다.
 
 모델이 `반품` 대신 `반송`만 추출하면 정확한 일치 조건으로는 해당 문서를 선택하지 못합니다.<br>
 키워드가 지나치게 좁거나 누락되면 필요한 문서도 제외됩니다.<br>
@@ -663,6 +666,124 @@ OpenAI API 키는 필요 없습니다.<br>
 
 이 샘플은 실제 키워드의 누락이나 기대한 1위 정책의 오류를 테스트 실패로 드러냅니다.<br>
 키워드 조건으로 검색 범위를 줄이는 효과와 필요한 문서를 보존하는지는 함께 확인해야 합니다.
+
+### 선택 실험: 더미 정책 1,000개를 추가해 검색 시간 비교하기
+
+[별도 비교 테스트](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09KeywordSearchPerformanceOpenAiLiveTest.java)는 기존 `Lesson09PolicySearchService`의 두 검색 메서드를 그대로 호출합니다.<br>
+AOP가 메서드 실행 전후의 시간을 수집하므로 측정 코드를 검색 메서드 안에 넣지 않습니다.<br>
+비교 조건은 **같은 질문 벡터와 `topK=4`**입니다. 질문 벡터는 측정 전에 실제 OpenAI로 한 번 생성합니다. 측정 중에는 테스트용 AOP가 이 벡터를 반환하므로 임베딩 API 통신이 발생하지 않습니다.
+
+> [!NOTE]
+> **[💡 참고] 검색 구현은 같고, 질문 벡터를 준비하는 시점만 다릅니다.**
+>
+> 기존 서비스의 검색·필터·응답 변환은 그대로 실행합니다. 시간에는 Qdrant 왕복 통신과 Spring AI 처리, 준비한 벡터를 조회하는 시간이 포함됩니다. Qdrant 서버 내부의 순수 연산 시간만을 뜻하지는 않습니다.
+
+> [!WARNING]
+> **[⚠️ 주의] 비교 전용 컬렉션 초기화와 추가 임베딩 비용**
+>
+> 시작할 때 `learning10_keyword_search_performance` 컬렉션을 삭제·재생성합니다.<br>
+> 기본 정책 8개 외에 더미 문서 1,000개도 실제 OpenAI로 임베딩하므로 추가 API 사용량이 발생합니다.<br>
+> 기존 기본 검색 테스트는 이 데이터를 사용하지 않습니다. 이 초기화 코드도 상용 서비스에 적용하면 안 됩니다.
+
+더미 문서는 전시관 좌석·화분 관리·안내 방송 등 서로 다른 주제·장소·안내 문구를 조합해 만듭니다.<br>
+이 문구는 검색 부하 비교를 위한 배경 자료이며 실제 업무 규칙이 아닙니다.<br>
+[DummyPolicyDocuments](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/support/DummyPolicyDocuments.java)는 재현 가능한 난수로 문구를 생성하고, `keywords`에는 `[배경, 참고]`를 직접 지정합니다.<br>
+더미마다 채팅 모델로 키워드를 추출하지 않으며, 반품 후보에는 들어가지 않습니다.
+
+질문은 “상품이 불량이면 돌려보내는 비용은 누가 부담하나요?”입니다.<br>
+측정 전에 질문을 한 번 임베딩하고, 이후 두 검색 메서드에 같은 질문을 전달합니다. Spring AI의 질문 임베딩 호출에는 미리 만든 벡터를 반환합니다.<br>
+기본 8개일 때 먼저 측정하고, 더미를 실제 임베딩해 적재한 뒤 총 1,008개에서 다시 측정합니다.<br>
+정책 문서를 준비하고 임베딩·적재하는 시간과, 질문 벡터를 미리 생성하는 시간은 검색 시간에 포함하지 않습니다.
+
+| 측정 방식 | Qdrant 요청 수 | 하는 일 |
+|---|---|---|
+| ① 단순 벡터 검색 | 1회 | 전체 문서에서 질문과 가까운 상위 4개 검색 |
+| ③ 키워드 필터+벡터 한 요청 | 1회 | `keywords`의 `반품` 조건과 질문 벡터를 같은 검색 요청에 전달 |
+
+통합 방식은 Qdrant가 필터 조건을 반영해 벡터를 검색합니다.<br>
+검색 후 Java에서 결과를 걸러내는 방식이 아닙니다.<br>
+기본 실습과 성능 실험 모두 ① 전체 검색과 ③ 키워드 필터 포함 검색을 비교합니다.
+
+각 데이터 크기에서 ①·③을 차례로 비교합니다. 각 방식은 10회 미리 실행한 뒤 100회의 시간을 수집합니다.<br>
+미리 실행하는 10회는 처음 연결을 준비하는 등의 작업이 측정에 미치는 영향을 줄이기 위한 것입니다. 이 10회의 시간은 통계에서 제외합니다.<br>
+출력의 **중앙값**은 측정값의 가운데 값이고, **p95**는 측정값의 약 95%가 그 이하인 시간입니다.<br>
+두 방식 모두 서비스 메서드 진입부터 결과 반환까지 측정합니다. 질문 임베딩은 준비한 벡터를 재사용하며, 두 방식 모두 Qdrant 검색 요청은 한 번입니다.
+
+현재 성능 실험 메서드는 API 비용을 줄이기 위해 `@Test`가 주석 처리되어 있습니다. 아래 명령은 해당 테스트를 수동으로 활성화한 경우에만 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-09-keyword-metadata:test --tests '*Lesson09KeywordSearchPerformanceOpenAiLiveTest' --rerun
+```
+
+출력에서 문서 수 `8 → 1,008`, 반품 후보 수 `4`, 방식별 중앙값·p95, 검색 1위를 확인합니다.<br>
+검색을 실행하는 코드와 시간을 측정하는 코드는 다음처럼 나눠져 있습니다.
+
+| 코드 | 담당하는 일 |
+|---|---|
+| [Lesson09PolicySearchService](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10keywords/lesson09_keywords/Lesson09PolicySearchService.java) | 기본 실습과 성능 비교에서 공통으로 사용하는 두 검색 메서드 |
+| [SearchPerformanceAspect](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/support/measurement/SearchPerformanceAspect.java) | 준비 실행·반복 실행, AOP로 시간 수집, 중앙값·p95 계산 |
+| [QuestionEmbeddingCache](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/support/measurement/QuestionEmbeddingCache.java) | 측정 전에 질문을 실제 임베딩하고, 비교 중에만 그 벡터 재사용 |
+| [QdrantSearchBenchmark](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/support/QdrantSearchBenchmark.java) | 문서 추가 전후의 비교 순서와 결과 구성 |
+| [PolicySearchPrinter](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/support/PolicySearchPrinter.java) | 검색 결과와 성능 비교 표 출력 |
+
+AOP는 메서드 실행 전후에 측정 같은 부가 기능을 적용하는 Spring 기능입니다. 테스트의 Aspect에서 기존 검색 서비스의 세 메서드를 측정 대상으로 지정합니다.<br>
+검색 메서드는 검색 결과만 반환하며, 직접 시간을 재거나 검색을 반복하지 않습니다. [Spring AOP 공식 설명](https://docs.spring.io/spring/reference/core/aop/ataspectj.html)
+
+### 🔽 검색 메서드와 AOP가 연결되는 부분
+
+<details>
+<summary><strong>👉 클릭하여 검색 코드와 측정 코드의 역할 펼치기</strong></summary>
+
+`SearchPerformanceAspect`의 아래 조건은 `Lesson09PolicySearchService`에서 이름이 `search`로 시작하는 public 메서드를 선택합니다. 현재 두 검색 메서드가 모두 이 조건에 해당합니다.
+
+```java
+@Around("execution(public * com.example.ailearning.l10keywords.lesson09_keywords.Lesson09PolicySearchService.search*(..))")
+```
+
+비교 진행 코드에서는 기존 메서드를 전달합니다.
+
+```java
+var vectorSearch = performance.measure(settings.preparationCount(), settings.sampleCount(),
+        () -> searchService.searchByVector(question, settings.topK()));
+```
+
+`SearchPerformanceAspect.measure(...)`가 준비 실행과 반복 실행을 진행합니다. 실제 시간은 `@Around` 메서드가 검색 호출 전후에 수집합니다.<br>
+준비 실행 중에는 시간을 기록하지 않고, 이후 100회의 측정값으로 중앙값과 p95를 계산합니다.
+
+[SearchPerformanceTestConfiguration](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10keywords/lesson09_keywords/support/SearchPerformanceTestConfiguration.java)이 기존 검색 서비스 빈에 측정 AOP를 연결합니다.<br>
+직접 `new`로 만든 검색 객체는 AOP를 거치지 않으므로, 이 테스트는 주입받은 기존 서비스 빈을 사용합니다. 검색 구현과 API는 기본 실습과 같습니다.
+
+질문 벡터는 `QuestionEmbeddingCache.prepare(question)`에서 실제 모델로 미리 생성합니다.<br>
+비교 중 `EmbeddingModel.embed(String)`을 호출하면 테스트용 캐시 AOP가 같은 벡터를 반환합니다. 정책 문서를 임베딩하는 일괄 호출은 모델에 그대로 전달합니다.<br>
+비교를 마치면 `try` 블록이 캐시를 해제하므로, 이후 검색은 원래 모델을 다시 호출합니다. 이 캐시는 성능 테스트 설정에서만 등록하며 운영 서비스에는 적용하지 않습니다.
+
+
+**🔼 ============================= 검색과 AOP 연결 설명 끝**
+
+</details>
+
+테스트는 후보와 올바른 검색 결과가 유지되는지 검증하고, 특정 방식이 반드시 더 빠르다는 assertion은 두지 않습니다.<br>
+두 방식 모두 같은 메타데이터 색인이 있는 컬렉션을 사용하므로, 이 실험은 색인 생성 유무가 아니라 **키워드 필터 사용에 따른 차이**를 비교합니다.
+
+### 참고: 이전에 기록한 성능 측정 결과
+
+아래는 2026-12-08 구조 정리 전에 실행한 기록에서, 현재 남긴 ①·③의 결과를 발췌한 것입니다.<br>
+질문 임베딩 통신을 제외하고 각 방식은 준비 실행 10회·측정 100회로 측정했습니다. 단위는 중앙값 / p95(ms)입니다.
+
+| 방식 | 기본 정책 8개 | 더미 추가 후 1,008개 |
+|---|---|---|
+| ① 전체 벡터 검색 | 1.492 / 2.680 | 0.996 / 2.269 |
+| ③ 키워드 필터 포함 검색 | 0.854 / 1.612 | 0.659 / 1.655 |
+
+이 기록에서는 ③의 시간이 짧았지만, 이를 일반적인 속도 보장으로 해석하지 않습니다.<br>
+두 방식은 같은 메타데이터 색인이 있는 저장소를 사용하므로, 비교하는 것은 **필터를 사용해 검색 범위를 제한했는지**입니다. 색인 생성 유무만의 개선율을 측정한 결과는 아닙니다.<br>
+당시 `keywords` 색인에는 1,008개 문서가 포함되어 있었고 `indexed_vectors_count`는 0이었습니다. Qdrant는 데이터 크기와 필터 조건에 따라 직접 벡터 비교 등의 검색 방법을 선택할 수 있습니다. [Qdrant의 벡터 색인·검색 방식 설명](https://qdrant.tech/documentation/manage-data/indexing/#vector-index)
+
+> [!NOTE]
+> **[💡 참고] 현재 두 방식으로 정리한 1,000개 성능 Live는 재실행하지 않았습니다.**
+>
+> 기본 설정으로 수동 실행하면 질문 벡터 재사용 예상 횟수는 `2번의 데이터 크기 × 2방식 × (준비 10회 + 측정 100회) = 440회`입니다. 이는 현재 코드의 기대값이며 위 과거 실행에서 확인한 횟수를 바꿔 적은 것이 아닙니다.<br>
+> 로컬 검증에서는 더미 문서 없이 기존 서비스를 16회 실행하고, 임베딩 HTTP 요청은 질문 준비 한 건만 추가되는지 확인합니다.
 
 ## 확인 질문
 
@@ -683,11 +804,11 @@ OpenAI API 키는 필요 없습니다.<br>
    그 안에 기한·비용 등 여러 내용이 남을 수 있으므로, 질문 벡터와 비교해 관련성 순위를 정합니다.
 3. 필터는 선택 조건이고 인덱스는 그 조건에 맞는 문서를 효율적으로 찾기 위한 검색 구조입니다.<br>
    메타데이터 필드를 저장했다고 모든 필드의 인덱스가 자동 생성되는 것은 아닙니다.<br>
-   이 샘플은 `keywords`와 `policy_id`에 인덱스를 별도로 준비합니다.
+   이 샘플은 검색 필터에 사용하는 `keywords`에 인덱스를 준비합니다. `policy_id`는 결과를 구분하는 메타데이터로 유지합니다.
 4. 이 학습용 앱은 시작할 때마다 컬렉션을 초기화하고 문서별 키워드를 추출하며 문서 벡터를 새로 저장합니다.<br>
    해당 실행의 검색에서는 저장된 키워드와 문서 벡터를 사용합니다.<br>
-   1차 키워드 조회는 모델을 호출하지 않습니다.<br>
-   후보가 있으면 2차 검색에서 질문을 임베딩해 저장된 문서 벡터와 비교합니다.
+   기본 검색은 검색할 때 질문을 임베딩하고, ③은 키워드 조건도 함께 Qdrant에 전달합니다.<br>
+   성능 비교에서는 질문 벡터를 측정 전에 한 번 생성한 뒤 재사용합니다.
 5. 후보 범위 외에도 인덱스·저장소의 검색 방법·임베딩 통신·조회 횟수가 시간에 영향을 줍니다.<br>
    후보 수 감소는 범위 제한의 근거이며, 속도는 조건을 맞춘 별도 측정으로 확인해야 합니다.
 

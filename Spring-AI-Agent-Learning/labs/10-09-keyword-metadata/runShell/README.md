@@ -35,7 +35,8 @@ QDRANT_HTTP_PORT=16333 QDRANT_GRPC_PORT=16334 \
 > [!WARNING]
 > **[⚠️ 주의] 학습용 앱·테스트 시작 시 기존 데이터 삭제**
 >
-> 앱·Live는 `learning10_keyword_policies`, 로컬 테스트는 `learning10_keyword_policies_local`을 매번 삭제·재생성합니다.<br>
+> 앱·기본 Live는 `learning10_keyword_policies`, 로컬 테스트는 `learning10_keyword_policies_local`을 매번 삭제·재생성합니다.<br>
+> 선택 성능 실험은 `learning10_keyword_search_performance`를 별도로 삭제·재생성하고 더미를 포함한 1,008개 문서를 저장합니다.<br>
 > 기존 데이터가 사라지는 학습용 구성입니다. 상용 컬렉션을 지정하거나 상용 서비스에 이 초기화 코드를 적용하면 안 됩니다.
 
 컬렉션 이름은 고정이며, 종료할 때는 Dashboard에서 결과를 확인하도록 남깁니다. 강제 종료되더라도 다음 앱·테스트 시작 시 같은 컬렉션을 초기화합니다. 컨테이너와 볼륨은 실행·종료 스크립트가 재사용하며, 위 컬렉션 외의 데이터는 초기화 대상이 아닙니다. 같은 컬렉션을 사용하는 실행은 동시에 하지 않습니다.

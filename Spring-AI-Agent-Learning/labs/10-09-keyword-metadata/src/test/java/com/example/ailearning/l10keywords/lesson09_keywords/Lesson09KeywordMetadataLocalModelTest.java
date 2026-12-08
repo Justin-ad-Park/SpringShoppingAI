@@ -4,21 +4,20 @@ import static com.example.ailearning.testsupport.model.OpenAiChatStub.createAssi
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import java.util.Map;
 import com.example.ailearning.l10keywords.lesson09_keywords.support.PolicySearchPrinter;
+import com.example.ailearning.l10keywords.lesson09_keywords.support.QdrantSearchBenchmark;
+import com.example.ailearning.l10keywords.lesson09_keywords.support.SearchPerformanceTestConfiguration;
 import com.example.ailearning.testsupport.model.OpenAiStubServer;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.Timeout;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -30,6 +29,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * 종료: 같은 폴더의 {@code stop-qdrant.sh}. API 키는 필요 없다.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = "spring.config.import=")
+@Import(SearchPerformanceTestConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @DirtiesContext
 @Timeout(60)
@@ -39,10 +39,27 @@ class Lesson09KeywordMetadataLocalModelTest {
     private static final List<String> RETURN_POLICY_IDS = List.of(
             "return-deadline", "return-defect-cost", "return-opened", "return-shipping-fee");
 
-    @Autowired Lesson09PolicyIndexingService indexingService;
+    // 배송·환불 정책과 질문에 같은 벡터를 사용해 전체 검색에서는 반품 정책보다 먼저 나오게 한다.
+    private static final float[] QUESTION_VECTOR = {1, 0, 0};
+    private record PolicyModelResponse(String title, String keywords, float[] embedding) {}
+
+    // 정책별 키워드 문자열과 문서 벡터를 한곳에서 정의한다. 실제 모델의 품질을 나타내는 값은 아니다.
+    private static final List<PolicyModelResponse> POLICY_MODEL_RESPONSES = List.of(
+            new PolicyModelResponse("단순 변심 반품 신청 기한", "반품, 신청 기한, 반품, 7일",
+                    new float[]{0.2f, 1, 0}),
+            new PolicyModelResponse("단순 변심 반품 배송비", "반품, 배송비, 단순 변심",
+                    new float[]{0.2f, 0, 1}),
+            new PolicyModelResponse("불량 상품 반품 비용", "반품, 불량, 판매자 부담",
+                    new float[]{0.9f, 0.3f, 0}),
+            new PolicyModelResponse("개봉 상품 반품 제한", "반품, 개봉, 위생 용품",
+                    new float[]{0.2f, 0.6f, 0.6f}),
+            new PolicyModelResponse("일반 배송 기간", "배송, 배송 기간, 영업일", QUESTION_VECTOR),
+            new PolicyModelResponse("도서산간 추가 배송비", "배송, 도서산간, 추가 운임", QUESTION_VECTOR),
+            new PolicyModelResponse("검수 완료 후 환불 처리 기간", "환불, 검수, 처리 기간", QUESTION_VECTOR),
+            new PolicyModelResponse("결제 수단별 환불 방법", "환불, 카드, 계좌 이체", QUESTION_VECTOR));
+
     @Autowired Lesson09PolicySearchService searchService;
-    @Autowired VectorStore policyVectorStore;
-    private List<Document> indexedPolicies;
+    @Autowired QdrantSearchBenchmark benchmark;
 
     @DynamicPropertySource
     static void 모델과_컬렉션_분리(DynamicPropertyRegistry registry) {
@@ -57,38 +74,18 @@ class Lesson09KeywordMetadataLocalModelTest {
     }
 
     private static void configureModelResponses() {
-        Map<String, String> keywordResponses = Map.of(
-                "단순 변심 반품 신청 기한", "반품, 신청 기한, 반품, 7일",
-                "단순 변심 반품 배송비", "반품, 배송비, 단순 변심",
-                "불량 상품 반품 비용", "반품, 불량, 판매자 부담",
-                "개봉 상품 반품 제한", "반품, 개봉, 위생 용품",
-                "일반 배송 기간", "배송, 배송 기간, 영업일",
-                "도서산간 추가 배송비", "배송, 도서산간, 추가 운임",
-                "검수 완료 후 환불 처리 기간", "환불, 검수, 처리 기간",
-                "결제 수단별 환불 방법", "환불, 카드, 계좌 이체");
         MODEL.chat().setResponseFunction(request -> {
             String prompt = request.path("messages").toString();
-            String response = keywordResponses.entrySet().stream()
-                    .filter(entry -> prompt.contains(entry.getKey()))
-                    .map(Map.Entry::getValue)
+            String keywords = POLICY_MODEL_RESPONSES.stream()
+                    .filter(response -> prompt.contains(response.title()))
+                    .map(PolicyModelResponse::keywords)
                     .findFirst().orElseThrow();
-            return createAssistantTextMessage(response);
+            return createAssistantTextMessage(keywords);
         });
-        MODEL.embeddings().setVectorFunction(text -> {
-            if (text.contains("단순 변심 반품 신청 기한")) return new float[]{0.2f, 1, 0};
-            if (text.contains("단순 변심 반품 배송비")) return new float[]{0.2f, 0, 1};
-            if (text.contains("불량 상품 반품 비용")) return new float[]{0.9f, 0.3f, 0};
-            if (text.contains("개봉 상품 반품 제한")) return new float[]{0.2f, 0.6f, 0.6f};
-            // 배송·환불 정책과 질문에는 같은 벡터를 반환해 전체 검색의 상위 4개가 배송·환불 정책이 되게 한다.
-            // 키워드로 검색 범위를 제한하는 효과를 확인하기 위한 고정값이며 실제 모델의 판단은 아니다.
-            return new float[]{1, 0, 0};
-        });
-    }
-
-    @BeforeAll
-    void 시작할_때_저장한_정책_조회() {
-        indexedPolicies = searchService.findAllPolicies();
-        assertThat(MODEL.chat().getRequests()).hasSize(8);
+        MODEL.embeddings().setVectorFunction(text -> POLICY_MODEL_RESPONSES.stream()
+                .filter(response -> text.contains(response.title()))
+                .map(PolicyModelResponse::embedding)
+                .findFirst().orElse(QUESTION_VECTOR));
     }
 
     @BeforeEach
@@ -103,102 +100,58 @@ class Lesson09KeywordMetadataLocalModelTest {
     }
 
     @Test
-    void 학습용_초기화를_다시_실행하면_기존_정책을_지우고_8개를_새로_색인한다() throws Exception {
-        // Given: 이전 실행에서 남은 문서를 가정해 정책 한 개를 더 저장한다.
-        Document oldPolicy = indexedPolicies.getFirst().mutate()
-                .id("00000000-0000-0000-0000-000000000001")
-                .metadata("policy_id", "old-policy")
-                .build();
-        policyVectorStore.add(List.of(oldPolicy));
-        assertThat(searchService.findAllPolicies()).hasSize(9);
-        int chatRequestsBefore = MODEL.chat().getRequests().size();
-        int embeddingRequestsBefore = MODEL.embeddings().getRequests().size();
-
-        // When: 앱 시작 시 사용하는 학습용 초기화를 다시 실행한다.
-        indexingService.recreatePolicyIndex();
-
-        // Then: 추가했던 이전 문서는 사라지고, 정책 파일 8개를 모델로 처리해 새로 저장한다.
-        var recreatedPolicies = searchService.findAllPolicies();
-        assertThat(recreatedPolicies).hasSize(8);
-        assertThat(recreatedPolicies).extracting(policy -> policy.getMetadata().get("policy_id"))
-                .doesNotContain("old-policy");
-        assertThat(MODEL.chat().getRequests()).hasSize(chatRequestsBefore + 8);
-        assertThat(MODEL.embeddings().getRequests().size()).isGreaterThan(embeddingRequestsBefore);
-    }
-
-    @Test
-    void 키워드_문자열을_목록으로_저장하고_모델_호출_없이_여러_반품_정책을_조회한다() {
-        // Given: 고정 응답으로 8개 정책을 저장했다. 조회 전 모델 요청 수를 기록한다.
-        int chatRequestsBefore = MODEL.chat().getRequests().size();
-        int embeddingRequestsBefore = MODEL.embeddings().getRequests().size();
-        PolicySearchPrinter.printStoredMetadata(indexedPolicies);
-
-        // When: 벡터 없이 keywords 배열에서 '반품' 원소가 있는 정책을 조회한다.
-        var candidates = searchService.findKeywordCandidates("반품");
-        PolicySearchPrinter.printPolicies("1차: 키워드 후보", candidates);
-
-        // Then: 4개 정책이 저장소에서 돌아오며, 공백과 중복이 정리된 목록도 보존된다.
-        assertThat(indexedPolicies).hasSize(8);
-        assertThat(candidates).extracting(policy -> policy.getMetadata().get("policy_id"))
-                .containsExactlyElementsOf(RETURN_POLICY_IDS);
-        assertThat(candidates.getFirst().getMetadata().get("keywords")).isEqualTo(List.of("반품", "신청 기한", "7일"));
-        assertThat(candidates.getFirst().getMetadata().get("excerpt_keywords")).isEqualTo("반품, 신청 기한, 반품, 7일");
-        assertThat(MODEL.chat().getRequests()).hasSize(chatRequestsBefore);
-        assertThat(MODEL.embeddings().getRequests()).hasSize(embeddingRequestsBefore);
-    }
-
-    @Test
-    void 같은_키워드_필드로_다른_주제도_조회할_수_있다() {
-        // Given / When: 필드를 추가하지 않고 검색할 키워드 값만 바꾼다.
-        var candidates = searchService.findKeywordCandidates("도서산간");
-        PolicySearchPrinter.printPolicies("다른 키워드: 도서산간", candidates);
-
-        // Then: keywords 배열에 해당 원소가 있는 배송 정책 한 개를 찾는다.
-        assertThat(candidates).extracting(policy -> policy.getMetadata().get("policy_id"))
-                .containsExactly("delivery-island");
-    }
-
-    @Test
-    void 같은_topK_4로_검색하면_키워드로_제한한_검색만_반품_정책_4개를_반환한다() {
+    void 같은_topK_4에서_전체_벡터_검색과_키워드_필터_포함_검색을_비교한다() {
         // Given: 전체 검색에서는 배송·환불 정책이 먼저 나오도록 고정 벡터를 준비했다.
         String question = "상품이 불량이면 돌려보내는 비용은 누가 부담하나요?";
         int topK = 4;
-        var returnPolicyCandidates = searchService.findKeywordCandidates("반품");
 
-        // When: 질문과 topK는 같게 하고, 전체 정책 검색과 반품 후보 안의 검색을 각각 실행한다.
-        var allPolicyResults = searchService.searchAllPolicies(question, topK);
-        var keywordFilteredResults = searchService.searchWithinCandidates(returnPolicyCandidates, question, topK);
-        PolicySearchPrinter.printPolicies("전체 정책에서 검색 (topK=4)", allPolicyResults);
-        PolicySearchPrinter.printPolicies("반품 키워드 후보 안에서 검색 (topK=4)", keywordFilteredResults);
+        // When: 같은 질문과 topK로 ① 전체 벡터 검색과 ③ 키워드 필터 포함 검색을 실행한다.
+        var allPolicyResults = searchService.searchByVector(question, topK);
+        var withFilterResults = searchService.searchWithKeywordFilter("반품", question, topK);
+        PolicySearchPrinter.printSearchComparison(question, allPolicyResults, withFilterResults);
 
         // Then: 전체 검색은 4개를 반환하지만, 고정 벡터 설정 때문에 반품 정책은 하나도 없다.
         assertThat(allPolicyResults).hasSize(topK);
         assertThat(allPolicyResults).extracting(policy -> policy.getMetadata().get("policy_id"))
                 .doesNotContainAnyElementsOf(RETURN_POLICY_IDS);
 
-        // 키워드로 범위를 제한한 검색은 같은 4개를 반환하며, 모두 반품 정책이다.
-        assertThat(keywordFilteredResults).hasSize(topK);
-        assertThat(keywordFilteredResults).extracting(policy -> policy.getMetadata().get("policy_id"))
+        // ③은 반품 정책 4개 안에서 '불량 상품 반품 비용'을 1위로 찾는다.
+        assertThat(withFilterResults).hasSize(topK);
+        assertThat(withFilterResults).extracting(policy -> policy.getMetadata().get("policy_id"))
                 .containsExactlyInAnyOrderElementsOf(RETURN_POLICY_IDS);
-
-        // 반품 정책 중에서는 질문과 가장 가까운 '불량 상품 반품 비용'이 먼저 나온다.
-        assertThat(keywordFilteredResults.getFirst().getMetadata().get("policy_id"))
+        assertThat(withFilterResults.getFirst().getMetadata().get("policy_id"))
                 .isEqualTo("return-defect-cost");
     }
 
     @Test
-    void 없는_키워드는_빈_후보로_끝내고_질문_임베딩을_호출하지_않는다() {
-        // Given: 문서에 없는 키워드로 검색한다.
+    void 반복_측정에서도_실제_임베딩_HTTP_요청은_질문_준비_한_번만_발생한다() throws Exception {
+        // Given: 앱 시작 시 문서를 임베딩한 HTTP 요청 수는 별도로 기록한다.
         int embeddingRequestsBefore = MODEL.embeddings().getRequests().size();
+        String question = "상품이 불량이면 돌려보내는 비용은 누가 부담하나요?";
 
-        // When: 1차 결과를 그대로 2차 검색에 넘긴다.
-        var candidates = searchService.findKeywordCandidates("우주정거장");
-        var foundPolicies = searchService.searchWithinCandidates(candidates, "신청 기한은?", 3);
-        PolicySearchPrinter.printPolicies("없는 키워드 후보", candidates);
+        // When: 더미 0개·topK 4·준비 1회·측정 3회로 기존 서비스를 비교한다.
+        var comparison = benchmark.compare(question, 0, 4, 1, 3);
 
-        // Then: 전체 검색으로 되돌아가지 않으며 모델 요청도 추가되지 않는다.
-        assertThat(candidates).isEmpty();
+        // Then: 질문을 준비한 HTTP 요청 한 건만 추가됐다.
+        // 문서 추가 전후 2번 × 검색 2방식 × (준비 1회 + 측정 3회) = 16회 모두 같은 벡터를 사용했다.
+        assertThat(MODEL.embeddings().getRequests()).hasSize(embeddingRequestsBefore + 1);
+        assertThat(comparison.embeddingReuseCount()).isEqualTo(16);
+        for (var report : List.of(comparison.before(), comparison.after())) {
+            assertThat(report.withFilterPolicyIds()).containsExactlyInAnyOrderElementsOf(RETURN_POLICY_IDS);
+            assertThat(report.withFilterSearch().sampleCount()).isEqualTo(3);
+        }
+    }
+
+    @Test
+    void 일치하는_키워드가_없으면_필터를_적용한_검색은_빈_결과를_반환한다() {
+        // Given: 저장된 정책에 없는 키워드다.
+        String keyword = "우주정거장";
+
+        // When: ③ 키워드 필터 포함 검색을 실행한다.
+        var foundPolicies = searchService.searchWithKeywordFilter(keyword, "신청 기한은?", 4);
+        PolicySearchPrinter.printSearchResult("신청 기한은?", foundPolicies);
+
+        // Then: 필터 조건을 무시하고 전체 정책을 반환하지 않는다.
         assertThat(foundPolicies).isEmpty();
-        assertThat(MODEL.embeddings().getRequests()).hasSize(embeddingRequestsBefore);
     }
 }
