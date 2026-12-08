@@ -63,7 +63,7 @@ public record PolicyRetrievalSettings(
 
 ## 구현 2. 벡터 검색으로 후보 가져오기
 
-[PolicyEvidenceSearch](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/search/PolicyEvidenceSearch.java)의 `findEvidence(String question)`는 다음 코드부터 실행합니다.
+[Lesson02PolicyEvidenceSearch](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/Lesson02PolicyEvidenceSearch.java)의 `findEvidence(String question)`는 다음 코드부터 실행합니다.
 
 ```java
 var candidates = policyVectorStore.similaritySearch(SearchRequest.builder()
@@ -155,7 +155,7 @@ return new PolicyEvidence(question,
         selectedPolicies.stream().map(PolicyPassage::fromDocument).toList());
 ```
 
-[PolicyPassage](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/search/PolicyPassage.java)는 문서의 `id`, `sourcePath`, `text`, `similarityScore`, `evidenceScore`를 담는 샘플 자료형입니다. `fromDocument(...)`가 `getScore()`의 유사도와 메타데이터의 판단 점수를 따로 읽습니다. [PolicyEvidence](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/search/PolicyEvidence.java)는 검색 질문·최초 후보·선정 근거를 묶습니다.
+[PolicyPassage](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/PolicyPassage.java)는 문서의 `id`, `sourcePath`, `text`, `similarityScore`, `evidenceScore`를 담는 샘플 자료형입니다. `fromDocument(...)`가 `getScore()`의 유사도와 메타데이터의 판단 점수를 따로 읽습니다. [PolicyEvidence](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/PolicyEvidence.java)는 검색 질문·최초 후보·선정 근거를 묶습니다.
 
 | 반환 필드 | 담는 값 | 다음 단계에서의 사용 |
 |---|---|---|
@@ -165,13 +165,106 @@ return new PolicyEvidence(question,
 
 이 두 목록을 반환하더라도 후보를 다시 검색하지 않습니다. `findEvidence(question)` 한 번 안에서 후보 검색과 재정렬을 마쳤기 때문에 호출자는 중간 단계를 따로 조합하지 않습니다.
 
+## 테스트 로그: Jev에 무엇을 보내고 받았는지 확인하기
+
+앞의 `Query`와 `YesNoQuestion`은 Java 객체입니다. 실제 HTTP 요청에서는 Spring AI의 System One 연동이 이 자료를 다음 필드에 담아 Jev API로 보냅니다. **고객 질문과 문서를 평가하기 위한 판단 질문은 서로 다른 필드**입니다.
+
+| 실제 HTTP 필드 | 담긴 내용 | 연결된 Java 값 |
+|---|---|---|
+| `state.query` | 고객이 묻는 내용. 후속 질문이면 문맥을 보완한 질문 | `new Query(question)`의 질문 문자열 |
+| `state.passage` | 이번 호출에서 평가할 정책 **한 건의 원문** | 후보의 `Document.text` |
+| `questions.answers_query.instructions` | 이 정책이 고객 질문에 답할 근거를 담고 있는지 평가하라는 판단 질문 | `evidenceQuestion.text(...)` |
+| `questions.answers_query.criteria.true` | 예로 판단할 조건 | `evidenceQuestion.whenYes(...)` |
+| `questions.answers_query.criteria.false` | 아니요로 판단할 조건 | `evidenceQuestion.whenNo(...)` |
+
+`answers_query`는 Spring AI 재정렬기가 이 판단 질문에 붙이는 이름입니다. 같은 이름으로 응답을 찾아 점수를 읽습니다. 아래 실제 요청에서 `type: "noul"`은 예·아니요 가능성을 반환하는 API 형식이며, 고객에게 보여 줄 자연어 답변을 요청하는 것이 아닙니다.
+
+### 로그 출력을 켜는 테스트 설정
+
+로컬·Live 테스트에는 다음 설정 한 줄을 연결했습니다. 출력 처리의 구현은 테스트 지원 클래스에 두고 운영 검색·답변 서비스에는 넣지 않았습니다.
+
+```java
+@Import(JevHttpLoggingConfiguration.class)
+```
+
+[JevHttpLoggingConfiguration](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/support/JevHttpLoggingConfiguration.java)은 Jev HTTP 응답을 다시 읽을 수 있도록 버퍼링을 켜고, [JevHttpExchangePrinter](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/support/jev/JevHttpExchangePrinter.java)를 `RestClient` 인터셉터로 연결합니다. 이 인터셉터는 직렬화된 요청 본문과 수신한 응답 본문의 JSON 들여쓰기만 정리해 출력합니다. 인증 헤더와 API 키는 출력하지 않습니다.
+
+문서 평가는 병렬로 진행하되 출력 구간만 순서대로 처리해 요청과 해당 응답이 한 쌍으로 보이게 합니다. 따라서 로그의 출력 순서는 후보의 유사도 순위나 최종 재정렬 순위와 다를 수 있습니다.
+
+### 🔽 실제 Jev API 요청·응답: 불량 상품 반품 배송비
+
+<details>
+<summary><strong>👉 클릭하여 실제 질문·정책 본문·판단 기준과 응답 펼치기</strong></summary>
+
+2026-12-08 `Lesson03PolicyEvidenceOpenAiJevLiveTest`의 `불량_반품에_교환비와_최초_배송_운임을_적용하지_않는다`를 실행해 확보한 HTTP 요청·응답입니다. 후보 8건을 평가한 8쌍 중 **불량 반품 배송비 정책을 평가한 한 쌍**을 발췌했습니다. 아래 두 JSON은 필드와 값을 유지하고 들여쓰기만 정리했으며 그대로 파싱할 수 있습니다.
+
+**실제 요청 본문**
+
+```json
+{
+  "state": {
+    "query": "불량 상품을 돌려보내려는데 배송비는 누가 내나요?",
+    "passage": "제목: 불량 상품 반품 배송비\n적용 조건: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우\n규정: 반품 배송비는 판매자가 전액 부담합니다. 고객에게 수거 비용이나 왕복 운임을 청구하지 않습니다.\n예외·제한: 단순 변심에는 단순 변심 반품 배송비 정책을 적용합니다.\n출처: 반품 정책 > 불량 상품 반품 배송비\n"
+  },
+  "model": "jev-latest",
+  "questions": {
+    "answers_query": {
+      "type": "noul",
+      "instructions": "Does passage contain direct evidence to answer all or part of query, including evidence that corrects a false premise? The business operation must match: returning an item, exchanging it, and initial delivery are different operations. Read applicability conditions and exceptions together.",
+      "criteria": {
+        "true": "The passage states a rule, condition, exception or fact that directly answers at least one part of the query about the SAME operation, or corrects its premise. Partial evidence for a multi-part query counts.",
+        "false": "Only the general topic matches, or the rule is for a different operation. Exchange shipping rules do not answer return shipping questions. Initial delivery charges do not answer return shipping questions. Merely saying another policy applies provides no answer to the requested rule."
+      }
+    }
+  }
+}
+```
+
+**같은 요청의 `state.passage`를 줄바꿈으로 펼쳐 읽기**
+
+JSON 문자열의 `\n`을 해석해 표시한 정책 원문입니다. 별도의 요청이나 요약문이 아닙니다.
+
+```text
+제목: 불량 상품 반품 배송비
+적용 조건: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우
+규정: 반품 배송비는 판매자가 전액 부담합니다. 고객에게 수거 비용이나 왕복 운임을 청구하지 않습니다.
+예외·제한: 단순 변심에는 단순 변심 반품 배송비 정책을 적용합니다.
+출처: 반품 정책 > 불량 상품 반품 배송비
+```
+
+**이 요청에 대한 실제 응답 본문 — HTTP 200**
+
+```json
+{
+  "model": "jev-1.14.0",
+  "answers": {
+    "answers_query": {
+      "type": "noul",
+      "noul": 0.99
+    }
+  },
+  "usage": {
+    "input_tokens": 587,
+    "output_tokens": 21
+  }
+}
+```
+
+응답의 `answers.answers_query.noul`이 이 문서에 대한 예의 가능성입니다. 이 실행의 `0.99`는 샘플의 최소 판단 점수 `0.55` 이상이어서 최종 근거 후보로 남습니다. 이후 상위 문서 수 제한도 적용합니다. 이 값이 전체 질문에 대한 정답률 99%를 뜻하는 것은 아닙니다.
+
+요청은 모델 별칭 `jev-latest`를 지정했고, 응답은 실제 처리 모델을 `jev-1.14.0`으로 돌려줬습니다. `usage`는 이 정책 한 건의 판단에 사용된 토큰 수입니다. Jev는 여기서 규정에 따른 고객 답변을 작성하지 않으며, 선정된 정책을 받은 OpenAI 채팅 모델이 다음 단계에서 답변을 작성합니다.
+
+**🔼 ============================= 실제 Jev 요청·응답 끝**
+
+</details>
+
 ## 후속 질문의 생략된 대상 보완하기
 
 이전 대화가 “불량 상품을 반품하려고 해요”이고 현재 질문이 “그럼 배송비는?”이면 질문만 임베딩했을 때 불량 반품 조건이 빠집니다. 서비스는 이전 대화가 있을 때 `CompressionQueryTransformer`로 독립적인 검색 질문을 만듭니다. 검색과 재정렬·답변은 이 문맥을 보완한 질문을 공유합니다.
 
 이전 대화는 요청의 `previousTurns`로 전달하며 서버에 대화를 저장하지 않습니다. 첫 질문에는 이 변환 모델 호출을 생략합니다. 고객이 말하지 않은 불량·개봉 여부를 만들어 내지 않는지도 실제 출력에서 확인해야 합니다.
 
-이 분기는 [Lesson10PolicyRagService.answer(...)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyRagService.java)에 있습니다. 전체 처리 중 질문을 준비하는 부분의 발췌입니다.
+이 분기는 [Lesson03PolicyRagService.answer(...)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)에 있습니다. 전체 처리 중 질문을 준비하는 부분의 발췌입니다.
 
 ```java
 String searchQuestion = request.question();
@@ -190,7 +283,8 @@ if (!request.previousTurns().isEmpty()) {
 
 ## 테스트: 순위가 바뀌는 이유 확인하기
 
-[Lesson10PolicyEvidenceLocalModelTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyEvidenceLocalModelTest.java)는 고정 벡터로 반품 기한 문서를 먼저 검색되게 하고, 고정 판단 점수로 배송비 문서를 먼저 선정하게 합니다. 이는 모델 품질 실험이 아니라 **검색 후보와 재정렬 결과가 별개이며 선정한 본문만 답변 모델에 전달되는지** 확인하는 연결 테스트입니다.
+[Lesson03PolicyEvidenceLocalModelTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다()`를 실행합니다.<br>
+테스트는 고정 벡터로 반품 기한 문서가 먼저 검색되게 하고, 고정 판단 점수로 배송비 문서가 선정되게 합니다. 선정된 본문이 답변 모델에 전달되는 것까지 확인하므로 이 테스트는 10-10-3의 `lesson03_answer` 패키지에 있습니다.
 
 Live 테스트는 실제 임베딩과 Jev를 사용합니다. 최초 검색부터 답변에 필요한 정책이 먼저 나올 수도 있으므로, **순위가 반드시 바뀐다고 검증하지 않습니다.** 필요한 정책의 포함 여부·선정 결과·최종 출처를 검사합니다.
 

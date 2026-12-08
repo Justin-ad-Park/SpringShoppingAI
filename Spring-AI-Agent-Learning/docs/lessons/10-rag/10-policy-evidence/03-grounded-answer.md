@@ -8,7 +8,7 @@
 
 ## 구현 1. HTTP 요청에서 전체 처리 순서로 들어가기
 
-사용자가 다음처럼 JSON을 보내면, [Lesson10PolicyRagController](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyRagController.java)가 요청을 받습니다. 실행용 `curl` 명령은 [실습 README](../../../../labs/10-10-policy-evidence/README.md#직접-실행)에 있습니다.
+사용자가 다음처럼 JSON을 보내면, [Lesson03PolicyRagController](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagController.java)가 요청을 받습니다. 실행용 `curl` 명령은 [실습 README](../../../../labs/10-10-policy-evidence/README.md#직접-실행)에 있습니다.
 
 ```json
 {
@@ -28,7 +28,7 @@ public PolicyRagResult answer(@Valid @RequestBody PolicyQuestion question) {
 
 `@RequestBody`로 JSON을 `PolicyQuestion`으로 변환하고, `@Valid`로 현재 질문과 전달된 이전 대화의 필수 항목을 검사합니다. 현재 질문이 공백이면 HTTP 400으로 거부합니다. `previousTurns`를 생략하면 이 record의 생성자가 빈 목록으로 바꿉니다. 컨트롤러는 검색이나 모델 호출을 직접 구현하지 않고 서비스 한 메서드를 호출합니다.
 
-[Lesson10PolicyRagService](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyRagService.java)는 [10-10-2](02-retrieval-reranking.md#후속-질문의-생략된-대상-보완하기)의 후속 질문 보완 뒤 다음 코드를 실행합니다. 첫 질문이면 `searchQuestion`은 고객이 보낸 질문 그대로입니다.
+[Lesson03PolicyRagService](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)는 [10-10-2](02-retrieval-reranking.md#후속-질문의-생략된-대상-보완하기)의 후속 질문 보완 뒤 다음 코드를 실행합니다. 첫 질문이면 `searchQuestion`은 고객이 보낸 질문 그대로입니다.
 
 ```java
 var evidence = evidenceSearch.findEvidence(searchQuestion);
@@ -46,7 +46,7 @@ return new PolicyRagResult(evidence, reply);
 
 ## 구현 2. 선정한 정책을 답변 모델의 입력으로 만들기
 
-[PolicyAnswerGenerator](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/answer/PolicyAnswerGenerator.java)는 생성자에서 주입받은 `ChatClient.Builder`로 `chatClient`를 만듭니다. 이때 채팅 모델의 연결은 `application.yml`의 OpenAI 설정을 사용하며, 아직 고객 질문을 보내지는 않습니다.
+[Lesson03PolicyAnswerGenerator](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyAnswerGenerator.java)는 생성자에서 주입받은 `ChatClient.Builder`로 `chatClient`를 만듭니다. 이때 채팅 모델의 연결은 `application.yml`의 OpenAI 설정을 사용하며, 아직 고객 질문을 보내지는 않습니다.
 
 ### 근거가 없으면 채팅 모델 호출 전에 반환하기
 
@@ -70,7 +70,7 @@ String policyContext = selectedPolicies.stream()
         .collect(Collectors.joining("\n"));
 ```
 
-`map(...)`은 정책마다 `[ID]`와 원문을 붙이고, `joining("\n")`은 그 문자열들을 줄바꿈으로 연결합니다. 원문 안에는 [10-10-1](01-policy-documents.md#구현-2-정책-객체-한-건을-document-한-건으로-변환하기)에서 넣은 조건·규정·예외·출처 경로가 있습니다. **ID와 본문을 함께 보내므로 모델이 어떤 정책을 근거로 썼는지 ID로 돌려줄 수 있습니다.**
+`map(...)`은 정책마다 `[ID]`와 원문을 붙이고, `joining("\n")`은 그 문자열들을 줄바꿈으로 연결합니다. 원문 안에는 [10-10-1](01-policy-documents.md#구현-2-정책-객체-한-건을-검색-문서-한-건으로-변환하기)에서 넣은 조건·규정·예외·출처 경로가 있습니다. **ID와 본문을 함께 보내므로 모델이 어떤 정책을 근거로 썼는지 ID로 돌려줄 수 있습니다.**
 
 불량 반품 정책 한 건을 전달할 때의 `policyContext` 구조는 다음과 같습니다. 코드가 조립하는 문자열을 보여 주는 예시이며 HTTP 요청 전문은 아닙니다.
 
@@ -92,7 +92,7 @@ public record UnverifiedPolicyAnswer(
         AnswerStatus status, String answer, List<String> sourceIds) {}
 ```
 
-`AnswerStatus`는 미리 정한 결과 종류 중 하나를 담는 Java 열거형(`enum`)입니다. [상태 선언](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/answer/AnswerStatus.java)은 샘플 코드이며, 각 값의 의미는 [결과 상태와 응답 JSON](#결과-상태와-응답-json)에서 확인합니다.
+`AnswerStatus`는 미리 정한 결과 종류 중 하나를 담는 Java 열거형(`enum`)입니다. [상태 선언](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/AnswerStatus.java)은 샘플 코드이며, 각 값의 의미는 [결과 상태와 응답 JSON](#결과-상태와-응답-json)에서 확인합니다.
 
 아래는 `generateAnswer(...)` 중 **답변 모델 요청 부분 전체**입니다. `question`은 위 서비스가 전달한 검색 질문이고, `policyContext`는 방금 조립한 문자열입니다.
 
@@ -146,13 +146,13 @@ var generatedAnswer = chatClient
 
 ## 구현 3. 모델이 만든 인용 ID를 실제 제공한 정책과 대조하기
 
-`PolicyAnswerGenerator`의 마지막 줄이 다음 검사를 호출합니다.
+`Lesson03PolicyAnswerGenerator`의 마지막 줄이 다음 검사를 호출합니다.
 
 ```java
 return citationVerifier.verify(generatedAnswer, selectedPolicies);
 ```
 
-[PolicyCitationVerifier](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/answer/PolicyCitationVerifier.java)는 해당 ID가 **이번에 선정해 모델에 전달한 정책에 존재하는지** 검사합니다. 전체 정책 카탈로그에만 있고 이번에 제공하지 않은 ID는 인정하지 않습니다.
+[Lesson03PolicyCitationVerifier](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifier.java)는 해당 ID가 **이번에 선정해 모델에 전달한 정책에 존재하는지** 검사합니다. 전체 정책 카탈로그에만 있고 이번에 제공하지 않은 ID는 인정하지 않습니다.
 
 `verify(...)`의 검사 순서와 중단 조건은 다음과 같습니다. 모든 분기가 같은 검사를 끝까지 수행하는 것은 아닙니다.
 
@@ -230,15 +230,15 @@ return new PolicyAnswer(generatedAnswer.status(), generatedAnswer.answer(), cite
 
 실행 명령은 [실습 README](../../../../labs/10-10-policy-evidence/README.md)에 있습니다.
 
-1. 정책 문서 단위 테스트는 필수 항목·고유 ID·출처·원문 보존을 검사합니다.
-2. 출처 검사 단위 테스트는 허용한 인용과 만들어 낸 인용, 정보 부족 응답을 구분합니다.
-3. 로컬 모델 통합 테스트는 OpenAI·Jev의 HTTP 고정 응답으로 재정렬 후 본문 전달, 복합 근거, 후속 질문 변환, 빈 근거·평가 실패를 확인합니다.
+1. [10-10-1의 정책 문서 단위 테스트](01-policy-documents.md#테스트-불량-반품-정책이-검색-문서에-담겼는지-확인하기)는 필수 항목·고유 ID·출처·원문 보존을 검사합니다.
+2. [Lesson03PolicyCitationVerifierUnitTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifierUnitTest.java)는 허용한 인용과 만들어 낸 인용, 정보 부족 응답을 구분합니다.
+3. [Lesson03PolicyEvidenceLocalModelTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)는 OpenAI·Jev의 HTTP 고정 응답으로 재정렬 후 본문 전달, 복합 근거, 후속 질문 변환, 빈 근거·평가 실패를 확인합니다.
 
 테스트의 고정 답변은 실제 모델이 그 규정을 이해한다는 증거가 아닙니다. 모델이 받은 질문·정책 본문과 반환된 출처까지 확인해 연결 범위를 검증합니다.
 
 ## 테스트: 실제 모델로 여러 정책 질문 실행하기
 
-[Lesson10PolicyEvidenceOpenAiJevLiveTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyEvidenceOpenAiJevLiveTest.java)는 실제 OpenAI와 Jev를 호출합니다. 결과 출력은 별도의 `PolicyEvidencePrinter`가 담당하므로 테스트는 질문과 검증에 집중합니다.
+[Lesson03PolicyEvidenceOpenAiJevLiveTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceOpenAiJevLiveTest.java)는 실제 OpenAI와 Jev를 호출합니다. 결과 출력은 별도의 `PolicyEvidencePrinter`가 담당하므로 테스트는 질문과 검증에 집중합니다.
 
 | 질문 종류 | 확인할 내용 |
 |---|---|

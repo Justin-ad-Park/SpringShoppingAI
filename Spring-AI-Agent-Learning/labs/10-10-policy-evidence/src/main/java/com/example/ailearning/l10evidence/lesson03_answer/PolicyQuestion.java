@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.lesson10_evidence;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

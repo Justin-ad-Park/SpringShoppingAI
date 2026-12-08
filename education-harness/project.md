@@ -88,7 +88,7 @@ API·설정 설명은 해당 버전의 실제 소스·서명과 공식 문서로
 | 10-07 정책 갱신 | `10-07-policy-reload` | `com.example.ailearning.l10reload.lesson07_reload.Lesson07PolicyReloadLocalModelTest` | `com.example.ailearning.l10reload.lesson07_reload.Lesson07PolicyReloadOpenAiLiveTest` (임베딩만 호출) |
 | 10-08 모듈형 RAG | `10-08-modular-rag` | `com.example.ailearning.l10modular.lesson08_modular.Lesson08ModularRagLocalModelTest` | `com.example.ailearning.l10modular.lesson08_modular.Lesson08ModularRagOpenAiJevLiveTest` (OpenAI·Jev) |
 | 10-09 키워드 후보·유사도 검색 | `10-09-keyword-metadata` | `com.example.ailearning.l10keywords.lesson09_keywords.Lesson09KeywordMetadataLocalModelTest` (실제 Qdrant 필요, 모델 응답 고정) | `com.example.ailearning.l10keywords.lesson09_keywords.Lesson09KeywordMetadataOpenAiLiveTest` (OpenAI·Qdrant) |
-| 10-10 정책 답변 근거·재정렬 | `10-10-policy-evidence` | `com.example.ailearning.l10evidence.lesson10_evidence.Lesson10PolicyEvidenceLocalModelTest`<br>`com.example.ailearning.l10evidence.policy.PolicyDocumentReaderUnitTest`<br>`com.example.ailearning.l10evidence.answer.PolicyCitationVerifierUnitTest` | `com.example.ailearning.l10evidence.lesson10_evidence.Lesson10PolicyEvidenceOpenAiJevLiveTest` (OpenAI·Jev, 외부 DB 불필요) |
+| 10-10 정책 답변 근거·재정렬 | `10-10-policy-evidence` | `com.example.ailearning.l10evidence.lesson03_answer.Lesson03PolicyEvidenceLocalModelTest`<br>`com.example.ailearning.l10evidence.lesson01_documents.Lesson01PolicyDocumentReaderUnitTest`<br>`com.example.ailearning.l10evidence.lesson03_answer.Lesson03PolicyCitationVerifierUnitTest` | `com.example.ailearning.l10evidence.lesson03_answer.Lesson03PolicyEvidenceOpenAiJevLiveTest` (OpenAI·Jev, 외부 DB 불필요) |
 | 11 MCP 세 실행 방식 | `11-00-mcp-workflow-agent` | `com.example.ailearning.l11mcp.lesson06_comparison.Lesson06McpComparisonLocalModelTest`<br>`com.example.ailearning.l11mcp.domain.SearchConditionsUnitTest` | `com.example.ailearning.l11mcp.lesson06_comparison.Lesson06McpComparisonOpenAiLiveTest` |
 | 12 평가·실패 | `12-00-evaluation` | `com.example.ailearning.l12evaluation.lesson01_cases.Lesson01EvaluationLocalModelTest`<br>`com.example.ailearning.l12evaluation.lesson03_usage.Lesson03TokenUsageLocalModelTest`<br>`com.example.ailearning.l12evaluation.lesson01_cases.Lesson01RuleBasedEvaluatorUnitTest` | `com.example.ailearning.l12evaluation.lesson01_cases.Lesson01EvaluationOpenAiLiveTest`<br>`com.example.ailearning.l12evaluation.lesson03_usage.Lesson03TokenUsageOpenAiLiveTest` |
 | 12-2 모델 평가 | `12-02-model-evaluation` | `com.example.ailearning.l12judge.lesson02_modeljudge.Lesson02EvaluationApiLocalModelTest` | `com.example.ailearning.l12judge.lesson02_modeljudge.Lesson02EvaluationApiOpenAiLiveTest` |
@@ -187,13 +187,13 @@ API·설정 설명은 해당 버전의 실제 소스·서명과 공식 문서로
 이 과정의 소주제 전용 실행 코드와 테스트에 적용하며, 역할별 패키지 구분은 유지합니다.
 
 - 패키지는 `lessonNN_주제`, 클래스는 `LessonNN역할`로 작성합니다.<br>
-  예: 15-2 Choice의 `lesson02_choice.Lesson02IntentClassificationService`와 `Lesson02IntentClassificationLocalModelTest`.
+  하위 소주제도 마지막 번호를 사용합니다. 예를 들어 10-10-2의 검색 코드는 `lesson02_retrieval.Lesson02PolicyEvidenceSearch`입니다.
 - 전용 Controller와 테스트도 해당 소주제 패키지에 둡니다.<br>
   운영 코드와 테스트 코드의 번호·주제를 맞춥니다.
 - 후속 소주제에서 재사용하는 실행 코드는 최초 소개한 소주제에 두고, 후속 문서는 해당 클래스·메서드로 연결합니다.<br>
   문서 순서를 바꾸면 번호·경로·클래스·연결 문서를 함께 확인합니다.
 - 여러 소주제가 공유하는 Application·Controller·도메인·자료형·설정·테스트 보조 코드에는 임의의 소주제 번호를 붙이지 않습니다.<br>
-  공통 검증도 번호를 붙이기 위해 복제하지 않으며, README에서 적용 범위를 밝힙니다.
+  한 모듈에 여러 하위 소주제가 있으면 README에서 각 번호를 실행 클래스·메서드·대표 테스트에 연결합니다. 여러 단계를 함께 검증하는 테스트는 한 곳에 두고 관련 소주제에서 해당 테스트 메서드를 안내합니다.
 - 서로 다른 학습 흐름을 검증하는 테스트는 소주제별 클래스로 나누고 기존 입력·assertion을 보존합니다.<br>
   같은 흐름의 짧은 비교까지 클래스로 나누지는 않습니다.
 - 개념 설명만 하는 소주제에 이름을 맞추기 위한 빈 클래스·패키지·모듈을 만들지 않습니다.<br>

@@ -1,7 +1,7 @@
 package com.example.ailearning.l10evidence.support;
 
-import com.example.ailearning.l10evidence.lesson10_evidence.PolicyRagResult;
-import com.example.ailearning.l10evidence.search.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson03_answer.PolicyRagResult;
 import java.util.List;
 
 /** 테스트의 검색 결과 출력만 담당한다. 모델 호출이나 검증문은 넣지 않는다. */

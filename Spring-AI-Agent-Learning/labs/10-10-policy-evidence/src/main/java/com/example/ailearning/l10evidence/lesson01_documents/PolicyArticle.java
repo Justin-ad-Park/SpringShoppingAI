@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.policy;
+package com.example.ailearning.l10evidence.lesson01_documents;
 
 import java.util.Map;
 import java.util.stream.Stream;

@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.lesson10_evidence;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -6,10 +6,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class Lesson10PolicyRagController {
-    private final Lesson10PolicyRagService ragService;
+public class Lesson03PolicyRagController {
+    private final Lesson03PolicyRagService ragService;
 
-    public Lesson10PolicyRagController(Lesson10PolicyRagService ragService) {
+    public Lesson03PolicyRagController(Lesson03PolicyRagService ragService) {
         this.ragService = ragService;
     }
 

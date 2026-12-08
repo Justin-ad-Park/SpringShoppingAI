@@ -1,6 +1,6 @@
 package com.example.ailearning.l10evidence;
 
-import com.example.ailearning.l10evidence.policy.PolicyDocumentReader;
+import com.example.ailearning.l10evidence.lesson01_documents.Lesson01PolicyDocumentReader;
 import java.io.IOException;
 import java.time.Duration;
 import org.springframework.ai.chat.client.ChatClient;
@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(PolicyRetrievalSettings.class)
 public class PolicyEvidenceConfiguration {
     @Bean
-    VectorStore policyVectorStore(EmbeddingModel embeddingModel, PolicyDocumentReader policyDocumentReader)
+    VectorStore policyVectorStore(EmbeddingModel embeddingModel, Lesson01PolicyDocumentReader policyDocumentReader)
             throws IOException {
         var policyVectorStore = SimpleVectorStore.builder(embeddingModel)
                 .build();

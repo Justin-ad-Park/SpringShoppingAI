@@ -1,11 +1,11 @@
-package com.example.ailearning.l10evidence.lesson10_evidence;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
 import static com.example.ailearning.testsupport.model.OpenAiChatStub.createAssistantTextMessage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.example.ailearning.l10evidence.answer.AnswerStatus;
-import com.example.ailearning.l10evidence.search.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
+import com.example.ailearning.l10evidence.support.JevHttpLoggingConfiguration;
 import com.example.ailearning.l10evidence.support.PolicyDecisionStub;
 import com.example.ailearning.l10evidence.support.PolicyEvidencePrinter;
 import com.example.ailearning.testsupport.http.LocalTestHttpClient;
@@ -22,18 +22,20 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.config.import=")
-class Lesson10PolicyEvidenceLocalModelTest {
+@Import(JevHttpLoggingConfiguration.class)
+class Lesson03PolicyEvidenceLocalModelTest {
     private static final OpenAiStubServer OPEN_AI = createOpenAiStub();
     private static final PolicyDecisionStub DECISIONS = new PolicyDecisionStub();
     private static final String QUESTION = "불량 상품을 돌려보낼 때 배송비는 누가 내나요?";
 
-    @Autowired Lesson10PolicyRagService ragService;
+    @Autowired Lesson03PolicyRagService ragService;
     @Value("${local.server.port}") int serverPort;
     @RegisterExtension
     final LocalTestHttpClient appClient = new LocalTestHttpClient(() -> serverPort, new TestOutput());

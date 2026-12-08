@@ -6,16 +6,13 @@
 
 ## 먼저 읽을 코드
 
-| 역할 | 코드 | 공개 진입점 |
+| 소주제 | 실행 코드와 진입점 | 확인할 테스트 |
 |---|---|---|
-| 요청 흐름 조정 | [Lesson10PolicyRagService](src/main/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyRagService.java) | `answer(질문)` 또는 이전 대화를 담은 `answer(요청)` |
-| 문서 읽기·변환 | [PolicyDocumentReader](src/main/java/com/example/ailearning/l10evidence/policy/PolicyDocumentReader.java), [PolicyArticle](src/main/java/com/example/ailearning/l10evidence/policy/PolicyArticle.java) | `readDocuments()` |
-| 저장소·모델 연결 | [PolicyEvidenceConfiguration](src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java) | 앱 시작 시 Spring이 빈 준비 |
-| 후보 검색·근거 선정 | [PolicyEvidenceSearch](src/main/java/com/example/ailearning/l10evidence/search/PolicyEvidenceSearch.java) | `findEvidence(질문)` |
-| 답변 생성 | [PolicyAnswerGenerator](src/main/java/com/example/ailearning/l10evidence/answer/PolicyAnswerGenerator.java) | `generateAnswer(질문, 선정한 근거)` |
-| 인용 ID 검사 | [PolicyCitationVerifier](src/main/java/com/example/ailearning/l10evidence/answer/PolicyCitationVerifier.java) | `verify(모델 응답, 제공한 근거)` |
+| [10-10-1 정책을 검색 문서로 변환](../../docs/lessons/10-rag/10-policy-evidence/01-policy-documents.md) | [Lesson01PolicyDocumentReader](src/main/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReader.java)의 `readDocuments()` → [PolicyArticle](src/main/java/com/example/ailearning/l10evidence/lesson01_documents/PolicyArticle.java)의 `toDocument()` | [Lesson01PolicyDocumentReaderUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReaderUnitTest.java)에서 정책 본문·ID·출처 확인 |
+| [10-10-2 검색과 재정렬](../../docs/lessons/10-rag/10-policy-evidence/02-retrieval-reranking.md) | [Lesson02PolicyEvidenceSearch](src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/Lesson02PolicyEvidenceSearch.java)의 `findEvidence(질문)` | [Lesson03PolicyEvidenceLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다()`에서 검색 후보와 선정 결과 비교 |
+| [10-10-3 근거로 답변하고 출처 확인](../../docs/lessons/10-rag/10-policy-evidence/03-grounded-answer.md) | [Lesson03PolicyRagService](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)의 `answer(...)` → [Lesson03PolicyAnswerGenerator](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyAnswerGenerator.java)의 `generateAnswer(...)` → [Lesson03PolicyCitationVerifier](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifier.java)의 `verify(...)` | [Lesson03PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifierUnitTest.java)에서 인용 확인. [전체 흐름 로컬 테스트](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)에서 모델에 전달한 본문부터 고객 응답까지 확인 |
 
-초기화를 위해 여러 서비스 메서드를 차례로 호출할 필요가 없습니다. 설정이 끝나면 요청자는 `ragService.answer(...)`만 호출합니다. 결과 출력은 테스트의 [PolicyEvidencePrinter](src/test/java/com/example/ailearning/l10evidence/support/PolicyEvidencePrinter.java)가 담당합니다.
+[PolicyEvidenceConfiguration](src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java)은 앱 시작 시 저장소와 재정렬기를 준비합니다. 이후 요청자는 `ragService.answer(...)`를 호출합니다. 테스트 결과는 [PolicyEvidencePrinter](src/test/java/com/example/ailearning/l10evidence/support/PolicyEvidencePrinter.java)가 출력합니다.
 
 ## 로컬·단위 테스트
 
@@ -27,9 +24,9 @@
 
 | 테스트 | 확인할 내용 |
 |---|---|
-| [PolicyDocumentReaderUnitTest](src/test/java/com/example/ailearning/l10evidence/policy/PolicyDocumentReaderUnitTest.java) | 여러 카테고리·필수 항목·고유 ID·조건과 원문 보존 |
-| [PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/answer/PolicyCitationVerifierUnitTest.java) | 인용 연결·알 수 없는 ID·정보 부족·근거 부족 |
-| [Lesson10PolicyEvidenceLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyEvidenceLocalModelTest.java) | 검색과 재정렬의 차이, 복합 질문, 후속 질문, 평가 실패, HTTP 계약 |
+| [Lesson01PolicyDocumentReaderUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReaderUnitTest.java) | 여러 카테고리·필수 항목·고유 ID·조건과 원문 보존 |
+| [Lesson03PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifierUnitTest.java) | 인용 연결·알 수 없는 ID·정보 부족·근거 부족 |
+| [Lesson03PolicyEvidenceLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java) | 검색과 재정렬의 차이, 복합 질문, 후속 질문, 평가 실패, HTTP 계약 |
 
 고정 응답 테스트가 모델의 한국어 판단 정확도를 평가하는 것은 아닙니다.
 
@@ -45,12 +42,22 @@
 | `TYPESAFE_DEFAULT_MODEL` | 선택. 기본값 `jev-latest` |
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test --tests '*Lesson10PolicyEvidenceOpenAiJevLiveTest'
+./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test --tests '*Lesson03PolicyEvidenceOpenAiJevLiveTest'
 ```
 
-[Live 테스트](src/test/java/com/example/ailearning/l10evidence/lesson10_evidence/Lesson10PolicyEvidenceOpenAiJevLiveTest.java)는 앱 시작 시 정책 14건을 한 번 임베딩합니다. 질문마다 검색 질문 임베딩 1회, 후보 최대 8건의 판단모델 호출, 선정된 근거가 있으면 답변 모델 호출 1회가 발생합니다. 이전 대화를 제공한 질문은 검색 질문 변환 모델 호출이 1회 추가됩니다. 모델이 일부 요청을 처리하지 못하면 실제 성공 횟수는 달라질 수 있습니다.
+[Live 테스트](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceOpenAiJevLiveTest.java)는 앱 시작 시 정책 14건을 한 번 임베딩합니다. 질문마다 검색 질문 임베딩 1회, 후보 최대 8건의 판단모델 호출, 선정된 근거가 있으면 답변 모델 호출 1회가 발생합니다. 이전 대화를 제공한 질문은 검색 질문 변환 모델 호출이 1회 추가됩니다. 모델이 일부 요청을 처리하지 못하면 실제 성공 횟수는 달라질 수 있습니다.
 
 검색 질문 → 후보 유사도 → 선정 근거·판단 점수 → 답변·인용 출처 순서로 출력합니다. 실제 순위·점수·문구는 매 실행에서 달라질 수 있습니다. 외부 API 사용량이 발생하며 1,000개 더미 문서 성능 테스트는 이 모듈에 없습니다.
+
+## Jev HTTP 요청·응답 로그 읽기
+
+로컬·Live 테스트는 [JevHttpLoggingConfiguration](src/test/java/com/example/ailearning/l10evidence/support/JevHttpLoggingConfiguration.java)을 `@Import`로 연결합니다. 로그 구현은 [지원 클래스](src/test/java/com/example/ailearning/l10evidence/support/jev/JevHttpExchangePrinter.java)에 있으며 운영 서비스에는 넣지 않습니다.
+
+`===== Jev HTTP 요청·응답 =====`부터 종료 표시까지가 호출 한 쌍입니다. `[요청 본문]`의 `state.query`는 고객 질문, `state.passage`는 정책 한 건의 본문, `questions.answers_query`는 판단 기준입니다. `[응답 HTTP 200]`의 `answers.answers_query.noul`은 해당 정책의 판단 점수입니다. JSON 들여쓰기만 정리하며 인증 헤더는 출력하지 않습니다.
+
+병렬 호출의 요청·응답이 섞이지 않도록 출력 구간만 순서대로 처리합니다. 출력 순서는 최종 정책 순위와 다를 수 있습니다. [교재의 실제 요청·응답 예시](../../docs/lessons/10-rag/10-policy-evidence/02-retrieval-reranking.md#-실제-jev-api-요청응답-불량-상품-반품-배송비)를 펼쳐 필드와 값을 확인하세요.
+
+[JevHttpLoggingLocalModelTest](src/test/java/com/example/ailearning/l10evidence/support/JevHttpLoggingLocalModelTest.java)는 본문 보존·오류 전달·대상 요청만 출력·병렬 출력의 요청과 응답 대응을 실제 로컬 HTTP로 검사합니다. 앞의 `*LocalModelTest` 실행 명령에 함께 포함됩니다.
 
 ## 직접 실행
 

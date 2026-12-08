@@ -1,7 +1,6 @@
-package com.example.ailearning.l10evidence.lesson10_evidence;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
-import com.example.ailearning.l10evidence.answer.PolicyAnswerGenerator;
-import com.example.ailearning.l10evidence.search.PolicyEvidenceSearch;
+import com.example.ailearning.l10evidence.lesson02_retrieval.Lesson02PolicyEvidenceSearch;
 import java.util.List;
 import org.springframework.ai.rag.Query;
 import org.springframework.ai.rag.preretrieval.query.transformation.CompressionQueryTransformer;
@@ -9,13 +8,13 @@ import org.springframework.stereotype.Service;
 
 /** 검색 질문 구성 → 근거 검색 → 답변 생성의 순서만 조정한다. */
 @Service
-public class Lesson10PolicyRagService {
+public class Lesson03PolicyRagService {
     private final CompressionQueryTransformer followUpQuestionTransformer;
-    private final PolicyEvidenceSearch evidenceSearch;
-    private final PolicyAnswerGenerator answerGenerator;
+    private final Lesson02PolicyEvidenceSearch evidenceSearch;
+    private final Lesson03PolicyAnswerGenerator answerGenerator;
 
-    public Lesson10PolicyRagService(CompressionQueryTransformer followUpQuestionTransformer,
-                                    PolicyEvidenceSearch evidenceSearch, PolicyAnswerGenerator answerGenerator) {
+    public Lesson03PolicyRagService(CompressionQueryTransformer followUpQuestionTransformer,
+                                    Lesson02PolicyEvidenceSearch evidenceSearch, Lesson03PolicyAnswerGenerator answerGenerator) {
         this.followUpQuestionTransformer = followUpQuestionTransformer;
         this.evidenceSearch = evidenceSearch;
         this.answerGenerator = answerGenerator;

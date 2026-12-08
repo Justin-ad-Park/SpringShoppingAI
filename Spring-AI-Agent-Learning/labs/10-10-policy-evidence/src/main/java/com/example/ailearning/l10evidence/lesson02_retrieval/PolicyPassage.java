@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.search;
+package com.example.ailearning.l10evidence.lesson02_retrieval;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.rag.postretrieval.document.DecisionDocumentReranker;

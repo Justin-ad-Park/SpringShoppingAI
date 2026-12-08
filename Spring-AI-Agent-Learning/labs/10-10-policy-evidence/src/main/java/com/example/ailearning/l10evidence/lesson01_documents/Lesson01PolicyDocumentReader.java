@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.policy;
+package com.example.ailearning.l10evidence.lesson01_documents;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -12,11 +12,11 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 파일 읽기·정책 형식 검사·검색 문서 변환을 한 번의 호출로 제공한다. 색인이나 검색은 하지 않는다. */
 @Component
-public class PolicyDocumentReader {
+public class Lesson01PolicyDocumentReader {
     private final Resource policyFile;
     private final ObjectMapper objectMapper;
 
-    public PolicyDocumentReader(@Value("classpath:policies.json") Resource policyFile, ObjectMapper objectMapper) {
+    public Lesson01PolicyDocumentReader(@Value("classpath:policies.json") Resource policyFile, ObjectMapper objectMapper) {
         this.policyFile = policyFile;
         this.objectMapper = objectMapper;
     }

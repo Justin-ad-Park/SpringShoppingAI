@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.policy;
+package com.example.ailearning.l10evidence.lesson01_documents;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,7 +13,7 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.json.JsonMapper;
 
-class PolicyDocumentReaderUnitTest {
+class Lesson01PolicyDocumentReaderUnitTest {
     private final JsonMapper objectMapper = JsonMapper.builder().build();
 
     @BeforeEach
@@ -23,7 +23,7 @@ class PolicyDocumentReaderUnitTest {
 
     @Test
     void 여섯_카테고리의_정책은_조건과_규정과_출처를_함께_보존한다() throws Exception {
-        var documents = new PolicyDocumentReader(new ClassPathResource("policies.json"), objectMapper)
+        var documents = new Lesson01PolicyDocumentReader(new ClassPathResource("policies.json"), objectMapper)
                 .readDocuments();
 
         assertThat(documents).hasSize(14);
@@ -49,7 +49,7 @@ class PolicyDocumentReaderUnitTest {
         var policy = new PolicyArticle("same-id", "반품 정책", "제목", "조건", "규정", "예외");
         var policyFile = new ByteArrayResource(objectMapper.writeValueAsBytes(List.of(policy, policy)));
 
-        assertThatThrownBy(() -> new PolicyDocumentReader(policyFile, objectMapper).readDocuments())
+        assertThatThrownBy(() -> new Lesson01PolicyDocumentReader(policyFile, objectMapper).readDocuments())
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("중복");
     }
 
@@ -57,7 +57,7 @@ class PolicyDocumentReaderUnitTest {
     void 정책이_없거나_null인_파일을_빈_색인으로_처리하지_않는다() {
         for (String invalidJson : List.of("[]", "null", "[null]")) {
             var policyFile = new ByteArrayResource(invalidJson.getBytes(StandardCharsets.UTF_8));
-            assertThatThrownBy(() -> new PolicyDocumentReader(policyFile, objectMapper).readDocuments())
+            assertThatThrownBy(() -> new Lesson01PolicyDocumentReader(policyFile, objectMapper).readDocuments())
                     .isInstanceOf(IllegalArgumentException.class);
         }
     }
@@ -69,7 +69,7 @@ class PolicyDocumentReaderUnitTest {
                   "rule":"규정","exceptions":"예외"}]
                 """.getBytes(StandardCharsets.UTF_8));
 
-        assertThatThrownBy(() -> new PolicyDocumentReader(policyFile, objectMapper).readDocuments())
+        assertThatThrownBy(() -> new Lesson01PolicyDocumentReader(policyFile, objectMapper).readDocuments())
                 .hasMessageContaining("조건");
     }
 }

@@ -1,6 +1,6 @@
-package com.example.ailearning.l10evidence.answer;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
-import com.example.ailearning.l10evidence.search.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.ai.chat.client.ChatClient;
@@ -8,11 +8,11 @@ import org.springframework.stereotype.Service;
 
 /** 선정한 정책으로 답변을 요청하고, 인용 검사를 마친 결과만 반환한다. 검색이나 색인은 하지 않는다. */
 @Service
-public class PolicyAnswerGenerator {
+public class Lesson03PolicyAnswerGenerator {
     private final ChatClient chatClient;
-    private final PolicyCitationVerifier citationVerifier;
+    private final Lesson03PolicyCitationVerifier citationVerifier;
 
-    public PolicyAnswerGenerator(ChatClient.Builder builder, PolicyCitationVerifier citationVerifier) {
+    public Lesson03PolicyAnswerGenerator(ChatClient.Builder builder, Lesson03PolicyCitationVerifier citationVerifier) {
         chatClient = builder.build();
         this.citationVerifier = citationVerifier;
     }

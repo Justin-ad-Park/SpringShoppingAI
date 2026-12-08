@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.search;
+package com.example.ailearning.l10evidence.lesson02_retrieval;
 
 import java.util.List;
 

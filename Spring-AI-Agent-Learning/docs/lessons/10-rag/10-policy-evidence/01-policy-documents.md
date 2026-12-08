@@ -1,20 +1,13 @@
 # 10-10-1. 답변 가능한 정책 문서 만들기
 
-[10-10 전체 흐름](../10-policy-evidence.md)에서 문서를 준비하는 단계입니다. 어떤 검색 모델을 사용하더라도 원문에 적용 조건이 없으면 올바른 정책 적용이 어렵습니다.
+**학습 목표** 정책 JSON 한 건을 Spring AI의 `Document`로 바꿀 때 본문, ID, 메타데이터에 어떤 값이 들어가는지 설명합니다.
 
-## 정책 한 건에 무엇을 함께 담을까?
+## 불량 상품을 반품하면 배송비는 누가 낼까요?
 
-**문서 조각(chunk)**은 검색하고 모델에 전달하는 내용의 단위입니다. “배송비는 고객 부담입니다”만 저장하면 불량 상품과 단순 변심 중 어느 경우인지 알 수 없습니다. **한 가지 정책 판단에 필요한 조건과 규정을 함께 담은 문서**를 검색 단위로 사용합니다.
+고객이 “받은 상품이 불량인데 반품 배송비는 누가 내나요?”라고 물었습니다.<br>
+답을 찾으려면 배송비를 누가 내는지와 그 기준이 **어떤 반품에 적용되는지**를 함께 알아야 합니다. 같은 반품이라도 고객이 단순히 마음을 바꾼 경우에는 다른 정책을 확인해야 합니다.
 
-![적용 조건이 누락된 문서와 조건·규정·예외·출처를 함께 담은 정책 문서 비교](../img/policy-evidence-document.jpg)
-
-그림의 `적용 조건`은 규정을 적용할 상황, `규정`은 그 상황에서 안내할 내용입니다. `예외·제한`은 적용 범위를 좁히거나 다른 정책을 확인해야 하는 경우입니다. `출처`는 고객과 개발자가 규정의 위치를 다시 찾을 수 있는 경로입니다.
-
-## 본문과 메타데이터를 나누어 보관하기
-
-본문은 모델이 읽을 근거이고, **메타데이터**는 그 문서를 식별·분류·추적하기 위해 함께 보관하는 값입니다. `반품 정책 > 불량 상품 반품 배송비`에서 `반품 정책`은 카테고리, `불량 상품 반품 배송비`는 해당 정책의 제목입니다. 이 경로는 문서의 위치를 보여 주며 고객의 질문을 미리 분류하는 값으로 사용하지 않습니다.
-
-샘플은 [policies.json](../../../../labs/10-10-policy-evidence/src/main/resources/policies.json)에 다음 형식으로 정책을 준비합니다.
+샘플의 [policies.json](../../../../labs/10-10-policy-evidence/src/main/resources/policies.json)에는 불량 상품의 반품 배송비 정책이 다음과 같이 들어 있습니다.
 
 ```json
 {
@@ -27,31 +20,43 @@
 }
 ```
 
-`id`는 코드가 인용을 대조하는 고유값입니다. `category + " > " + title`로 출처 경로를 만듭니다. 사람이 읽는 경로를 바꿔도 ID는 유지할 수 있습니다.
+`conditions`는 이 정책이 적용되는 상황, `rule`은 그때 고객에게 안내할 내용입니다.<br>
+`exceptions`에는 단순 변심처럼 다른 정책을 확인해야 하는 경우를 적습니다.
 
-| 저장 위치 | 포함하는 값 | 사용하는 주체 |
-|---|---|---|
-| `Document.id` | `return-defect-cost` | Java 출처 검사 |
-| `Document.text` | 제목·조건·규정·예외·출처 경로 | 임베딩 모델, 판단모델, 채팅 모델 |
-| `Document.metadata` | `category`, `title`, `sourcePath` | 결과 출력과 문서 추적 |
+## JSON 한 건이 검색 문서 한 건이 됩니다
 
-제목을 메타데이터에만 두면 모델이 받는 본문에서 제목이 빠질 수 있습니다. 이 예제는 제목과 출처 경로를 본문에도 포함해 각 정책을 독립적으로 이해할 수 있게 합니다. 긴 원문을 요약하거나 새로운 정책을 생성하는 LLM 호출은 하지 않습니다.
+이 실습은 정책 JSON 한 건을 `PolicyArticle` 객체 하나로 읽어 Spring AI의 `Document` 하나로 바꿉니다. 이 교재에서는 벡터 저장소에서 찾을 수 있도록 준비한 이 `Document`를 **검색 문서**라고 부릅니다.
 
-> [!TIP]
-> 긴 정책은 먼저 소제목을 기준으로 나누고 조건·규정·예외가 분리되지 않는지 확인하세요. 짧고 완결된 정책은 그대로 한 문서로 사용하면 됩니다. 예상 질문을 보강하더라도 질문 예시가 승인된 규정을 대신해서는 안 됩니다.
+다음은 실제 변환된 검색 문서의 본문(`Document.text`)입니다.
 
-문서의 **업무 범위**도 조건에 넣습니다. 예를 들어 제주 추가 운임은 `주문 상품을 최초 배송하는 경우`라고 적고 반품·교환에는 적용하지 않음을 명시합니다. 모두 배송비라는 단어를 포함하더라도 최초 배송 운임을 반품에 그대로 적용하면 잘못된 답변이 됩니다.
+```text
+제목: 불량 상품 반품 배송비
+적용 조건: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우
+규정: 반품 배송비는 판매자가 전액 부담합니다. 고객에게 수거 비용이나 왕복 운임을 청구하지 않습니다.
+예외·제한: 단순 변심에는 단순 변심 반품 배송비 정책을 적용합니다.
+출처: 반품 정책 > 불량 상품 반품 배송비
+```
+
+검색에서 이 정책이 선택되면 이 본문을 고객 질문과 함께 답변 모델에 보냅니다. 모델은 본문에서 **어떤 경우에 판매자가 비용을 내는지** 읽어 고객에게 설명할 수 있습니다. 답변에 어떤 본문을 전달하는지는 [10-10-3](03-grounded-answer.md)에서 다룹니다.
+
+| 검색 문서에서 값이 저장되는 곳 | 이 예의 값과 쓰임 |
+|---|---|
+| `Document.id` | `return-defect-cost`. Java 코드가 답변에서 인용한 정책을 찾는 데 씁니다. |
+| `Document.text` | 위에 보인 제목·적용 조건·규정·예외·출처입니다. 임베딩과 재정렬에 쓰이며, 최종 근거로 선택되면 답변 모델에 전달됩니다. |
+| `Document.metadata` | `category`(반품 정책), `title`(불량 상품 반품 배송비), `sourcePath`(반품 정책 > 불량 상품 반품 배송비)를 담습니다. 결과에서 출처를 표시할 때 `sourcePath`를 씁니다. |
+
+![배송비 부담 주체만 있는 검색 문서와 적용 조건·예외·출처를 함께 담은 검색 문서 비교](../img/policy-evidence-document.jpg)
 
 ## 파일에서 벡터 저장소로 이어지는 과정
 
-[PolicyDocumentReader](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/policy/PolicyDocumentReader.java)의 `readDocuments()`가 파일 읽기·필수 항목 검사·`Document` 변환을 한 번의 호출로 수행합니다. 아래 코드는 실제 클래스에서 단계별로 발췌했습니다. import와 단계 사이의 검사 코드를 생략한 발췌는 해당 위치에서 밝힙니다.
+[Lesson01PolicyDocumentReader](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReader.java)의 `readDocuments()`가 파일 읽기·필수 항목 검사·`Document` 변환을 한 번의 호출로 수행합니다. 아래 코드는 실제 클래스에서 단계별로 발췌했습니다. import와 단계 사이의 검사 코드를 생략한 발췌는 해당 위치에서 밝힙니다.
 
 ### 구현 1. JSON 파일을 정책 객체 배열로 읽기
 
 파일 위치와 JSON 변환 객체는 생성자에서 받습니다.
 
 ```java
-public PolicyDocumentReader(@Value("classpath:policies.json") Resource policyFile, ObjectMapper objectMapper) {
+public Lesson01PolicyDocumentReader(@Value("classpath:policies.json") Resource policyFile, ObjectMapper objectMapper) {
     this.policyFile = policyFile;
     this.objectMapper = objectMapper;
 }
@@ -72,9 +77,9 @@ try (var input = policyFile.getInputStream()) {
 
 정책 객체의 생성자는 필수 항목이 `null`이거나 공백이면 거부합니다. 이어서 Reader가 빈 정책 목록·`null` 항목·중복 ID를 검사합니다. 따라서 잘못된 정책으로 빈 저장소를 만든 뒤 질문을 받는 대신 적재 단계에서 오류를 알립니다. 이 과정에는 LLM이 관여하지 않습니다.
 
-### 구현 2. 정책 객체 한 건을 Document 한 건으로 변환하기
+### 구현 2. 정책 객체 한 건을 검색 문서 한 건으로 변환하기
 
-[PolicyArticle](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/policy/PolicyArticle.java)의 `toDocument()` 전체입니다.
+[PolicyArticle](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson01_documents/PolicyArticle.java)의 `toDocument()` 전체입니다.
 
 ```java
 public Document toDocument() {
@@ -94,17 +99,7 @@ public Document toDocument() {
 }
 ```
 
-`formatted(...)`가 `%s` 자리에 제목·조건·규정·예외·출처 경로를 순서대로 넣습니다. `Document.builder()`는 이 본문과 ID·메타데이터를 가진 문서를 만듭니다. **문서 객체를 만드는 시점에는 벡터를 계산하지 않습니다.**
-
-앞의 불량 반품 JSON 한 건에서 만들어지는 `Document.text`는 다음과 같습니다.
-
-```text
-제목: 불량 상품 반품 배송비
-적용 조건: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우
-규정: 반품 배송비는 판매자가 전액 부담합니다. 고객에게 수거 비용이나 왕복 운임을 청구하지 않습니다.
-예외·제한: 단순 변심에는 단순 변심 반품 배송비 정책을 적용합니다.
-출처: 반품 정책 > 불량 상품 반품 배송비
-```
+`formatted(...)`가 `%s` 자리에 제목·조건·규정·예외·출처 경로를 순서대로 넣습니다. `Document.builder()`는 이 본문과 ID·메타데이터를 가진 검색 문서를 만듭니다. **검색 문서를 만드는 시점에는 벡터를 계산하지 않습니다.**
 
 Reader의 마지막 부분은 배열의 각 정책에 이 변환을 적용합니다. 앞의 유효성 검사 부분은 생략한 발췌입니다.
 
@@ -114,7 +109,7 @@ return Arrays.stream(policies)
         .toList();
 ```
 
-`PolicyArticle::toDocument`는 `policy -> policy.toDocument()`라는 람다와 같은 역할입니다. `map(...)`에 정책 하나를 문서 하나로 바꾸는 메서드를 전달하고, `toList()`로 결과를 모읍니다. 준비한 정책이 14건이므로 반환값은 **`Document` 14건의 목록**입니다. 호출자는 JSON을 읽은 다음 별도로 출처를 붙이거나 본문을 조립할 필요가 없습니다.
+`PolicyArticle::toDocument`는 `policy -> policy.toDocument()`라는 람다와 같은 역할입니다. `map(...)`에 정책 하나를 검색 문서 하나로 바꾸는 메서드를 전달하고, `toList()`로 결과를 모읍니다. 이 샘플은 **검색 문서 14건**을 반환합니다.
 
 ### 구현 3. 앱 시작 시 임베딩하고 저장소 빈 준비하기
 
@@ -122,7 +117,7 @@ return Arrays.stream(policies)
 
 ```java
 @Bean
-VectorStore policyVectorStore(EmbeddingModel embeddingModel, PolicyDocumentReader policyDocumentReader)
+VectorStore policyVectorStore(EmbeddingModel embeddingModel, Lesson01PolicyDocumentReader policyDocumentReader)
         throws IOException {
     var policyVectorStore = SimpleVectorStore.builder(embeddingModel)
             .build();
@@ -137,19 +132,32 @@ VectorStore policyVectorStore(EmbeddingModel embeddingModel, PolicyDocumentReade
 | 메서드 매개변수 | Spring이 OpenAI `EmbeddingModel` 빈과 앞서 만든 Reader 빈을 전달 |
 | `SimpleVectorStore.builder(...).build()` | 전달받은 임베딩 모델을 사용하는 빈 메모리 저장소 생성 |
 | `readDocuments()` | 정책 파일을 읽고 `List<Document>` 반환 |
-| `policyVectorStore.add(...)` | **OpenAI 임베딩 API를 호출**해 문서의 벡터를 만들고 문서와 함께 저장 |
+| `policyVectorStore.add(...)` | **OpenAI 임베딩 API를 호출**해 검색 문서의 벡터를 만들고 검색 문서와 함께 저장 |
 | `return policyVectorStore` | 적재가 끝난 저장소를 `VectorStore` 타입의 Spring 빈으로 등록 |
 
-임베딩 모델은 OpenAI starter가 `application.yml`의 `spring.ai.openai.*` 설정을 바탕으로 준비합니다. 그중 `embedding.options.model`이 문서·검색 질문을 벡터로 바꾸는 모델입니다. 답변을 작성하는 `chat.options.model`과 용도가 다릅니다.
+OpenAI starter는 `application.yml`의 `spring.ai.openai.*` 설정을 읽습니다. `embedding.options.model`은 검색 문서와 검색 질문을 벡터로 바꾸는 모델을 지정합니다. `chat.options.model`은 답변을 작성하는 모델을 지정합니다.
 
-이후 `PolicyEvidenceSearch`의 생성자에 **이 메서드가 반환한 저장소 빈**이 전달됩니다. 따라서 호출자가 매 질문마다 파일 읽기·임베딩·적재를 반복하지 않습니다. 테스트에서 Spring 컨텍스트를 시작할 때도 같은 준비 과정을 사용하므로 로컬 테스트는 그 전에 임베딩 HTTP 대역의 주소와 응답을 준비합니다.
+이후 `Lesson02PolicyEvidenceSearch`의 생성자에 **이 메서드가 반환한 저장소 빈**이 전달됩니다. 따라서 호출자가 매 질문마다 파일 읽기·임베딩·적재를 반복하지 않습니다. 테스트에서 Spring 컨텍스트를 시작할 때도 같은 준비 과정을 사용하므로 로컬 테스트는 그 전에 임베딩 HTTP 대역의 주소와 응답을 준비합니다.
 
 > [!NOTE]
 > `@Bean`은 이 샘플의 일반적인 빈 준비 시점에 메서드를 실행합니다. `readDocuments()` 자체가 한 번만 실행되도록 잠그는 기능은 아닙니다. 앱 메모리 저장소이므로 프로세스를 재시작하면 다시 읽고 임베딩합니다. 실제 서비스의 정책 버전·판매자·적용 기간 관리는 운영 확장이며, 이 수업은 하나의 가상 쇼핑몰에서 현재 함께 적용하는 정책을 다룹니다.
 
-## 테스트: 템플릿이 실제 검색 문서로 유지되는지 확인하기
+## 테스트. 불량 반품 정책이 검색 문서에 담겼는지 확인하기
 
-[PolicyDocumentReaderUnitTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/policy/PolicyDocumentReaderUnitTest.java)는 여러 카테고리와 고유 ID를 확인하고, 각 문서의 조건·규정·예외·출처가 본문에 남는지 검사합니다. 형식이 잘못되거나 같은 ID가 중복되면 시작 단계에서 오류를 알립니다.
+[Lesson01PolicyDocumentReaderUnitTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReaderUnitTest.java)의 `여섯_카테고리의_정책은_조건과_규정과_출처를_함께_보존한다`를 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test --tests '*Lesson01PolicyDocumentReaderUnitTest.여섯_카테고리의_정책은_조건과_규정과_출처를_함께_보존한다'
+```
+
+**콘솔에서 볼 값** `검색 문서로 변환한 정책:` 아래에 앞에서 본 `Document.text` 다섯 줄이 출력됩니다. 이 중 다음 두 줄에서 적용 조건과 배송비 부담 주체를 확인할 수 있습니다.
+
+```text
+적용 조건: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우
+규정: 반품 배송비는 판매자가 전액 부담합니다. 고객에게 수거 비용이나 왕복 운임을 청구하지 않습니다.
+```
+
+**테스트 코드에서 확인하는 값** 정책 14건이 각각 검색 문서로 바뀌었는지, ID가 고유한지, 변환된 본문에 조건·규정·예외가 남았는지 확인합니다. 불량 상품 반품의 출처 경로는 메타데이터에서도 검사합니다. 같은 클래스의 다른 테스트에서는 조건이 없거나 ID가 중복된 JSON을 읽으면 변환이 실패하는지 확인합니다.
 
 > [!NOTE]
 > 모든 정책과 수치는 **학습용 가상 규정**입니다. 실제 쇼핑몰에 적용할 규정이나 법률 안내가 아닙니다. 실서비스에서는 정책 담당자의 승인을 받은 원문을 사용하고, 정책이 달라졌을 때 문서와 색인·평가 질문을 함께 갱신합니다.

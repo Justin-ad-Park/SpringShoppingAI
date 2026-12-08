@@ -1,9 +1,9 @@
-package com.example.ailearning.l10evidence.lesson10_evidence;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.example.ailearning.l10evidence.answer.AnswerStatus;
-import com.example.ailearning.l10evidence.search.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
+import com.example.ailearning.l10evidence.support.JevHttpLoggingConfiguration;
 import com.example.ailearning.l10evidence.support.PolicyEvidencePrinter;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
 import java.util.List;
@@ -15,12 +15,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
 /** 실제 OpenAI 임베딩·채팅과 Jev를 호출한다. Docker나 별도 벡터 DB는 필요 없다. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@Import(JevHttpLoggingConfiguration.class)
 @Timeout(180)
-class Lesson10PolicyEvidenceOpenAiJevLiveTest {
-    @Autowired Lesson10PolicyRagService ragService;
+class Lesson03PolicyEvidenceOpenAiJevLiveTest {
+    @Autowired Lesson03PolicyRagService ragService;
 
     @BeforeEach
     void 테스트_이름_출력(TestInfo testInfo) {

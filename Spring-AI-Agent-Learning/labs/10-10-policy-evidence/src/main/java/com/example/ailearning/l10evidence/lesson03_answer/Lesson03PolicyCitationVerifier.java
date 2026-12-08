@@ -1,12 +1,12 @@
-package com.example.ailearning.l10evidence.answer;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
-import com.example.ailearning.l10evidence.search.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
 /** 응답 형식과 인용 ID만 대조한다. 답변의 모든 주장이 원문에서 도출되는지 판정하는 모델은 아니다. */
 @Component
-public class PolicyCitationVerifier {
+public class Lesson03PolicyCitationVerifier {
     public PolicyAnswer verify(UnverifiedPolicyAnswer generatedAnswer, List<PolicyPassage> providedPolicies) {
         if (generatedAnswer != null && generatedAnswer.status() == AnswerStatus.NO_EVIDENCE) {
             return new PolicyAnswer(AnswerStatus.NO_EVIDENCE, "제공된 정책에서 답변 근거를 확인할 수 없습니다.", List.of());

@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.search;
+package com.example.ailearning.l10evidence.lesson02_retrieval;
 
 import com.example.ailearning.l10evidence.PolicyRetrievalSettings;
 import org.springframework.ai.rag.Query;
@@ -9,12 +9,12 @@ import org.springframework.stereotype.Service;
 
 /** 벡터 후보 검색과 답변 근거 재정렬을 한 번의 호출로 제공한다. */
 @Service
-public class PolicyEvidenceSearch {
+public class Lesson02PolicyEvidenceSearch {
     private final VectorStore policyVectorStore;
     private final DecisionDocumentReranker policyReranker;
     private final PolicyRetrievalSettings settings;
 
-    public PolicyEvidenceSearch(VectorStore policyVectorStore, DecisionDocumentReranker policyReranker,
+    public Lesson02PolicyEvidenceSearch(VectorStore policyVectorStore, DecisionDocumentReranker policyReranker,
                                 PolicyRetrievalSettings settings) {
         this.policyVectorStore = policyVectorStore;
         this.policyReranker = policyReranker;

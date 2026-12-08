@@ -1,16 +1,16 @@
-package com.example.ailearning.l10evidence.answer;
+package com.example.ailearning.l10evidence.lesson03_answer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.example.ailearning.l10evidence.search.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
-class PolicyCitationVerifierUnitTest {
-    private final PolicyCitationVerifier verifier = new PolicyCitationVerifier();
+class Lesson03PolicyCitationVerifierUnitTest {
+    private final Lesson03PolicyCitationVerifier verifier = new Lesson03PolicyCitationVerifier();
     private final PolicyPassage providedPolicy = new PolicyPassage("return-defect-cost",
             "반품 정책 > 불량 상품 반품 배송비", "판매자가 부담합니다.", 0.7, 0.98);
 
