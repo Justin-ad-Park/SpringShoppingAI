@@ -29,7 +29,7 @@ OPENAI_EMBEDDING_MODEL=<사용 가능한 임베딩 모델 ID>
 | `02-00-first-chat`, `02-05-model-timeout-retry`, `04`~`08`(05 보충 모듈 포함), `11-00-mcp-workflow-agent`, `12-02-model-evaluation`, `12-04-observability` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
 | `09-00-embeddings-search`, `10-07-policy-reload` | `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL` — 채팅 모델은 사용하지 않음 |
 | `10-03-custom-rag`, `10-00-rag-advisor`, `10-06-follow-up-rag`, `10-09-keyword-metadata`, `12-00-evaluation`, `13-00-shopping-agent`, `13-08-limited-agent` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` |
-| `10-08-modular-rag` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, `TYPESAFE_API_KEY`. `TYPESAFE_DEFAULT_MODEL`은 선택 |
+| `10-08-modular-rag`, `10-10-policy-evidence` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, `TYPESAFE_API_KEY`. `TYPESAFE_DEFAULT_MODEL`은 선택 |
 | `02-04-multiple-models` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` |
 
 `13-05-intent-classification`과 `13-06-intent-quality-evaluation`은 13단원 선택 보충입니다.<br>

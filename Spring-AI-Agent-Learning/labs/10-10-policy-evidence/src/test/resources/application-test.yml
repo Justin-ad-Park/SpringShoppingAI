@@ -1,0 +1,21 @@
+spring:
+  config:
+    import: ""
+  ai:
+    openai:
+      api-key: local-test-key
+      chat:
+        options:
+          model: learning-chat
+      embedding:
+        options:
+          model: learning-embedding
+    systemone:
+      api-key: local-test-key
+      decision:
+        model: learning-decision
+
+learning:
+  policy-retrieval:
+    # 고정 벡터 테스트에서는 모든 정책을 후보로 넣어 재정렬 전후를 명확히 비교한다.
+    candidate-count: 14

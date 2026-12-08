@@ -123,6 +123,7 @@ flowchart LR
 | 10-7 (선택) | [변경된 정책을 VectorStore에 업데이트하기](10-rag/07-policy-reload.md) | [10-07-policy-reload](../../labs/10-07-policy-reload/README.md) | 새 정책을 적재한 뒤 같은 질문의 검색 원문이 7일에서 14일로 바뀌는 이유를 설명합니다. |
 | 10-8 (선택) | [모듈형 RAG로 쇼핑 정책 근거 고르기](10-rag/08-modular-rag.md) | [10-08-modular-rag](../../labs/10-08-modular-rag/README.md) | 검색 질문 재작성·문서 선별·재정렬을 연결하고, 답변 모델에 전달할 정책을 고르는 과정을 설명합니다. |
 | 10-9 (선택) | [키워드로 후보를 좁힌 뒤 질문으로 정책 검색하기](10-rag/09-keyword-metadata.md) | [10-09-keyword-metadata](../../labs/10-09-keyword-metadata/README.md) | 추출한 키워드로 여러 후보를 조회하고, 그 후보 안에서 질문별 유사도 순위가 달라지는 이유를 설명합니다. |
+| 10-10 (선택) | [고객 질문에 답할 정책 찾기: 재정렬과 근거 기반 답변](10-rag/10-policy-evidence.md) | [10-10-policy-evidence](../../labs/10-10-policy-evidence/README.md) | 조건·규정·예외를 보존한 정책을 준비하고, 검색 후보와 답변 근거·실제 인용 출처를 구분합니다. |
 
 
 [공통 학습 방법](../learning-guide.md) · [전체 교육 계획](../curriculum.md)

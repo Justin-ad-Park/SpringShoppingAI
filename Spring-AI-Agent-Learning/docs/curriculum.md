@@ -106,6 +106,10 @@ Java로 Spring 애플리케이션을 만들어 본 개발자를 위한 실습서
 - [10-7. 변경된 정책을 VectorStore에 업데이트하기](lessons/10-rag/07-policy-reload.md)
 - [10-8. 모듈형 RAG로 쇼핑 정책 근거 고르기](lessons/10-rag/08-modular-rag.md)
 - [10-9. 키워드로 후보를 좁힌 뒤 질문으로 정책 검색하기](lessons/10-rag/09-keyword-metadata.md)
+- [10-10. 고객 질문에 답할 정책 찾기: 재정렬과 근거 기반 답변](lessons/10-rag/10-policy-evidence.md)
+  - [10-10-1. 답변 가능한 정책 문서 만들기](lessons/10-rag/10-policy-evidence/01-policy-documents.md)
+  - [10-10-2. 검색 후보에서 답변 근거 재정렬하기](lessons/10-rag/10-policy-evidence/02-retrieval-reranking.md)
+  - [10-10-3. 근거 기반 답변과 테스트](lessons/10-rag/10-policy-evidence/03-grounded-answer.md)
 
 ### [11. MCP 도구를 사용하는 Workflow·Agent·Hybrid](lessons/11-mcp-workflow-agent.md)
 
