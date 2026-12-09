@@ -44,6 +44,7 @@
 - [학습 방법](../Spring-AI-Agent-Learning/docs/learning-guide.md): 학습자가 직접 읽을 코드와 제공되는 보조 코드 구분.
 - [실행 안내](../Spring-AI-Agent-Learning/docs/run-guide.md): 설정과 실제 실행 위치의 기준 문서.
 - 개념 설명 작성 예시로 [10단원 RAG의 급식표 예시](../Spring-AI-Agent-Learning/docs/lessons/10-rag.md#개념-먼저-이해하기)와 [10-0 Document의 정보 카드](../Spring-AI-Agent-Learning/docs/lessons/10-rag/00-document.md)를 사용합니다. 각각 같은 질문에 대한 두 답의 비교, 구체적인 값으로 구조를 보여 주는 예입니다.
+- [10-09 보충 교재의 정책 색인 서비스](../Spring-AI-Agent-Learning/docs/lessons/10-rag/09-keyword-metadata/keyword-enrichment.md#정책-색인-서비스-전체-코드)는 클래스 전체를 보여 주고 ①~⑥에 맞춰 호출 순서와 전달되는 값을 설명하는 작성 예시입니다.
 - 그림 작성은 [공통 기준](common/rules/diagrams.md)을 따릅니다.
 - [루트 build.gradle](../build.gradle), [settings.gradle](../settings.gradle), 각 실습 빌드·설정 파일에서 실제 버전과 등록을 확인.
 
