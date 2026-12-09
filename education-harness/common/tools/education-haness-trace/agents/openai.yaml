@@ -1,0 +1,4 @@
+interface:
+  display_name: "교육작성하네스코드추적"
+  short_description: "교육 샘플의 호출 순서와 설정값 전달을 실제 소스로 확인합니다"
+  default_prompt: "$education-haness-trace 10-09에서 VectorStore 빈이 생성되고 검색 서비스에 주입되는 과정을 확인해줘."

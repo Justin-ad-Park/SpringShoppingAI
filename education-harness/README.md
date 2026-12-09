@@ -18,6 +18,7 @@
 |---|---|---|---|
 | 새 과정의 안·계획 | [과정 계획](common/workflows/plan-course.md), [작성 규칙](common/rules/authoring.md)의 설명 수준 | 대상·기준 문서·기술 | 계획안. 구현 요청 전에는 코드 생성 안 함 |
 | 기존 자료 검토만 | [검토 절차](common/workflows/review-materials.md), [검토 기준](common/rules/review.md) | 대상·기준 문서, 관련 동작·검증 정보 | 위치·근거·개선안. 파일 수정 안 함 |
+| 특정 설정·객체·메서드의 동작 확인 | [코드 추적 Skill](common/tools/education-haness-trace/SKILL.md) | 해당 단원·모듈, 기준 버전 | 소스로 확인한 호출·값 전달 경로. 요청 시 설명·발췌·주석 보완 |
 | 하네스 업데이트로 단원 점검·선택 반영 | 아래 [프로젝트 전용 도구](#프로젝트-전용-도구)에서 점검 또는 반영 Skill 선택 | 대상·기준 문서·관련 모듈, 반영 시 검증·커밋 방식 | ID가 있는 개선 목록 또는 선택 항목의 수정·검증 결과 |
 | 문장·링크 등 작은 수정 | [수정 절차](common/workflows/update-materials.md), 관련 작성 규칙 | 대상·해당 문서·커밋 방식 | 요청한 수정과 관련 검사 |
 | 새 단원·실행 코드 구현 | [단원 작성](common/workflows/write-lesson.md), [작성 규칙](common/rules/authoring.md), [검토 기준](common/rules/review.md) | 대상·기술·관련 모듈·코드 형식·검증·커밋 방식 | 실행 코드·설명·테스트·검증 기록 |
@@ -31,12 +32,15 @@
 
 ## 프로젝트 전용 도구
 
-교재 점검과 반영은 차례로 요청합니다. 삽화가 필요하면 해당 도구를 별도로 사용할 수 있습니다.
+교재 점검과 반영은 차례로 요청합니다.<br>
+코드에서 특정 동작을 확인하거나 삽화를 만들 때는 각각 해당 도구를 사용합니다.
 
 ```text
 $education-haness-review 09~10단원을 최근 하네스 업데이트 기준으로 점검해줘.
 
 $education-haness-apply 방금 점검한 R01과 R03을 반영해줘.
+
+$education-haness-trace 10-09에서 VectorStore 빈이 어디서 만들어지고 검색 서비스에 어떻게 주입되는지 확인해줘.
 
 $education-haness-illustrate 11-1에 MCP 요청과 응답을 보여 주는 그림을 만들고 JPG로 연결해줘.
 ```
@@ -45,6 +49,7 @@ $education-haness-illustrate 11-1에 MCP 요청과 응답을 보여 주는 그�
 |---|---|---|
 | `education-haness-review` | 단원 범위를 받아 개선 목록 작성. 기본은 읽기 전용 | [점검 Skill](common/tools/education-haness-review/SKILL.md) |
 | `education-haness-apply` | 앞선 점검 결과에서 선택한 항목을 수정하고 관련 검증 수행 | [반영 Skill](common/tools/education-haness-apply/SKILL.md) |
+| `education-haness-trace` | 특정 호출·객체 생성·값 전달 경로를 소스로 확인. 기본은 읽기 전용 | [코드 추적 Skill](common/tools/education-haness-trace/SKILL.md) |
 | `education-haness-illustrate` | 개념 삽화를 만들거나 받은 이미지를 JPG로 저장해 교재에 연결 | [삽화 Skill](common/tools/education-haness-illustrate/SKILL.md) |
 
 비교할 버전을 지정하려면 `0.2.30 이후 변경 기준으로 09장을 점검해줘`처럼 요청합니다.<br>
@@ -57,7 +62,7 @@ $education-haness-illustrate 11-1에 MCP 요청과 응답을 보여 주는 그�
 
 ### 호출과 유지보수
 
-데스크톱 앱에서는 입력창에 `/`를 입력해 **교육작성하네스점검**, **교육작성하네스반영**, **교육작성하네스삽화**를 검색·선택합니다.<br>
+데스크톱 앱에서는 입력창에 `/`를 입력해 **교육작성하네스점검**, **교육작성하네스반영**, **교육작성하네스코드추적**, **교육작성하네스삽화**를 검색·선택합니다.<br>
 `$`를 입력해 Skill 이름으로 선택할 수도 있고, Codex CLI에서는 `/skills` 목록에서 선택할 수 있습니다.<br>
 표시되지 않으면 프로젝트에서 Skill이 활성화되어 있는지 확인하고 앱을 다시 시작합니다.<br>
 호출 방식은 [공식 Skill 안내](https://learn.chatgpt.com/docs/build-skills)와 [슬래시 명령 안내](https://learn.chatgpt.com/docs/reference/slash-commands)를 기준으로 합니다.
@@ -73,6 +78,7 @@ $education-haness-illustrate 11-1에 MCP 요청과 응답을 보여 주는 그�
 mkdir -p .agents/skills
 ln -s ../../education-harness/common/tools/education-haness-review .agents/skills/education-haness-review
 ln -s ../../education-harness/common/tools/education-haness-apply .agents/skills/education-haness-apply
+ln -s ../../education-harness/common/tools/education-haness-trace .agents/skills/education-haness-trace
 ln -s ../../education-harness/common/tools/education-haness-illustrate .agents/skills/education-haness-illustrate
 ```
 
@@ -87,7 +93,7 @@ Skill을 지원하지 않는 환경에서는 위 표의 원본 지침을 지정�
 | 변수·메서드·타입·패키지 이름 | [이름 기준](common/rules/naming.md) | 작성·검토·절차·템플릿은 이 문서 참조. 과정별 배치는 프로젝트 설정 |
 | 검토 질문·중요도 | [검토 기준](common/rules/review.md) | 절차는 해당 기준을 참조 |
 | 작업 순서·검사 방법 | common/workflows/ | 규칙의 설명을 반복하기보다 수행 단계 제시 |
-| 호출 가능한 점검·반영 도구 | common/tools/ | 프로젝트의 .agents/skills는 원본 연결만 관리. 공통 규칙·절차를 복제하지 않음 |
+| 호출 가능한 프로젝트 도구 | common/tools/ | 프로젝트의 .agents/skills는 원본 연결만 관리. 공통 규칙·절차를 복제하지 않음 |
 | 독자·기술·검증 명령·과정별 예외 | [프로젝트 설정](project.md) | 실제 빌드·소스에서 사실을 확인하고 관련 안내 갱신 |
 | 단원과 실습의 대응 | 프로젝트 설정이 지정한 교육 계획 | 테스트 클래스·로컬 명령은 프로젝트 설정이 관리 |
 | 현재 작업과 완료 근거 | [프로젝트의 기록 기준](project.md#기록과-완료-기준) | 기록 종류별 저장 위치 확인 |

@@ -1,6 +1,10 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.15`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.16`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.16 — 2026-12-09
+
+- 특정 설정·객체·메서드의 연결을 실제 소스로 확인하는 프로젝트 전용 코드 추적 스킬을 추가합니다. 기본은 읽기 전용이며, 사용자가 요청한 범위에서 교재 설명·코드 발췌·학습용 주석을 보완합니다.
 
 ## 0.3.15 — 2026-12-09
 
