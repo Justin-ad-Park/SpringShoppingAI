@@ -1,53 +1,131 @@
-# 10-9. Qdrant에서 정책 유형으로 벡터 검색 범위 좁히기
+# 10-9. 메타데이터 필터로 원하는 유형의 정책만 검색하기
 
-**학습 목표** Spring AI가 질문과 메타데이터 조건을 Qdrant에 함께 전달할 때, 어떤 문서가 검색 대상에 들어가는지 설명합니다.
+**학습 목표** 문서에 저장한 정책 유형을 필터 조건으로 지정해, 원하는 유형의 정책 안에서 벡터 검색을 수행할 수 있습니다.
 
-## 반품 배송비를 물었는데 최초 배송비 정책이 검색되면?
+## 메타데이터 필터로 검색할 문서 유형 지정하기
 
-고객이 “불량 상품을 돌려보낼 때 배송비는 누가 내나요?”라고 물었습니다.<br>
-최초 배송비 정책과 불량 반품 정책에는 모두 배송비가 나옵니다.<br>
-둘 다 질문과 의미가 비슷해도, 실제 안내에 필요한 것은 **반품할 때의 배송비**입니다.
-
-## Qdrant는 무엇을 할까?
-
-**Qdrant는 문서의 벡터를 저장하고, 질문 벡터와 가까운 문서를 찾는 오픈소스 벡터 데이터베이스입니다.**<br>
-이 실습에서는 문서의 벡터와 함께 정책 원문과 정책 유형도 보관합니다.<br>
-그래서 비슷한 문서를 찾으면 그 문서의 원문과 유형을 함께 돌려받을 수 있습니다.
-
-앞 단원의 `SimpleVectorStore`는 Spring 애플리케이션의 메모리에서 문서를 저장하고 검색했습니다.<br>
-이번에는 **Qdrant를 Docker 컨테이너에서 별도 서버로 실행**합니다.<br>
-애플리케이션은 앞에서 배운 `VectorStore` 인터페이스를 사용하고, 그 구현체인 Spring AI의 `QdrantVectorStore`가 Qdrant 서버에 저장·검색을 요청합니다. [Spring AI의 Qdrant 소개](https://docs.spring.io/spring-ai/reference/api/vectordbs/qdrant.html)
-
-예를 들어 고객이 “불량 상품을 돌려보낼 때 배송비는 누가 내나요?”라고 물으면, 임베딩 모델이 질문을 벡터로 바꿉니다.<br>
-Spring AI는 그 벡터와 정책 유형 조건을 Qdrant에 보내고, Qdrant는 조건을 만족하는 문서 가운데 질문 벡터와 가까운 정책을 찾습니다.
-
-## 정책 유형으로 검색할 범위 정하기
-
-쇼핑몰이 관리하는 문서에 이미 정책 유형이 있다면, 검색할 때 그 값을 조건으로 넘길 수 있습니다.<br>
-예를 들어 문서에 반품이면 `RETURN`, 최초 배송이면 `DELIVERY`를 붙여 두고, 반품 정책만 필요할 때 `policy_type = RETURN`을 조건으로 줍니다.
-
-> [!IMPORTANT]
-> **[🔑 핵심] 필터는 검색할 수 있는 문서를 제한합니다**
->
-> 검색 대상에서 빠진 문서는 질문의 답을 담고 있어도 결과에 나오지 않습니다.
-
-[09-3에서 배운 메타데이터 필터](../09-00-embeddings-search/03-search.md)와 같은 Spring AI API를 사용합니다.
+이번 수업에서는 **문서의 유형을 조건으로 지정하고, 그 유형에 속한 문서 안에서만 벡터 검색하는 방법**을 배웁니다.<br>
+예를 들어 “불량 상품을 돌려보낼 때 배송비는 누가 내나요?”라는 질문에는 처음 상품을 보낼 때의 배송비 정책과 반품 배송비 정책이 모두 비슷해 보일 수 있습니다.<br>
+**메타데이터 필터**로 반품 유형을 지정하면 반품 정책 안에서만 질문과 의미가 가까운 문서를 찾을 수 있습니다.
 
 ## 1. 원문에 정책 유형 붙이기
 
-[정책 문서 코드(Lesson09PolicyDocuments)](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10metadata/lesson09_metadata/Lesson09PolicyDocuments.java)의 정책 세 건입니다.<br>
-`policy_id`는 콘솔에서 문서를 알아보는 값이고, `policy_type`은 필터에서 사용하는 값입니다.
+이 실습은 정책 한 건을 Spring AI의 `Document` 하나로 만듭니다.<br>
+`text`에는 정책 원문을 넣고, `metadata`에는 원문과 함께 보관할 정보를 **이름과 값의 쌍**으로 담습니다.
 
-| 정책 ID | `policy_type` | 이 문서에서 알려 주는 것 |
-|---|---|---|
-| `delivery-island` | `DELIVERY` | 최초 배송비에 도서산간 추가 요금이 붙는 경우 |
-| `return-defect-cost` | `RETURN` | 불량 반품 배송비를 누가 부담하는지 |
-| `return-deadline` | `RETURN` | 미개봉 상품의 반품 신청 기한 |
+- `policy_id`는 `return-defect-cost`처럼 콘솔에서 어떤 정책인지 구별하는 값입니다.
+- `policy_type`은 검색 범위를 정하는 데 사용하는 정책 분류입니다.<br>
+  이 실습에서는 반품 정책에 `RETURN`, 최초 배송 정책에 `DELIVERY`를 넣습니다.
+
+[정책 문서 코드(Lesson09PolicyDocuments)](../../../labs/10-09-keyword-metadata/src/main/java/com/example/ailearning/l10metadata/lesson09_metadata/Lesson09PolicyDocuments.java)에 정의된 정책 세 건에서 `text`와 `metadata`를 꺼내 JSON으로 표현하면 다음과 같습니다.
+
+```json
+[
+  {
+    "text": "도서산간으로 상품을 보낼 때 최초 배송비에 5,000원이 추가됩니다.",
+    "metadata": {
+      "policy_id": "delivery-island",
+      "policy_type": "DELIVERY"
+    }
+  },
+  {
+    "text": "불량 상품을 반품할 때 배송비는 판매자가 부담합니다.",
+    "metadata": {
+      "policy_id": "return-defect-cost",
+      "policy_type": "RETURN"
+    }
+  },
+  {
+    "text": "미개봉 상품은 수령 후 14일 이내에 반품을 신청할 수 있습니다.",
+    "metadata": {
+      "policy_id": "return-deadline",
+      "policy_type": "RETURN"
+    }
+  }
+]
+```
+
+`Lesson09PolicyDocuments`의 `createPolicyDocument(...)`는 정책 ID, 유형, 원문을 받아 `Document` 한 건을 만듭니다.
 
 ```java
-// createPolicy(...)에서 본문과 식별자를 지정한 뒤 정책 유형을 함께 담습니다.
-.metadata(Map.of("policy_id", policyId, "policy_type", policyType))
+private static Document createPolicyDocument(String policyId, String policyType, String text) {
+    return Document.builder()
+            .id(UUID.nameUUIDFromBytes(policyId.getBytes(StandardCharsets.UTF_8)).toString())
+            .text(text)
+            .metadata(Map.of("policy_id", policyId, "policy_type", policyType))
+            .build();
+}
 ```
+
+불량 반품 배송비 정책 한 건을 만들 때 각 줄에 들어가는 값은 다음과 같습니다.
+
+- `.id(...)`는 `return-defect-cost`에서 매번 같은 UUID를 만들어 저장소에서 문서를 식별하는 ID로 지정합니다.
+- `.text(text)`는 “불량 상품을 반품할 때 배송비는 판매자가 부담합니다.”라는 원문을 담습니다.
+- `.metadata(...)`는 JSON 예시처럼 `policy_id`에 `return-defect-cost`, `policy_type`에 `RETURN`을 담습니다.
+- `.build()`는 이 값들을 담은 `Document`를 반환합니다.
+
+### 검색 조건으로 정책 유형 사용하기
+
+위 예시에서 `metadata` 안의 `policy_type`이 `RETURN`인 정책은 **불량 반품 배송비**와 **미개봉 반품 신청 기한**입니다.<br>
+`RETURN`을 필터로 지정하면 이 두 정책 안에서 벡터 검색을 합니다.<br>
+Spring AI에서는 아래와 같이 질문과 유형 조건을 같은 검색 요청에 담습니다.<br>
+`policyVectorStore`를 준비하는 과정과 실제 검색 메서드는 2~3절에서 다룹니다.
+
+```java
+var returnPolicyFilter = new FilterExpressionBuilder()
+        .eq("policy_type", "RETURN")
+        .build();
+
+var policies = policyVectorStore.similaritySearch(SearchRequest.builder()
+        .query("불량 상품을 돌려보낼 때 배송비는 누가 내나요?")
+        .filterExpression(returnPolicyFilter)
+        .topK(1)
+        .build());
+```
+
+`.eq("policy_type", "RETURN")`은 저장된 정책 유형이 `RETURN`과 같은지 확인하는 조건입니다.<br>
+`.filterExpression(...)`으로 검색 범위를 지정하고, `.query(...)`로 그 안에서 찾을 내용을 전달합니다.<br>
+`.topK(1)`은 결과를 최대 한 건 받는다는 뜻입니다.<br>
+샘플은 `RETURN` 조건을 코드에서 지정합니다.<br>
+고객 질문을 읽고 정책 유형을 자동으로 선택하는 분류는 별도 기능입니다.
+
+## 필터 사용 전후 비교하기
+
+**상황(Given)** — 같은 저장소에 최초 배송 추가 요금, 불량 반품 배송비, 미개봉 반품 신청 기한의 세 정책이 있습니다.<br>
+질문은 “불량 상품을 돌려보낼 때 배송비는 누가 내나요?”이고, 두 검색 모두 결과를 최대 한 건 받습니다.
+
+아래는 [로컬 테스트(Lesson09MetadataFilterLocalModelTest)](../../../labs/10-09-keyword-metadata/src/test/java/com/example/ailearning/l10metadata/lesson09_metadata/Lesson09MetadataFilterLocalModelTest.java)의 비교 조건과 기대 결과입니다.<br>
+필터의 효과를 분명히 확인하려고 **전체 검색에서는 최초 배송비 정책이 1위가 되도록 임베딩 벡터를 고정**합니다.
+
+| 조건·실행(When) | 결과(Then) |
+|---|---|
+| 유형 필터 없이 같은 질문으로 검색합니다. | 세 정책을 대상으로 유사도를 비교하므로, 이 테스트에서는 최초 배송 추가 요금 정책이 반환됩니다. |
+| `policy_type = RETURN` 조건을 함께 넣어 검색합니다. | 최초 배송 정책은 제외되고, 두 반품 정책 중 질문에 더 가까운 불량 반품 배송비 정책이 반환됩니다. |
+
+두 결과의 차이는 **검색 대상에 최초 배송 정책을 포함했는지**입니다.<br>
+필터를 지정하면 다른 유형의 문서가 더 높은 유사도를 갖더라도 결과에 들어오지 않습니다.<br>
+실제 임베딩 모델의 순위는 달라질 수 있으므로, 필터가 없는 검색에서 항상 잘못된 문서를 찾는다는 뜻은 아닙니다.
+
+> [!IMPORTANT]
+> **[🔑 핵심] 정책 유형이 정확하게 저장되어 있어야 합니다**
+>
+> 필터는 조건에 맞지 않는 문서를 검색 대상에서 제외합니다.<br>
+> 필요한 반품 문서에 `RETURN`이 빠져 있어도 그 문서는 결과에 나오지 않습니다.<br>
+> 뒤의 두 번째 테스트에서 유형 값이 누락된 경우도 확인합니다.
+
+## 검색과 필터를 처리하는 Qdrant
+
+**Qdrant는 문서의 벡터를 저장하고, 질문 벡터와 가까운 문서를 찾는 오픈소스 벡터 데이터베이스입니다.**<br>
+이 실습에서는 문서 벡터와 함께 정책 원문과 정책 유형도 보관하므로, 검색 결과에서 원문과 유형을 함께 읽을 수 있습니다.
+
+앞 단원의 `SimpleVectorStore`는 Spring 애플리케이션의 메모리에 문서를 저장하고 검색했습니다.<br>
+이번에는 **Qdrant를 Docker 컨테이너에서 별도 서버로 실행**합니다.<br>
+애플리케이션은 같은 `VectorStore` 인터페이스를 사용하고, 그 구현체인 Spring AI의 `QdrantVectorStore`가 Qdrant 서버에 저장·검색을 요청합니다. [Spring AI의 Qdrant 소개](https://docs.spring.io/spring-ai/reference/api/vectordbs/qdrant.html)
+
+검색할 때 임베딩 모델이 질문을 벡터로 바꾸면, Spring AI는 **질문 벡터와 정책 유형 조건을 한 검색 요청에 담아** Qdrant에 보냅니다.<br>
+Qdrant는 조건에 맞는 문서 안에서 벡터 유사도로 결과를 고릅니다.
+
+[09-3에서 배운 메타데이터 필터](../09-00-embeddings-search/03-search.md)와 같은 Spring AI API를 사용합니다.
 
 ## 2. Qdrant에 색인 준비하고 문서 저장하기
 

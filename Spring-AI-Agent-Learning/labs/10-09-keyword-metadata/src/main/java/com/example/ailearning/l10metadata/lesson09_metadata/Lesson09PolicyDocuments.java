@@ -13,12 +13,12 @@ public final class Lesson09PolicyDocuments {
 
     public static List<Document> createPolicies() {
         return List.of(
-                createPolicy("delivery-island", "DELIVERY", "도서산간으로 상품을 보낼 때 최초 배송비에 5,000원이 추가됩니다."),
-                createPolicy("return-defect-cost", "RETURN", "불량 상품을 반품할 때 배송비는 판매자가 부담합니다."),
-                createPolicy("return-deadline", "RETURN", "미개봉 상품은 수령 후 14일 이내에 반품을 신청할 수 있습니다."));
+                createPolicyDocument("delivery-island", "DELIVERY", "도서산간으로 상품을 보낼 때 최초 배송비에 5,000원이 추가됩니다."),
+                createPolicyDocument("return-defect-cost", "RETURN", "불량 상품을 반품할 때 배송비는 판매자가 부담합니다."),
+                createPolicyDocument("return-deadline", "RETURN", "미개봉 상품은 수령 후 14일 이내에 반품을 신청할 수 있습니다."));
     }
 
-    private static Document createPolicy(String policyId, String policyType, String text) {
+    private static Document createPolicyDocument(String policyId, String policyType, String text) {
         return Document.builder()
                 .id(UUID.nameUUIDFromBytes(policyId.getBytes(StandardCharsets.UTF_8)).toString())
                 .text(text)

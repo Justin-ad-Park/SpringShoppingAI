@@ -125,7 +125,7 @@ flowchart LR
 | 10-6 (선택) | [후속 질문을 검색 질문으로 바꾸기](10-rag/06-follow-up-search.md) | [10-06-follow-up-rag](../../labs/10-06-follow-up-rag/README.md) | 이전 대화가 검색에 어떻게 반영되는지, 검색과 답변에 각각 무엇을 보내는지 설명합니다. |
 | 10-7 (선택) | [변경된 정책을 VectorStore에 업데이트하기](10-rag/07-policy-reload.md) | [10-07-policy-reload](../../labs/10-07-policy-reload/README.md) | 새 정책을 적재한 뒤 같은 질문의 검색 원문이 7일에서 14일로 바뀌는 이유를 설명합니다. |
 | 10-8 (선택) | [모듈형 RAG로 쇼핑 정책 근거 고르기](10-rag/08-modular-rag.md) | [10-08-modular-rag](../../labs/10-08-modular-rag/README.md) | 검색 질문 재작성·문서 선별·재정렬을 연결하고, 답변 모델에 전달할 정책을 고르는 과정을 설명합니다. |
-| 10-9 (선택) | [Qdrant에서 정책 유형으로 벡터 검색 범위 좁히기](10-rag/09-keyword-metadata.md) | [10-09-keyword-metadata](../../labs/10-09-keyword-metadata/README.md) | Spring AI가 Qdrant에 질문과 필터를 함께 전달할 때 어떤 정책이 검색 대상에 남는지 설명합니다. |
+| 10-9 (선택) | [메타데이터 필터로 원하는 유형의 정책만 검색하기](10-rag/09-keyword-metadata.md) | [10-09-keyword-metadata](../../labs/10-09-keyword-metadata/README.md) | 문서에 저장한 정책 유형을 조건으로 지정해, 원하는 유형 안에서 벡터 검색을 수행합니다. |
 | 10-10 (선택) | [고객 질문에 답할 정책 찾기: 재정렬과 근거 기반 답변](10-rag/10-policy-evidence.md) | [10-10-policy-evidence](../../labs/10-10-policy-evidence/README.md) | 조건·규정·예외를 보존한 정책을 준비하고, 검색 후보와 답변 근거·실제 인용 출처를 구분합니다. |
 
 
