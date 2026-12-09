@@ -18,7 +18,7 @@
 세 방식 중 누가 **도구 호출을 시작하는지**는 서비스에서 확인할 수 있습니다.<br>
 Workflow는 `executeTool(...)`을 직접 호출하고, Agent와 Hybrid는 `createToolCallbacks()`로 만든 콜백을 모델 요청에 등록합니다.<br>
 Hybrid에선 같은 콜백을 쓰되, MCP에 보내기 전에 Java가 검색 조건을 확정하고 계산에 전달할 상품 ID를 검사합니다.<br>
-세 방식 모두 실제 원격 실행과 결과 기록은 [McpToolExecutor](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/tools/McpToolExecutor.java)의 기록용 콜백을 거칩니다.
+세 방식 모두 실제 원격 실행과 결과 기록은 [MCP 도구 실행 코드(McpToolExecutor)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/tools/McpToolExecutor.java)의 기록용 콜백을 거칩니다.
 
 ## 기록에서 확인하기
 
@@ -29,7 +29,7 @@ Hybrid에선 같은 콜백을 쓰되, MCP에 보내기 전에 Java가 검색 조
 
 ## 테스트: 세 방식의 호출 비교하기
 
-[Lesson06McpComparisonLocalModelTest](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 다음 세 메서드부터 봅니다.
+[로컬 모델 테스트(Lesson06McpComparisonLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 다음 세 메서드부터 봅니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
@@ -66,7 +66,7 @@ Hybrid에선 같은 콜백을 쓰되, MCP에 보내기 전에 Java가 검색 조
 
 ## 실제 OpenAI 테스트
 
-루트 `.env` 설정을 준비한 뒤 [Live 클래스](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonOpenAiLiveTest.java)를 실행합니다.
+루트 `.env` 설정을 준비한 뒤 [Live 클래스(Lesson06McpComparisonOpenAiLiveTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonOpenAiLiveTest.java)를 실행합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test --tests '*OpenAiLiveTest'

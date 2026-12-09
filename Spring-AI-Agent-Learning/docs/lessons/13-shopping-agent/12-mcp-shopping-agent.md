@@ -20,13 +20,13 @@
 
 상품과 배송비 계산에는 기존 서버의 상품 데이터와 배송 기준을 사용합니다.<br>
 `quoteCart`에 `scenario: "empty"`와 상품 ID 하나를 주면 빈 가상 장바구니에 그 상품만 추가했을 때의 총액을 계산합니다.<br>
-반품 정책은 이 실습에서 서버의 `shopping.mcp.return-policy.enabled=true`로 열어 주는 조회 도구입니다. [반품 정책 도구 소스](../../../../shopping-mcp/src/main/java/com/example/shopping/mcp/ReturnPolicyTools.java)
+반품 정책은 이 실습에서 서버의 `shopping.mcp.return-policy.enabled=true`로 열어 주는 조회 도구입니다. [반품 정책 도구 소스(ReturnPolicyTools)](../../../../shopping-mcp/src/main/java/com/example/shopping/mcp/ReturnPolicyTools.java)
 
 ## 모델이 도구를 선택한 뒤 생기는 일
 
 MCP 클라이언트는 `application.yml`에 적힌 서버 주소와 `/mcp` 경로로 연결해 도구 이름·설명·입력 형식을 가져옵니다.<br>
-[애플리케이션의 도구 필터](../../../labs/13-12-mcp-shopping-agent/src/main/java/com/example/ailearning/l13mcpshopping/McpShoppingAgentApplication.java)는 위의 세 도구를 Agent에 제공합니다.<br>
-[Agent 코드](../../../labs/13-12-mcp-shopping-agent/src/main/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/Lesson12McpShoppingAgent.java)는 앞선 대화와 이번 질문을 구성하고, `.tools(mcpToolProvider)`에서 원격 도구를 등록합니다.<br>
+[MCP 도구 필터 설정(McpShoppingAgentApplication)](../../../labs/13-12-mcp-shopping-agent/src/main/java/com/example/ailearning/l13mcpshopping/McpShoppingAgentApplication.java)는 위의 세 도구를 Agent에 제공합니다.<br>
+[MCP 쇼핑 에이전트 코드(Lesson12McpShoppingAgent)](../../../labs/13-12-mcp-shopping-agent/src/main/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/Lesson12McpShoppingAgent.java)는 앞선 대화와 이번 질문을 구성하고, `.tools(mcpToolProvider)`에서 원격 도구를 등록합니다.<br>
 `mcpToolProvider`는 Spring AI가 준비한 `ToolCallbackProvider`입니다. 서버에서 찾은 도구를 `ChatClient`가 호출할 수 있는 형태로 제공합니다. [Spring AI MCP 클라이언트](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html) · [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
 
 ```java
@@ -70,9 +70,9 @@ sequenceDiagram
 
 ## 같은 세 질문을 실행하기
 
-[로컬 테스트](../../../labs/13-12-mcp-shopping-agent/src/test/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/Lesson12McpShoppingAgentLocalModelTest.java)는 실제 `shopping-mcp`를 로컬에서 시작하고, 채팅 모델만 고정 응답 서버로 연결합니다.
+[로컬 테스트(Lesson12McpShoppingAgentLocalModelTest)](../../../labs/13-12-mcp-shopping-agent/src/test/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/Lesson12McpShoppingAgentLocalModelTest.java)는 실제 `shopping-mcp`를 로컬에서 시작하고, 채팅 모델만 고정 응답 서버로 연결합니다.
 
-1. 서버를 `--server.port=0`으로 시작하면 운영체제가 사용 가능한 포트를 배정합니다. [ShoppingMcpTestServer](../../../labs/13-12-mcp-shopping-agent/src/test/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/ShoppingMcpTestServer.java)
+1. 서버를 `--server.port=0`으로 시작하면 운영체제가 사용 가능한 포트를 배정합니다. [MCP 테스트 서버(ShoppingMcpTestServer)](../../../labs/13-12-mcp-shopping-agent/src/test/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/ShoppingMcpTestServer.java)
 2. `getBaseUrl()`은 서버에 배정된 실제 포트를 읽어 `http://127.0.0.1:<포트>` 주소를 만듭니다.
 3. 테스트의 `@DynamicPropertySource`가 이 주소를 MCP 클라이언트 설정에 등록합니다. 클라이언트는 등록된 주소의 `/mcp`로 연결합니다.
 
@@ -92,7 +92,7 @@ sequenceDiagram
 
 ## 실제 OpenAI로 확인하기
 
-[Live 테스트](../../../labs/13-12-mcp-shopping-agent/src/test/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/Lesson12McpShoppingAgentOpenAiLiveTest.java)는 같은 세 질문에서 실제 모델의 답변과 실행된 MCP 도구를 확인합니다.<br>
+[Live 테스트(Lesson12McpShoppingAgentOpenAiLiveTest)](../../../labs/13-12-mcp-shopping-agent/src/test/java/com/example/ailearning/l13mcpshopping/lesson12_mcpagent/Lesson12McpShoppingAgentOpenAiLiveTest.java)는 같은 세 질문에서 실제 모델의 답변과 실행된 MCP 도구를 확인합니다.<br>
 테스트가 `shopping-mcp`를 로컬에서 시작하고, 채팅은 루트 `.env`의 `OPENAI_API_KEY`와 `OPENAI_MODEL`을 사용해 실제 OpenAI API를 호출합니다.
 
 ```bash

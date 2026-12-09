@@ -1,6 +1,11 @@
 # 출처와 적용 기록
 
-공통 버전은 [VERSION](common/VERSION)의 `0.3.14`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+공통 버전은 [VERSION](common/VERSION)의 `0.3.15`입니다. 2026-11-03에 이 저장소의 `education-harness/common/`에서 시작해 Spring-AI-Agent-Learning에 적용했습니다.
+
+## 0.3.15 — 2026-12-09
+
+- 새로 작성하거나 수정한 설명 문단과 목록의 문장별 `<br>` 적용을 기존 검토 항목에서 확인합니다.
+- 교재의 Java 소스 링크에 `역할(클래스명)`을 표시하고, 링크 검사의 `--java-labels` 옵션으로 대상 파일명과 대조합니다.
 
 ## 0.3.14 — 2026-12-09
 

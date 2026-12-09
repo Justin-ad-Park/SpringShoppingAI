@@ -27,8 +27,8 @@ OPENAI_EMBEDDING_MODEL=<사용 가능한 임베딩 모델 ID>
 | 실행 모듈 | 루트 .env에서 사용하는 값 |
 |---|---|
 | `02-00-first-chat`, `02-05-model-timeout-retry`, `04`~`08`(05 보충 모듈 포함), `11-00-mcp-workflow-agent`, `12-02-model-evaluation`, `12-04-observability` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
-| `09-00-embeddings-search`, `10-07-policy-reload` | `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL` — 채팅 모델은 사용하지 않음 |
-| `10-03-custom-rag`, `10-00-rag-advisor`, `10-06-follow-up-rag`, `10-09-keyword-metadata`, `12-00-evaluation`, `13-00-shopping-agent`, `13-08-limited-agent` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` |
+| `09-00-embeddings-search`, `10-07-policy-reload`, `10-09-keyword-metadata` | `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL` — 채팅 모델은 사용하지 않음 |
+| `10-03-custom-rag`, `10-00-rag-advisor`, `10-06-follow-up-rag`, `10-09-keyword-metadata-extra`, `12-00-evaluation`, `13-00-shopping-agent`, `13-08-limited-agent` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` |
 | `10-08-modular-rag`, `10-10-policy-evidence` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, `TYPESAFE_API_KEY`. `TYPESAFE_DEFAULT_MODEL`은 선택 |
 | `02-04-multiple-models` | `OPENAI_API_KEY`, `OPENAI_MODEL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` |
 
@@ -135,7 +135,7 @@ Live의 문장은 실행마다 달라질 수 있습니다.<br>
 | [10-06 후속 질문 검색](lessons/10-rag/06-follow-up-search.md) | [10-06-follow-up-rag](../labs/10-06-follow-up-rag/README.md) | 8126 |
 | [10-07 정책 갱신](lessons/10-rag/07-policy-reload.md) | [10-07-policy-reload](../labs/10-07-policy-reload/README.md) | 8127 |
 | [10-08 모듈형 RAG](lessons/10-rag/08-modular-rag.md) | [10-08-modular-rag](../labs/10-08-modular-rag/README.md) | 8128 |
-| [10-09 키워드 후보·유사도 검색](lessons/10-rag/09-keyword-metadata.md) | [10-09-keyword-metadata](../labs/10-09-keyword-metadata/README.md) | 테스트 진입점, Qdrant 6333·6334 |
+| [10-09 Qdrant 메타데이터 필터](lessons/10-rag/09-keyword-metadata.md) | [기본 모듈](../labs/10-09-keyword-metadata/README.md) · [키워드 추출·성능 비교 보충 모듈](../labs/10-09-keyword-metadata-extra/README.md) | 테스트 진입점, Qdrant 6333·6334 |
 
 ## 11단원 MCP 실습
 

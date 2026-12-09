@@ -62,8 +62,8 @@ sequenceDiagram
 
 그림의 `break`에서는 추가 질문을 반환하고 종료하므로 두 조회를 실행하지 않습니다. 입력이 갖춰지면 상품 추천 결과가 없어도 반품 정책 조회는 이어서 수행하며, 마지막에 두 결과의 존재 여부로 상태를 정합니다.
 
-1. [Lesson10ShoppingAndReturnService](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnService.java)의 `answer()`에서 `.call().entity(...)`를 찾으세요.<br>
-   Spring AI가 모델의 JSON 응답을 [요청 record](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnRequest.java)로 변환합니다.<br>
+1. [상품 추천·반품 안내 서비스(Lesson10ShoppingAndReturnService)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnService.java)의 `answer()`에서 `.call().entity(...)`를 찾으세요.<br>
+   Spring AI가 모델의 JSON 응답을 [요청 record(Lesson10ShoppingAndReturnRequest)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnRequest.java)로 변환합니다.<br>
    예를 들어 모델 응답에 `returnCondition`이 빠지면 `null`이 들어오고 서비스는 “반품할 상품을 개봉했는지 알려주세요.”라고 답합니다.
 2. `recommendProductWithinBudget()`는 기존 카탈로그로 상품을 조회하고 배송비를 더한 뒤 예산에 맞는 상품 중 총액이 가장 낮은 상품을 고릅니다.<br>
    `findMatchingReturnPolicy()`는 기존 벡터 검색을 사용하고, 검색 결과에서 개봉 상태에 해당하는 문서 ID를 찾습니다.<br>
@@ -82,7 +82,7 @@ sequenceDiagram
 | 13-10 누락 사례 | 카테고리와 예산만 추출합니다. `NEEDS_INPUT`으로 개봉 여부를 다시 묻습니다. |
 | 13-10 정상 사례 | 세 값을 모두 추출합니다. 상품 추천과 미개봉 정책을 조회한 뒤 `COMPLETE`를 반환합니다. |
 
-[로컬 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnLocalModelTest.java)는 채팅·임베딩 응답을 고정하고 실제 카탈로그와 벡터 저장소를 사용합니다.<br>
+[로컬 테스트(Lesson10ShoppingAndReturnLocalModelTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnLocalModelTest.java)는 채팅·임베딩 응답을 고정하고 실제 카탈로그와 벡터 저장소를 사용합니다.<br>
 위 두 사례에 더해, 다른 문서만 검색되거나 배송비를 더한 총액이 예산을 넘는 경우도 확인합니다.<br>
 저장소 루트에서 다음 명령을 실행하세요. 로컬 실행에는 API 키가 필요 없습니다.
 
@@ -99,7 +99,7 @@ sequenceDiagram
 미개봉 상품은 수령 후 7일 이내 반품할 수 있습니다.
 ```
 
-실제 채팅·임베딩 모델로 확인하려면 루트 `.env`에 OpenAI 설정을 넣고 [Live 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnOpenAiLiveTest.java)를 별도로 실행하세요. API 사용량이 발생합니다.
+실제 채팅·임베딩 모델로 확인하려면 루트 `.env`에 OpenAI 설정을 넣고 [Live 테스트(Lesson10ShoppingAndReturnOpenAiLiveTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson10_shoppingandreturn/Lesson10ShoppingAndReturnOpenAiLiveTest.java)를 별도로 실행하세요. API 사용량이 발생합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test --tests '*Lesson10ShoppingAndReturnOpenAiLiveTest'

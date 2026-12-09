@@ -130,7 +130,7 @@ Spring AI의 [구조화 응답](https://docs.spring.io/spring-ai/reference/api/s
 
 ### 4-1. 파일 읽기와 모델 학습을 구분합니다
 
-[Application](../../../labs/13-05-intent-classification/src/main/java/com/example/ailearning/l13intent/IntentClassificationApplication.java)은 시작할 때 JSON 파일을 [IntentCatalog](../../../labs/13-05-intent-classification/src/main/java/com/example/ailearning/l13intent/domain/IntentCatalog.java)로 읽습니다.<br>
+[의도 분류 앱 시작 코드(IntentClassificationApplication)](../../../labs/13-05-intent-classification/src/main/java/com/example/ailearning/l13intent/IntentClassificationApplication.java)은 시작할 때 JSON 파일을 [의도 분류 기준(IntentCatalog)](../../../labs/13-05-intent-classification/src/main/java/com/example/ailearning/l13intent/domain/IntentCatalog.java)로 읽습니다.<br>
 Service는 생성자 주입으로 이 객체를 받습니다.<br>
 모델을 다시 학습시키는 작업은 아닙니다.
 
@@ -170,7 +170,7 @@ JSON과 프롬프트는 시작 시 한 번 읽으므로 변경 뒤 서버를 재
 
 ### 4-3. 한 번의 요청으로 두 코드를 받습니다
 
-[Service.classify()](../../../labs/13-05-intent-classification/src/main/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationService.java)의 실제 메서드 발췌입니다.
+[의도 분류 메서드 `classify()`(Lesson05IntentClassificationService)](../../../labs/13-05-intent-classification/src/main/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationService.java)의 실제 메서드 발췌입니다.
 
 ```java
     public Result classify(String question) {
@@ -266,8 +266,8 @@ API는 message 안내 문구를 반환합니다.<br>
 ### 테스트: 분류표 전송과 코드 조합 확인하기
 
 명령은 **SpringShoppingAI 저장소 루트**에서 실행합니다. API 키는 필요 없습니다.<br>
-[로컬 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationLocalModelTest.java)의 `전체_의도_트리와_출력_예시를_한번_전달해_대분류와_소분류를_함께_받는다`에서 `RETURN / FEE` 응답과 모델에 보낸 전체 분류표를 확인합니다.<br>
-[단위 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/domain/IntentCatalogUnitTest.java)는 코드 조합을 검사하는 Java 규칙을 확인합니다.
+[로컬 테스트(Lesson05IntentClassificationLocalModelTest)](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationLocalModelTest.java)의 `전체_의도_트리와_출력_예시를_한번_전달해_대분류와_소분류를_함께_받는다`에서 `RETURN / FEE` 응답과 모델에 보낸 전체 분류표를 확인합니다.<br>
+[단위 테스트(IntentCatalogUnitTest)](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/domain/IntentCatalogUnitTest.java)는 코드 조합을 검사하는 Java 규칙을 확인합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-05-intent-classification:test --tests '*IntentCatalogUnitTest' --tests '*Lesson05IntentClassificationLocalModelTest'
@@ -359,7 +359,7 @@ NatWest의 Lex 봇 분리는 **대규모 의도를 업무별로 나누는 근거
 [6절의 로컬 테스트](#테스트-분류표-전송과-코드-조합-확인하기)는 전체 분류표 전송, 코드 조합 검사, 보류와 오류 처리를 확인합니다.<br>
 대분류·소분류 코드는 고정 응답으로 준비합니다. 실제 모델이 한국어 문의에 어떤 코드를 선택하는지는 아래 Live 테스트에서 확인합니다.
 
-[Live 테스트](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationOpenAiLiveTest.java)는 반품 수거 일정과 환불 입금 시점 문의 두 사례의 대분류·소분류를 확인합니다.<br>
+[Live 테스트(Lesson05IntentClassificationOpenAiLiveTest)](../../../labs/13-05-intent-classification/src/test/java/com/example/ailearning/l13intent/lesson05_intent/Lesson05IntentClassificationOpenAiLiveTest.java)는 반품 수거 일정과 환불 입금 시점 문의 두 사례의 대분류·소분류를 확인합니다.<br>
 전체 40개 의도의 품질 검증은 아닙니다.<br>
 같은 질문 세트로 여러 모델을 비교하는 실습은 [13-6](06-intent-quality-evaluation.md)에서 별도로 다룹니다.
 

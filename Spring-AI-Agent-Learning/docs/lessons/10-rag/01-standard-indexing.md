@@ -34,9 +34,12 @@
 > | `metadata` | 자료에 붙이는 설명입니다. 예를 들어 `source`에는 “학교 도서관 이용 안내”, `page`에는 “2쪽”을 적어 어디서 나온 자료인지 알려 줄 수 있습니다. |
 > | `score` | 검색 질문과 자료가 얼마나 관련 있는지 나타내는 숫자입니다. 아직 점수를 매기지 않았다면 `null`입니다. |
 >
-> `null`은 그 칸에 값이 없다는 뜻입니다. `Document` 하나는 `text`와 `media` 중 한 가지에 내용을 담습니다. 이 실습은 반품 정책을 `text`에 담습니다.
+> `null`은 그 칸에 값이 없다는 뜻입니다.<br>
+> `Document` 하나는 `text`와 `media` 중 한 가지에 내용을 담습니다.<br>
+> 이 실습은 반품 정책을 `text`에 담습니다.
 >
-> [10-0. Spring AI의 Document 이해하기](00-document.md)에서 필드별 예시와 RAG 흐름을 그림으로 확인할 수 있습니다.
+> [10-0.<br>
+> Spring AI의 Document 이해하기](00-document.md)에서 필드별 예시와 RAG 흐름을 그림으로 확인할 수 있습니다.
 
 ## TokenTextSplitter는 왜 쓰고, 어디에 연결할까?
 
@@ -56,7 +59,7 @@ Spring AI 2.1.0에서 `builder().build()`의 목표 크기는 **청크당 800토
 
 ## 실행 코드
 
-[Lesson01PolicyDocumentIndexer](../../../labs/10-00-rag-advisor/src/main/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyDocumentIndexer.java)의 전체 코드입니다.<br>
+[정책 문서 적재 코드(Lesson01PolicyDocumentIndexer)](../../../labs/10-00-rag-advisor/src/main/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyDocumentIndexer.java)의 전체 코드입니다.<br>
 `@Bean`으로 준비한 저장소를 다음 수업의 Service가 생성자로 받습니다.
 
 ```java
@@ -116,17 +119,17 @@ Spring은 이 `@Bean` 메서드가 반환한 저장소를 빈으로 등록합니
 
 로컬 테스트는 적재한 문서를 “반품”으로 검색하고, 결과에 반품 기한인 “7일”이 들어 있는지 확인합니다.
 
-[Lesson01PolicyIndexingLocalModelTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyIndexingLocalModelTest.java)는 `indexing-only` 프로필로 답변용 Service·Controller를 제외합니다.<br>
+[로컬 모델 테스트(Lesson01PolicyIndexingLocalModelTest)](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyIndexingLocalModelTest.java)는 `indexing-only` 프로필로 답변용 Service·Controller를 제외합니다.<br>
 고정 임베딩 응답으로 문서 검색을 확인하고 채팅 호출이 없음을 검증합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-00-rag-advisor:test --tests '*Lesson01PolicyIndexingLocalModelTest' --tests '*Lesson01TokenTextSplitterUnitTest'
 ```
 
-[Lesson01TokenTextSplitterUnitTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01TokenTextSplitterUnitTest.java)는 긴 문서의 분할만 검증합니다.<br>
+[단위 테스트(Lesson01TokenTextSplitterUnitTest)](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01TokenTextSplitterUnitTest.java)는 긴 문서의 분할만 검증합니다.<br>
 외부 모델 API는 호출하지 않습니다.
 
-실제 모델 연결은 [Lesson01PolicyIndexingOpenAiLiveTest](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyIndexingOpenAiLiveTest.java)를 별도로 실행해 확인합니다.<br>
+실제 모델 연결은 [실제 OpenAI 테스트(Lesson01PolicyIndexingOpenAiLiveTest)](../../../labs/10-00-rag-advisor/src/test/java/com/example/ailearning/l10advisor/lesson01_indexing/Lesson01PolicyIndexingOpenAiLiveTest.java)를 별도로 실행해 확인합니다.<br>
 루트 `.env`가 필요하며 API 사용량이 발생합니다.
 
 ## 실행 결과에서 확인할 것
@@ -146,4 +149,5 @@ Spring은 이 `@Bean` 메서드가 반환한 저장소를 빈으로 등록합니
 
 [목차](../10-rag.md) · [다음: Advisor로 답하기](02-standard-advisor.md)
 
-같은 Reader와 Splitter를 여러 항목이 들어 있는 Markdown 정책에 적용해 보려면 [10-03-01. 파일 출처를 붙이고 토큰 수로 나누기](03-01-standard-indexing-extension.md)를 읽으세요.
+같은 Reader와 Splitter를 여러 항목이 들어 있는 Markdown 정책에 적용해 보려면 [10-03-01.<br>
+파일 출처를 붙이고 토큰 수로 나누기](03-01-standard-indexing-extension.md)를 읽으세요.

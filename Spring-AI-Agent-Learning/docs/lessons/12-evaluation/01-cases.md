@@ -45,7 +45,7 @@
 
 ## 준비된 답변을 규칙으로 평가하기
 
-먼저 [Lesson01RuleBasedEvaluator](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01RuleBasedEvaluator.java)를 읽습니다.<br>
+먼저 [규칙 기반 평가기(Lesson01RuleBasedEvaluator)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01RuleBasedEvaluator.java)를 읽습니다.<br>
 기대 상태·출처·필수 문구와 준비된 후보 답변을 비교합니다.<br>
 이 클래스는 Spring이나 모델 없이 실행됩니다.
 
@@ -76,7 +76,7 @@ public class Lesson01RuleBasedEvaluator {
 
 ## 실행과 결과
 
-[Lesson01RuleBasedEvaluatorUnitTest](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01RuleBasedEvaluatorUnitTest.java)는 세 후보의 답변과 실패 사유를 출력합니다.
+[단위 테스트(Lesson01RuleBasedEvaluatorUnitTest)](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01RuleBasedEvaluatorUnitTest.java)는 세 후보의 답변과 실패 사유를 출력합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:12-00-evaluation:test --tests '*Lesson01RuleBasedEvaluatorUnitTest'
@@ -87,7 +87,7 @@ public class Lesson01RuleBasedEvaluator {
 
 실패 사유 목록이 비면 정한 규칙을 통과한 것입니다.<br>
 문장의 의미까지 보증하지는 않습니다.<br>
-모델이 만든 실제 답변을 이 규칙으로 검사하는 [Lesson01EvaluationRunner](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationRunner.java)는 [12-5](05-failures.md)에서 검색·생성·계측과 결합합니다.
+모델이 만든 실제 답변을 이 규칙으로 검사하는 [평가 실행 코드(Lesson01EvaluationRunner)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationRunner.java)는 [12-5](05-failures.md)에서 검색·생성·계측과 결합합니다.
 
 ## 확인 질문
 

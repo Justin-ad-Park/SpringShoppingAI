@@ -4,11 +4,16 @@
 
 ## 모델이 받지 않은 정책을 인용하면 어떻게 될까요?
 
-앞 수업의 로컬 테스트에서는 채팅 모델에 `return-defect-cost` 한 건을 보냈습니다. 모델 응답에도 같은 ID가 있었으므로 Java 코드는 이 정책을 고객에게 출처로 돌려줍니다. 그런데 모델이 **카드 환불 기간**의 ID인 `refund-card-period`까지 반환하면 어떻게 될까요?
+앞 수업의 로컬 테스트에서는 채팅 모델에 `return-defect-cost` 한 건을 보냈습니다.<br>
+모델 응답에도 같은 ID가 있었으므로 Java 코드는 이 정책을 고객에게 출처로 돌려줍니다.<br>
+그런데 모델이 **카드 환불 기간**의 ID인 `refund-card-period`까지 반환하면 어떻게 될까요?
 
-**인용 ID 확인**은 모델이 돌려준 `sourceIds`를 **이번 요청에서 보낸 정책**의 ID와 대조하는 작업입니다. 카드 환불 정책은 전체 파일에는 있어도 이번 답변에는 보낸 적이 없으므로, 이 응답은 인용 검사를 통과하지 못합니다. 아래 단위 테스트는 두 경우를 각각 재현합니다.
+**인용 ID 확인**은 모델이 돌려준 `sourceIds`를 **이번 요청에서 보낸 정책**의 ID와 대조하는 작업입니다.<br>
+카드 환불 정책은 전체 파일에는 있어도 이번 답변에는 보낸 적이 없으므로, 이 응답은 인용 검사를 통과하지 못합니다.<br>
+아래 단위 테스트는 두 경우를 각각 재현합니다.
 
-검사를 통과하면 고객 응답에 출처의 ID와 경로가 함께 들어갑니다. 다음은 앞 수업과 같은 불량 반품 배송비 질문에 대한 로컬 HTTP 응답에서 `reply`와 출처의 주요 값만 발췌한 것입니다.
+검사를 통과하면 고객 응답에 출처의 ID와 경로가 함께 들어갑니다.<br>
+다음은 앞 수업과 같은 불량 반품 배송비 질문에 대한 로컬 HTTP 응답에서 `reply`와 출처의 주요 값만 발췌한 것입니다.
 
 ```json
 {
@@ -24,12 +29,16 @@
 
 ## 1. 모델이 쓴 ID를 보낸 정책에서 찾기
 
-[앞 수업의 답변 생성 코드](03-grounded-answer.md#답변-규칙과-질문근거를-보내-구조화된-응답-받기)에서 채팅 모델의 응답을 Java 객체로 받았습니다. `Lesson03PolicyAnswerGenerator.generateAnswer(...)`의 마지막 줄은 `citationVerifier.verify(generatedAnswer, selectedPolicies)`를 호출합니다. 모델이 쓴 인용 ID와 이번 요청에 실제로 보낸 정책을 함께 전달합니다.
+[앞 수업의 답변 생성 코드](03-grounded-answer.md#답변-규칙과-질문근거를-보내-구조화된-응답-받기)에서 채팅 모델의 응답을 Java 객체로 받았습니다.<br>
+`Lesson03PolicyAnswerGenerator.generateAnswer(...)`의 마지막 줄은 `citationVerifier.verify(generatedAnswer, selectedPolicies)`를 호출합니다.<br>
+모델이 쓴 인용 ID와 이번 요청에 실제로 보낸 정책을 함께 전달합니다.
 
-[Lesson04PolicyCitationVerifier](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifier.java)의 `verify(...)` 중 ID를 대조하는 부분입니다. 응답 상태와 필수 값을 확인하는 앞부분은 발췌에서 생략했습니다.
+[인용 검증 코드(Lesson04PolicyCitationVerifier)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifier.java)의 `verify(...)` 중 ID를 대조하는 부분입니다.<br>
+응답 상태와 필수 값을 확인하는 앞부분은 발췌에서 생략했습니다.
 
 이 메서드는 먼저 모델이 반환한 `NO_EVIDENCE`를 안내 문장으로 바꿉니다.<br>
-그 외에는 응답 객체·상태·답변·인용 목록을 검사합니다. 필수 값이 빠졌거나 답변이 공백이거나 모델이 `INVALID_CITATION`을 보냈으면 여기서 `INVALID_CITATION`으로 반환합니다.<br>
+그 외에는 응답 객체·상태·답변·인용 목록을 검사합니다.<br>
+필수 값이 빠졌거나 답변이 공백이거나 모델이 `INVALID_CITATION`을 보냈으면 여기서 `INVALID_CITATION`으로 반환합니다.<br>
 이 검사를 통과한 응답에는 아래의 ID 대조를 적용합니다.
 
 ```java
@@ -45,7 +54,10 @@ var citedPolicies = providedPolicies.stream()
 return new PolicyAnswer(generatedAnswer.status(), generatedAnswer.answer(), citedPolicies);
 ```
 
-여기서 `providedPolicies`는 서비스가 실제로 보낸 `selectedPolicies`입니다. `sourceIds`를 하나씩 꺼내 이 목록과 비교하면, `return-defect-cost`는 찾을 수 있고 `refund-card-period`는 찾을 수 없습니다. 이렇게 **보낸 목록에 없는 ID가 하나라도 있으면** `hasUnknownSource`가 `true`가 되어 안내 문장을 반환합니다. 검사를 통과하면 `filter(...)`로 인용된 정책만 꺼내 경로와 본문을 함께 반환합니다.
+여기서 `providedPolicies`는 서비스가 실제로 보낸 `selectedPolicies`입니다.<br>
+`sourceIds`를 하나씩 꺼내 이 목록과 비교하면, `return-defect-cost`는 찾을 수 있고 `refund-card-period`는 찾을 수 없습니다.<br>
+이렇게 **보낸 목록에 없는 ID가 하나라도 있으면** `hasUnknownSource`가 `true`가 되어 안내 문장을 반환합니다.<br>
+검사를 통과하면 `filter(...)`로 인용된 정책만 꺼내 경로와 본문을 함께 반환합니다.
 
 ## 고객 응답에 담을 상태 구분하기
 
@@ -65,7 +77,9 @@ flowchart TD
 | `NO_EVIDENCE` | 모델에 보낼 정책이 없거나, 모델이 받은 정책으로 답할 수 없다고 응답하면 안내를 반환합니다. 두 경우의 코드 위치는 아래에서 확인합니다. |
 | `INVALID_CITATION` | 보낸 적 없는 ID, 빈 답변처럼 Java에서 받은 결과에 문제가 있으면 답변 대신 안내를 반환합니다. |
 
-`ANSWERED`여도 모델이 정책의 기간·수치를 원문과 다르게 쓸 수 있습니다. 이 확인기는 응답 값과 ID를 검사합니다. **답변 문장이 원문과 같은 뜻인지** 평가하는 방법은 [12단원의 검색과 답변 평가](../../12-evaluation/07-retrieval-and-generation.md)에서 살펴봅니다.
+`ANSWERED`여도 모델이 정책의 기간·수치를 원문과 다르게 쓸 수 있습니다.<br>
+이 확인기는 응답 값과 ID를 검사합니다.<br>
+**답변 문장이 원문과 같은 뜻인지** 평가하는 방법은 [12단원의 검색과 답변 평가](../../12-evaluation/07-retrieval-and-generation.md)에서 살펴봅니다.
 
 > [!TIP]
 > **[💡 참고] 같은 `NO_EVIDENCE`가 발생하는 두 경우**
@@ -75,7 +89,8 @@ flowchart TD
 
 ## 테스트. 보낸 정책에 없는 ID가 있으면 어떻게 될까요?
 
-[Lesson04PolicyCitationVerifierUnitTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifierUnitTest.java)를 실행합니다. 두 테스트에서 확인기에 넘기는 정책은 둘 다 `return-defect-cost` 한 건입니다.
+[단위 테스트(Lesson04PolicyCitationVerifierUnitTest)](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifierUnitTest.java)를 실행합니다.<br>
+두 테스트에서 확인기에 넘기는 정책은 둘 다 `return-defect-cost` 한 건입니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test \
@@ -87,11 +102,14 @@ flowchart TD
 | `제공한_근거를_인용하면_원문과_출처를_함께_반환한다()` | `return-defect-cost` | `검사 결과: ANSWERED, 인용 출처: [return-defect-cost]` |
 | `제공하지_않은_출처가_하나라도_있으면_생성_답변을_보류한다()` | `return-defect-cost`, `refund-card-period` | `검사 결과: INVALID_CITATION, 고객 안내: 생성한 답변의 출처를 확인할 수 없습니다.` |
 
-위 명령은 단위 테스트 클래스 전체를 실행합니다. 인용 검사 결과를 비교할 때는 `검사 결과:`로 시작하는 두 줄을 찾으세요. `모델 응답 상태: NO_EVIDENCE`로 시작하는 줄에서는 근거 부족에 대한 안내도 확인할 수 있습니다.
+위 명령은 단위 테스트 클래스 전체를 실행합니다.<br>
+인용 검사 결과를 비교할 때는 `검사 결과:`로 시작하는 두 줄을 찾으세요.<br>
+`모델 응답 상태: NO_EVIDENCE`로 시작하는 줄에서는 근거 부족에 대한 안내도 확인할 수 있습니다.
 
-두 번째 테스트에서는 만들어 둔 답변 문장이 응답에서 빠지고 출처 목록도 비는지 확인합니다. 이 클래스는 채팅 모델 대신 `UnverifiedPolicyAnswer` 객체를 직접 넘기므로 **Java 검사 코드만** 확인합니다.
+두 번째 테스트에서는 만들어 둔 답변 문장이 응답에서 빠지고 출처 목록도 비는지 확인합니다.<br>
+이 클래스는 채팅 모델 대신 `UnverifiedPolicyAnswer` 객체를 직접 넘기므로 **Java 검사 코드만** 확인합니다.
 
-실습 API에서 위 응답을 확인하려면 [로컬 통합 테스트](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `HTTP_요청의_질문으로_답변과_출처를_받는다()`를 실행합니다.<br>
+실습 API에서 위 응답을 확인하려면 [로컬 통합 테스트(Lesson03PolicyEvidenceLocalModelTest)](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `HTTP_요청의_질문으로_답변과_출처를_받는다()`를 실행합니다.<br>
 콘솔의 `응답 HTTP 200: {"evidence"`로 시작하는 줄에서 `reply.sources[0].sourcePath`를 찾으세요.
 
 서비스는 `PolicyRagResult`에 검색 과정과 고객 답변을 각각 `evidence`와 `reply`로 담습니다.<br>
@@ -107,7 +125,9 @@ Spring MVC가 이 객체를 JSON으로 변환하므로, 전체 응답을 보면 
 
 ## 선택 실습. 실제 모델 응답에서 세 목록 비교하기
 
-[실습 README의 실제 모델 테스트](../../../../labs/10-10-policy-evidence/README.md#실제-모델-테스트)에서 OpenAI·Jev 키와 실행 명령을 확인합니다. 아래 표는 저장해 둔 Live 실행 한 건의 결과입니다. 외부 API를 호출하므로 목록과 점수, 문장은 실행에 따라 달라집니다.
+[실습 README의 실제 모델 테스트](../../../../labs/10-10-policy-evidence/README.md#실제-모델-테스트)에서 OpenAI·Jev 키와 실행 명령을 확인합니다.<br>
+아래 표는 저장해 둔 Live 실행 한 건의 결과입니다.<br>
+외부 API를 호출하므로 목록과 점수, 문장은 실행에 따라 달라집니다.
 
 | 콘솔에서 찾을 목록 | 저장된 Live 예시 |
 |---|---|
@@ -131,7 +151,9 @@ Spring MVC가 이 객체를 JSON으로 변환하므로, 전체 응답을 보면 
 <details>
 <summary><strong>👉 클릭하여 검색 후보·선정 근거·인용 출처 펼치기</strong></summary>
 
-2026-12-08 Live 테스트의 대표 실행 로그입니다. Gradle이 붙인 공통 들여쓰기만 제거했습니다. 벡터 검색 후보의 `근거 점수=null`은 아직 판단모델로 평가하지 않았다는 뜻이며 0점이 아닙니다.
+2026-12-08 Live 테스트의 대표 실행 로그입니다.<br>
+Gradle이 붙인 공통 들여쓰기만 제거했습니다.<br>
+벡터 검색 후보의 `근거 점수=null`은 아직 판단모델로 평가하지 않았다는 뜻이며 0점이 아닙니다.
 
 ```text
 검색 질문: 불량 상품을 돌려보내려는데 배송비는 누가 내나요?
@@ -153,7 +175,10 @@ Spring MVC가 이 객체를 JSON으로 변환하므로, 전체 응답을 보면 
   return-defect-cost | 반품 정책 > 불량 상품 반품 배송비
 ```
 
-이 실행에서는 최초 검색 1위도 불량 반품 정책입니다. 재정렬은 이 정책을 첫 번째로 유지하고 후보 8건 중 2건을 답변 모델에 전달했습니다. 모델은 두 정책 중 불량 반품 정책 1건을 인용했습니다. 교환 비용과 최초 배송 운임 정책은 최종 근거에서 제외됐습니다.
+이 실행에서는 최초 검색 1위도 불량 반품 정책입니다.<br>
+재정렬은 이 정책을 첫 번째로 유지하고 후보 8건 중 2건을 답변 모델에 전달했습니다.<br>
+모델은 두 정책 중 불량 반품 정책 1건을 인용했습니다.<br>
+교환 비용과 최초 배송 운임 정책은 최종 근거에서 제외됐습니다.
 
 **🔼 ============================= 실제 OpenAI·Jev 실행 결과 끝**
 
@@ -165,6 +190,7 @@ Spring MVC가 이 객체를 JSON으로 변환하므로, 전체 응답을 보면 
 - **모델에 보낸 정책**에 필요한 정책이 빠졌다면 재정렬의 선별 결과를 확인합니다.
 - **답변**이 전달된 정책의 조건이나 기간과 다르면 생성 단계에서 원문을 제대로 사용했는지 확인합니다.
 
-위 Live 예시는 질문 한 건의 실행 기록입니다. 다른 한국어 상담 질문에서도 잘 동작하는지 판단하려면 실제 문의와 질문마다 필요한 정책을 준비해 이 세 단계를 각각 확인합니다.
+위 Live 예시는 질문 한 건의 실행 기록입니다.<br>
+다른 한국어 상담 질문에서도 잘 동작하는지 판단하려면 실제 문의와 질문마다 필요한 정책을 준비해 이 세 단계를 각각 확인합니다.
 
 다음 · [10-10-5. 이전 대화로 후속 질문 보완하기](05-follow-up-question.md)

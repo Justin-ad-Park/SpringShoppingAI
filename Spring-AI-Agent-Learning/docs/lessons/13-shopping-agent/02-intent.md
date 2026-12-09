@@ -21,7 +21,7 @@ Java는 이 순서를 고정하고, 모델은 제공된 도구 안에서 다음 
 
 의도(intent)는 고객이 원하는 업무입니다.<br>
 카테고리와 예산은 그 업무를 처리할 조건입니다.<br>
-[Intent](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/domain/Intent.java)는 이번 샘플이 정의한 record이며 Spring AI 제공 타입은 아닙니다.
+[고객 의도 열거형(Intent)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/domain/Intent.java)는 이번 샘플이 정의한 record이며 Spring AI 제공 타입은 아닙니다.
 
 | 필드 | 의미 | 예 |
 |---|---|---|
@@ -36,7 +36,7 @@ Java는 이 순서를 고정하고, 모델은 제공된 도구 안에서 다음 
 {"task":"SHOPPING","category":"음료","totalBudget":30000}
 ```
 
-[Lesson02CounselWorkflow](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson02_intent/Lesson02CounselWorkflow.java)의 `extractRequestIntent()` 발췌입니다.<br>
+[쇼핑 상담 워크플로우(Lesson02CounselWorkflow)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson02_intent/Lesson02CounselWorkflow.java)의 `extractRequestIntent()` 발췌입니다.<br>
 `chatClient`는 생성자에서 주입받은 `ChatClient.Builder`로 만들며, `conversationMessages`는 이전 대화에 현재 질문을 추가한 메시지 목록입니다.
 
 ```java
@@ -113,7 +113,7 @@ private CandidateEvidenceSelection selectEvidenceWithTools(List<Message> convers
 실제 조회는 모델이 도구 호출을 요청하면 Spring AI가 실행합니다.<br>
 도구 결과를 받은 모델이 추가 도구 호출을 요청할 수도 있으므로, 이 메서드의 `.call()` 한 번이 모델 HTTP 요청 한 번만을 뜻하지는 않습니다.
 
-[ProductTools.searchProducts()](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/tools/ProductTools.java)에 카테고리·예산 인자가 없는 이유도 중요합니다.<br>
+[상품 검색 메서드 `searchProducts()`(ProductTools)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/tools/ProductTools.java)에 카테고리·예산 인자가 없는 이유도 중요합니다.<br>
 `new ProductTools(productCatalog, requestIntent, toolResults)`에서 이미 확정한 조건을 전달했기 때문입니다.<br>
 상품 도구는 그 조건으로 검색하므로 모델이 검색 인자에서 조건을 다시 바꾸는 일을 줄입니다.<br>
 배송비 조회에는 확인할 상품의 ID를 전달합니다.
@@ -159,7 +159,7 @@ public CounselResult processCounselRequest(String customerQuestion,
 
 ## 테스트: 정책 질문에 제공하는 도구 확인하기
 
-[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `정책_질문에는_상품_도구를_제공하지_않고_없는_근거는_만들지_않는다`를 실행합니다.<br>
+[로컬 모델 테스트(Lesson04ShoppingAgentLocalModelTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `정책_질문에는_상품_도구를_제공하지_않고_없는_근거는_만들지_않는다`를 실행합니다.<br>
 고정 모델 서버를 사용하므로 API 키는 필요 없습니다.
 
 ```bash

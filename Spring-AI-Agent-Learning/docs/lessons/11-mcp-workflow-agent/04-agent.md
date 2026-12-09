@@ -53,7 +53,7 @@ Hybrid에서 사용하는 인자 제한은 여기서는 적용하지 않습니�
 생성자의 `maxToolCallAttempts`는 호출 시도 상한이며, 마지막 `null`은 11-5의 추가 조건 고정을 사용하지 않는다는 뜻입니다.
 
 
-[전체 소스: Lesson04McpAgentService.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson04_agent/Lesson04McpAgentService.java)
+[MCP 에이전트 서비스 전체 소스(Lesson04McpAgentService)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson04_agent/Lesson04McpAgentService.java)
 
 <details>
 <summary>서비스 전체 코드</summary>

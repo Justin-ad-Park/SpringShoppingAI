@@ -82,7 +82,7 @@ spring:
 일반 상품 REST API 주소가 아닙니다.<br>
 `request-timeout`은 MCP 요청 한 번의 대기 제한이며 사용자 요청 전체의 제한 시간은 아닙니다.
 
-서버는 기존 [설정](../../../../shopping-mcp/src/main/resources/application.yml)과 [도구 등록](../../../../shopping-mcp/src/main/java/com/example/shopping/mcp/ToolsConfiguration.java)을 그대로 사용합니다.<br>
+서버는 기존 [설정](../../../../shopping-mcp/src/main/resources/application.yml)과 [도구 등록(ToolsConfiguration)](../../../../shopping-mcp/src/main/java/com/example/shopping/mcp/ToolsConfiguration.java)을 그대로 사용합니다.<br>
 서버 구현을 이 모듈에 복사하지 않습니다.
 
 ## 확인 질문

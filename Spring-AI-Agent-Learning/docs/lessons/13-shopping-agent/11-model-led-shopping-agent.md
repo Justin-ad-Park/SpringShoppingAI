@@ -14,7 +14,7 @@
 
 ## 모델에 제공하는 도구
 
-[Lesson11ShoppingTools](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingTools.java)의 `@Tool`은 Java 메서드를 모델이 요청할 수 있는 도구로 등록하는 데 사용합니다.<br>
+[쇼핑 에이전트 도구(Lesson11ShoppingTools)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingTools.java)의 `@Tool`은 Java 메서드를 모델이 요청할 수 있는 도구로 등록하는 데 사용합니다.<br>
 Spring AI는 도구의 이름·설명·입력 형식을 모델에 전달합니다.
 
 | 도구 | 입력 | Java에서 조회하는 값 |
@@ -51,7 +51,7 @@ sequenceDiagram
     C-->>A: 채팅 응답 반환
 ```
 
-[Lesson11ShoppingAgent.answer()](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingAgent.java)의 핵심입니다.
+[에이전트의 답변 메서드 `answer()`(Lesson11ShoppingAgent)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingAgent.java)의 핵심입니다.
 
 ```java
 return chatClient
@@ -91,7 +91,7 @@ String answer = shoppingAgent.answer("배송비 포함 3만원이고, 개봉하�
 
 ## 세 사례 실행하기
 
-저장소 루트에서 [로컬 모델 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingAgentLocalModelTest.java)를 실행합니다. 실제 API 키는 필요 없습니다.
+저장소 루트에서 [로컬 모델 테스트(Lesson11ShoppingAgentLocalModelTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingAgentLocalModelTest.java)를 실행합니다. 실제 API 키는 필요 없습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test --tests '*Lesson11ShoppingAgentLocalModelTest'
@@ -108,7 +108,7 @@ String answer = shoppingAgent.answer("배송비 포함 3만원이고, 개봉하�
 
 ## 실제 OpenAI로 확인하기
 
-[Live 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingAgentOpenAiLiveTest.java)는 같은 세 질문에 대해 실제 모델의 답변과 실제로 실행된 Java 도구를 확인합니다.<br>
+[Live 테스트(Lesson11ShoppingAgentOpenAiLiveTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson11_agent/Lesson11ShoppingAgentOpenAiLiveTest.java)는 같은 세 질문에 대해 실제 모델의 답변과 실제로 실행된 Java 도구를 확인합니다.<br>
 루트 `.env`의 `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`을 사용합니다. 채팅과 임베딩 API 사용량이 발생합니다.
 
 ```bash

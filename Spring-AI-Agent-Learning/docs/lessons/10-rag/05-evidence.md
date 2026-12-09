@@ -22,7 +22,7 @@
 
 ## 검색 결과와 출처 ID를 비교하는 코드
 
-다음은 [Lesson04RagService.verifyCitations()](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java)의 실제 코드입니다.<br>
+다음은 [인용 확인 메서드 `verifyCitations()`(Lesson04RagService)](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagService.java)의 실제 코드입니다.<br>
 `unverifiedAnswer`에는 모델 답변과 모델이 적은 출처 ID가 들어 있습니다.<br>
 `retrievedPolicies`는 이번 질문에 실제로 검색한 정책 목록입니다.
 
@@ -63,7 +63,8 @@ private Reply verifyCitations(UnverifiedAnswer unverifiedAnswer, List<PolicySear
 ## 모델 답변을 검증하는 순서
 
 [10-4](04-custom-generation.md)에서 채팅 모델의 응답을 `UnverifiedAnswer` 객체로 받았습니다.<br>
-여기서는 그다음 단계만 살펴봅니다. `Lesson04RagService`의 `answerWithSearchQuestion()`이 모델 답변과 이번에 검색한 정책 목록을 같은 클래스의 `verifyCitations()`에 넘깁니다.
+여기서는 그다음 단계만 살펴봅니다.<br>
+`Lesson04RagService`의 `answerWithSearchQuestion()`이 모델 답변과 이번에 검색한 정책 목록을 같은 클래스의 `verifyCitations()`에 넘깁니다.
 
 ```mermaid
 sequenceDiagram
@@ -92,7 +93,8 @@ sequenceDiagram
 
 `unknownSource`를 계산하는 부분에서 모델이 적은 ID를 검색 결과와 하나씩 대조합니다.<br>
 모든 검사를 통과하면 `citedPolicies`에 실제로 검색한 정책 중 모델이 출처로 적은 정책만 담습니다.<br>
-`ANSWERED`가 확인한 범위는 위 표의 조건까지입니다. 답변에 필요한 조건과 예외가 원문과 일치하는지는 아래 실습에서 직접 비교합니다.
+`ANSWERED`가 확인한 범위는 위 표의 조건까지입니다.<br>
+답변에 필요한 조건과 예외가 원문과 일치하는지는 아래 실습에서 직접 비교합니다.
 
 > [!TIP]
 > **[💡 참고] HTTP 오류와 답변 상태**
@@ -140,7 +142,8 @@ curl -sS http://127.0.0.1:8100/api/rag \
 ```
 
 각 질문의 검색 결과에서 표에 적힌 정책 `id`와 그 원문인 `text`를 찾습니다.<br>
-답변 응답의 `sources`에서 인용한 정책 ID를 보고, `answer`가 원문의 조건과 예외를 지켰는지 비교합니다. 실제 답변의 표현은 달라질 수 있습니다.
+답변 응답의 `sources`에서 인용한 정책 ID를 보고, `answer`가 원문의 조건과 예외를 지켰는지 비교합니다.<br>
+실제 답변의 표현은 달라질 수 있습니다.
 
 | 질문 | 검색에서 확인 | 답변에서 확인 |
 |---|---|---|
@@ -155,7 +158,8 @@ curl -sS http://127.0.0.1:8100/api/rag \
 
 ## 테스트. 검색과 답변 처리에서 반환하는 상태 비교하기
 
-[Lesson04RagLocalModelTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java)의 다음 세 사례를 실행합니다. 질문 벡터와 모델 응답이 준비되어 있어 API 키가 필요 없습니다.
+[로컬 모델 테스트(Lesson04RagLocalModelTest)](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagLocalModelTest.java)의 다음 세 사례를 실행합니다.<br>
+질문 벡터와 모델 응답이 준비되어 있어 API 키가 필요 없습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test \
@@ -170,22 +174,26 @@ curl -sS http://127.0.0.1:8100/api/rag \
 | “반품 담당자 이름”. 정책은 찾았고 모델은 답할 수 없다고 응답합니다. | `문서를_찾았어도_근거가_부족하면_답변을_보류한다` | 테스트의 `assertThat`에서 HTTP 응답 본문의 `status`가 `NO_ANSWER`인지 확인합니다. |
 | “반품”. 모델이 검색하지 않은 출처를 적거나 출처를 비워 둡니다. | `검색하지_않은_출처나_출처_누락은_답변으로_채택하지_않는다` | 같은 메서드의 두 `assertThat`에서 각각 `status`가 `INVALID_CITATION`인지 확인합니다. |
 
-[실제 모델 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagOpenAiLiveTest.java)는 답변 채택 상태·빈 답변 여부·출처 존재를 검사합니다.<br>
+[실제 모델 테스트(Lesson04RagOpenAiLiveTest)](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson04_generation/Lesson04RagOpenAiLiveTest.java)는 답변 채택 상태·빈 답변 여부·출처 존재를 검사합니다.<br>
 출처 원문이 답변의 주장을 뒷받침하는지는 위 직접 실행의 비교 기준으로 확인할 수 있습니다.
 
 ## 실험. 정책의 반품 기간을 바꾸고 다시 질문하기
 
 - **질문** “미개봉 상품 반품 기간은?”
 - **실행** 위 [직접 실행](#직접-실행-미개봉개봉-반품-답변-비교하기)의 두 API로 원래 정책의 검색 결과와 답변을 확인합니다.<br>
-  [반품 정책 파일](../../../labs/10-03-custom-rag/src/main/resources/policies/return-policies.md)의 미개봉 반품 기간을 7일에서 10일로 바꾸고, 서버를 재시작해 정책을 다시 적재한 뒤 같은 질문을 보냅니다. 실제 OpenAI API 사용량이 발생합니다.
+  [반품 정책 파일](../../../labs/10-03-custom-rag/src/main/resources/policies/return-policies.md)의 미개봉 반품 기간을 7일에서 10일로 바꾸고, 서버를 재시작해 정책을 다시 적재한 뒤 같은 질문을 보냅니다.<br>
+  실제 OpenAI API 사용량이 발생합니다.
 - **확인** `/api/rag/sources`의 `return-sealed` 원문이 10일로 바뀌었는지 보고, `/api/rag`의 `answer`에 바뀐 기간이 반영됐는지 확인합니다.
-- **원복** 정책의 기간을 7일로 되돌립니다. 실습을 계속하려면 서버를 재시작해 원래 정책을 다시 적재합니다.
+- **원복** 정책의 기간을 7일로 되돌립니다.<br>
+  실습을 계속하려면 서버를 재시작해 원래 정책을 다시 적재합니다.
 
-검색 원문을 읽을 때 기간과 적용 조건이 함께 있는지도 살펴보세요. 청크를 너무 작게 나누면 “7일”은 있어도 어떤 상품에 적용되는 기간인지 알기 어렵습니다.
+검색 원문을 읽을 때 기간과 적용 조건이 함께 있는지도 살펴보세요.<br>
+청크를 너무 작게 나누면 “7일”은 있어도 어떤 상품에 적용되는 기간인지 알기 어렵습니다.
 
 ## 확인 질문
 
-1. 모델이 답변 가능으로 표시하고 답변을 보냈지만 검색 결과에 없는 출처 ID를 붙였습니다. 애플리케이션은 그 답변을 채택할까요?
+1. 모델이 답변 가능으로 표시하고 답변을 보냈지만 검색 결과에 없는 출처 ID를 붙였습니다.<br>
+   애플리케이션은 그 답변을 채택할까요?
 2. 출처 ID가 유효하면 답변이 반드시 사실일까요?
 3. 검색한 근거가 없는 경우와, 근거는 찾았지만 그 내용으로 답할 수 없는 경우를 RAG에서 왜 구분해야 하나요?
 

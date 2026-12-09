@@ -26,7 +26,7 @@
 
 ## Java 코드는 첫 호출 그대로
 
-[Lesson04ObservedChatService](../../../labs/12-04-observability/src/main/java/com/example/ailearning/l12observe/lesson04_observability/Lesson04ObservedChatService.java) 전체입니다.
+[관측 정보를 남기는 채팅 서비스(Lesson04ObservedChatService)](../../../labs/12-04-observability/src/main/java/com/example/ailearning/l12observe/lesson04_observability/Lesson04ObservedChatService.java) 전체입니다.
 
 ```java
 package com.example.ailearning.l12observe.lesson04_observability;
@@ -91,7 +91,7 @@ sequenceDiagram
 
 ## 테스트: 한 번의 모델 요청이 지표에 어떻게 쌓이는지 확인
 
-[Lesson04ObservationLocalModelTest](../../../labs/12-04-observability/src/test/java/com/example/ailearning/l12observe/lesson04_observability/Lesson04ObservationLocalModelTest.java)는 로컬 모델 서버가 입력 10·출력 5토큰을 반환하게 준비합니다.<br>
+[로컬 모델 테스트(Lesson04ObservationLocalModelTest)](../../../labs/12-04-observability/src/test/java/com/example/ailearning/l12observe/lesson04_observability/Lesson04ObservationLocalModelTest.java)는 로컬 모델 서버가 입력 10·출력 5토큰을 반환하게 준비합니다.<br>
 저장소 루트에서 아래 테스트를 실행한 뒤, 검증문에서 모델 요청 타이머가 증가하고 전체 토큰이 15만큼 늘어나는지 확인합니다. 지표만 조회할 때는 모델 요청이 추가되지 않습니다.
 
 ```bash

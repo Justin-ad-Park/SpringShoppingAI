@@ -33,7 +33,7 @@ flowchart TD
 
 ## 구현과 결과 읽기
 
-[Lesson07RagStageEvaluationService](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationService.java)는 기존 정책 검색을 재사용하는 별도 Service입니다.<br>
+[검색·답변 단계 평가 서비스(Lesson07RagStageEvaluationService)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationService.java)는 기존 정책 검색을 재사용하는 별도 Service입니다.<br>
 12-5의 계측·오류 처리 흐름에 조건을 더하지 않습니다.<br>
 실행은 테스트에서 직접 호출합니다.
 
@@ -60,7 +60,7 @@ System.out.println(result);
 
 ## 실행과 테스트
 
-[로컬 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationLocalModelTest.java)는 “미개봉 반품 기간은?”이라는 같은 질문으로 위 표의 사례를 재현합니다.<br>
+[로컬 테스트(Lesson07RagStageEvaluationLocalModelTest)](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationLocalModelTest.java)는 “미개봉 반품 기간은?”이라는 같은 질문으로 위 표의 사례를 재현합니다.<br>
 테스트는 오검색을 재현할 때 질문 벡터를 배송비 쪽으로 지정하고, 답변을 검사할 때는 준비한 모델 응답을 사용합니다. API 키가 필요 없습니다.
 
 ```bash
@@ -81,7 +81,7 @@ System.out.println(result);
 > 두 `answer`의 반품 기간을 [정책 원문](../../../labs/12-00-evaluation/src/main/resources/policies.md)과 각각 맞춰 보세요.<br>
 > 같은 검사 결과가 나와도 어느 답변이 원문에 맞는지는 직접 비교해야 알 수 있습니다.
 
-[실제 모델 테스트](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationOpenAiLiveTest.java)는 루트 `.env`의 OpenAI 채팅·임베딩 설정을 사용합니다.<br>
+[실제 모델 테스트(Lesson07RagStageEvaluationOpenAiLiveTest)](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson07_stages/Lesson07RagStageEvaluationOpenAiLiveTest.java)는 루트 `.env`의 OpenAI 채팅·임베딩 설정을 사용합니다.<br>
 문서 적재·질문 임베딩·답변 생성에 실제 API 사용량이 발생합니다.
 
 ```bash

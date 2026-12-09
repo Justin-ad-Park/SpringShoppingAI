@@ -37,7 +37,7 @@ curl http://127.0.0.1:8106/api/mcp/shipping-policy
 
 ## 도구 목록을 실행 가능한 객체로 연결하기
 
-[전체 소스: Lesson02ShoppingMcpGateway.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson02_directcall/Lesson02ShoppingMcpGateway.java)
+[MCP 도구 직접 호출 코드 전체 소스(Lesson02ShoppingMcpGateway)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson02_directcall/Lesson02ShoppingMcpGateway.java)
 
 서버 도구마다 callback 하나를 만들고, 각 callback이 같은 MCP 클라이언트를 통해 호출을 전달합니다.
 
@@ -96,7 +96,7 @@ public JsonNode callTool(String toolName, Map<String, Object> arguments) {
 
 ## 테스트: 모델 없이 배송 정책 조회하기
 
-[Lesson06McpComparisonLocalModelTest](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 `모델_없이_실제_MCP의_도구_목록과_배송_정책을_조회한다`를 실행합니다.<br>
+[로컬 모델 테스트(Lesson06McpComparisonLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 `모델_없이_실제_MCP의_도구_목록과_배송_정책을_조회한다`를 실행합니다.<br>
 테스트가 MCP 서버를 로컬에서 시작합니다. 두 앱을 따로 띄우거나 OpenAI 키를 준비할 필요는 없습니다.
 
 ```bash

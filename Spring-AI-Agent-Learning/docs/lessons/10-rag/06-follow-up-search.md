@@ -14,11 +14,14 @@
 > **상담 챗봇** 수령 후 7일 이내입니다.<br>
 > **고객** 그럼 개봉했으면?
 
-벡터 검색에는 코드가 넘긴 문장이 들어갑니다. “그럼 개봉했으면?”만 보내면 앞에서 말한 **상품의 반품**이 빠집니다.<br>
-이 예제는 이전 질문·답변 한 쌍과 현재 질문을 모델에 직접 보내 “개봉한 상품의 반품 조건은 무엇인가요?”처럼 맥락 없이도 읽을 수 있는 검색 문장을 받습니다. 이것이 **질문 재작성**입니다.
+벡터 검색에는 코드가 넘긴 문장이 들어갑니다.<br>
+“그럼 개봉했으면?”만 보내면 앞에서 말한 **상품의 반품**이 빠집니다.<br>
+이 예제는 이전 질문·답변 한 쌍과 현재 질문을 모델에 직접 보내 “개봉한 상품의 반품 조건은 무엇인가요?”처럼 맥락 없이도 읽을 수 있는 검색 문장을 받습니다.<br>
+이것이 **질문 재작성**입니다.
 
 검색에는 새로 만든 질문을 사용합니다.<br>
-답변을 만들 때는 고객이 실제로 한 질문과 앞 대화, 이번 검색에서 찾은 정책을 모델에 보냅니다. 앞 대화는 질문의 대상을 파악하는 데 쓰고, 정책 안내는 이번에 찾은 원문을 근거로 삼도록 요청합니다.
+답변을 만들 때는 고객이 실제로 한 질문과 앞 대화, 이번 검색에서 찾은 정책을 모델에 보냅니다.<br>
+앞 대화는 질문의 대상을 파악하는 데 쓰고, 정책 안내는 이번에 찾은 원문을 근거로 삼도록 요청합니다.
 
 ```mermaid
 sequenceDiagram
@@ -48,12 +51,14 @@ sequenceDiagram
     S-->>Caller: 검색 질문과 RAG 처리 결과 반환
 ```
 
-그림의 `break` 경로에서는 질문 임베딩과 답변 생성으로 진행하지 않습니다. 정책을 찾아 모델에 보내고 출처를 확인하는 방식은 [10-4](04-custom-generation.md)와 [10-5](05-evidence.md)에서 배운 흐름과 같습니다.
+그림의 `break` 경로에서는 질문 임베딩과 답변 생성으로 진행하지 않습니다.<br>
+정책을 찾아 모델에 보내고 출처를 확인하는 방식은 [10-4](04-custom-generation.md)와 [10-5](05-evidence.md)에서 배운 흐름과 같습니다.
 
 ## 검색할 문장과 답변에 필요한 대화를 나눠 보내기
 
-[Lesson06FollowUpRagService 전체 코드](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/lesson06_followup/Lesson06FollowUpRagService.java)는 독립 실습 모듈에 있습니다.<br>
-[PolicyAnswerService](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/policy/PolicyAnswerService.java)에 10-4·5의 기본 흐름을 옮겼습니다. 테스트는 서비스를 직접 호출하며, HTTP로 실행하려면 [실습 README](../../../labs/10-06-follow-up-rag/README.md)를 참고하세요.
+[후속 질문 RAG 서비스 전체 코드(Lesson06FollowUpRagService)](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/lesson06_followup/Lesson06FollowUpRagService.java)는 독립 실습 모듈에 있습니다.<br>
+[정책 답변 서비스(PolicyAnswerService)](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/policy/PolicyAnswerService.java)에 10-4·5의 기본 흐름을 옮겼습니다.<br>
+테스트는 서비스를 직접 호출하며, HTTP로 실행하려면 [실습 README](../../../labs/10-06-follow-up-rag/README.md)를 참고하세요.
 
 1. 첫 채팅 모델 요청에 이전 질문·답변과 현재 질문을 전달합니다.
 2. `.entity(SearchQuestion.class)`로 “개봉한 상품의 반품 조건은 무엇인가요?” 같은 검색 질문을 받습니다.<br>
@@ -67,22 +72,26 @@ sequenceDiagram
 var answer = ragService.answerWithSearchQuestion(conversationQuestion, searchQuestion.question());
 ```
 
-첫 인자인 `conversationQuestion`에는 위 대화 세 줄이 들어 있습니다. 이 모듈의 `PolicyAnswerService`는 이 대화에 검색한 정책 원문을 붙여 답변을 요청합니다.<br>
+첫 인자인 `conversationQuestion`에는 위 대화 세 줄이 들어 있습니다.<br>
+이 모듈의 `PolicyAnswerService`는 이 대화에 검색한 정책 원문을 붙여 답변을 요청합니다.<br>
 두 번째 인자인 `searchQuestion.question()`은 앞 대화를 참고해 다시 쓴 문장이고, 벡터 검색에 사용합니다.<br>
 [10-4의 기본 요청](04-custom-generation.md#2-검색-결과에-따라-생성-호출-결정하기)은 두 인자에 같은 질문을 전달합니다.
 
 ### 왜 이전 질문과 답변을 파라미터로 받을까?
 
-첫 예제는 이전 대화 한 쌍을 직접 넘겨 줍니다. 그래야 “미개봉 상품의 반품 기간은?”과 “수령 후 7일 이내입니다.”가 각각 어디에 쓰이는지 한 요청에서 따라갈 수 있습니다.<br>
+첫 예제는 이전 대화 한 쌍을 직접 넘겨 줍니다.<br>
+그래야 “미개봉 상품의 반품 기간은?”과 “수령 후 7일 이내입니다.”가 각각 어디에 쓰이는지 한 요청에서 따라갈 수 있습니다.<br>
 [08-03의 `MessageChatMemoryAdvisor`](../08-advisors/03-memory.md)는 대화 ID로 이전 메시지를 가져오고, 적용된 모델 요청의 사용자 메시지와 모델 응답을 저장합니다.<br>
-검색 질문을 만드는 호출에도 같은 Advisor를 적용하면, “개봉한 상품의 반품 조건은 무엇인가요?”라는 **내부 검색 문장**도 고객과의 대화에 저장됩니다. 아래 메모리 예제에서는 서비스가 읽을 메시지와 저장할 시점을 직접 정합니다.
+검색 질문을 만드는 호출에도 같은 Advisor를 적용하면, “개봉한 상품의 반품 조건은 무엇인가요?”라는 **내부 검색 문장**도 고객과의 대화에 저장됩니다.<br>
+아래 메모리 예제에서는 서비스가 읽을 메시지와 저장할 시점을 직접 정합니다.
 
 ## 테스트. 검색 요청과 답변 요청에 들어간 내용 확인하기
 
 ### 로컬 테스트
 
-[로컬 테스트](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_followup/Lesson06FollowUpRagLocalModelTest.java)는 위 대화를 사용합니다.<br>
-모델의 검색 질문과 최종 답변은 준비된 값이고, `SimpleVectorStore`와 RAG 코드는 실제로 실행합니다. API 키 없이 저장소 루트에서 실행합니다.
+[로컬 테스트(Lesson06FollowUpRagLocalModelTest)](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_followup/Lesson06FollowUpRagLocalModelTest.java)는 위 대화를 사용합니다.<br>
+모델의 검색 질문과 최종 답변은 준비된 값이고, `SimpleVectorStore`와 RAG 코드는 실제로 실행합니다.<br>
+API 키 없이 저장소 루트에서 실행합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-06-follow-up-rag:test --tests '*Lesson06FollowUpRagLocalModelTest'
@@ -94,7 +103,7 @@ var answer = ragService.answerWithSearchQuestion(conversationQuestion, searchQue
 
 ### 실제 모델 테스트 (선택)
 
-[실제 OpenAI 테스트](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_followup/Lesson06FollowUpRagOpenAiLiveTest.java)는 루트 `.env`의 채팅·임베딩 설정을 사용합니다.<br>
+[실제 OpenAI 테스트(Lesson06FollowUpRagOpenAiLiveTest)](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_followup/Lesson06FollowUpRagOpenAiLiveTest.java)는 루트 `.env`의 채팅·임베딩 설정을 사용합니다.<br>
 테스트가 앱을 시작할 때 문서 임베딩을 호출하며, 질문 검색과 채팅 요청에도 실제 API 사용량이 발생합니다.
 
 ```bash
@@ -109,8 +118,9 @@ var answer = ragService.answerWithSearchQuestion(conversationQuestion, searchQue
 
 ## ChatMemory에서 이전 대화를 읽고 고객에게 보낸 답변만 저장하기
 
-[Lesson06MemoryFollowUpRagService](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/lesson06_memory/Lesson06MemoryFollowUpRagService.java)는 `answer(conversationId, currentQuestion)`으로 **대화 ID와 현재 질문만** 받습니다.<br>
-이 예제는 Starter가 준비한 메모리 객체인 `ChatMemory`를 주입받습니다. 동일한 대화 ID로 이전 메시지를 꺼내 검색 질문 재작성과 최종 답변 생성에 사용합니다.
+[대화 메모리를 사용하는 RAG 서비스(Lesson06MemoryFollowUpRagService)](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/lesson06_memory/Lesson06MemoryFollowUpRagService.java)는 `answer(conversationId, currentQuestion)`으로 **대화 ID와 현재 질문만** 받습니다.<br>
+이 예제는 Starter가 준비한 메모리 객체인 `ChatMemory`를 주입받습니다.<br>
+동일한 대화 ID로 이전 메시지를 꺼내 검색 질문 재작성과 최종 답변 생성에 사용합니다.
 
 다음은 `answer()`의 핵심 부분입니다.
 
@@ -125,24 +135,29 @@ chatMemory.add(conversationId, List.of(
         new UserMessage(currentQuestion), new AssistantMessage(reply.answer())));
 ```
 
-첫 질문에는 앞 대화가 없으므로 그대로 검색합니다. 후속 질문부터는 이전 `UserMessage`와 `AssistantMessage`를 `.messages(previousMessages)`로 넣어 검색 질문을 만듭니다.<br>
+첫 질문에는 앞 대화가 없으므로 그대로 검색합니다.<br>
+후속 질문부터는 이전 `UserMessage`와 `AssistantMessage`를 `.messages(previousMessages)`로 넣어 검색 질문을 만듭니다.<br>
 검색과 출처 확인을 마쳐 고객에게 보낼 답변이 확정되면, 현재 질문과 `reply.answer()`만 대화에 추가합니다.<br>
-출처를 확인하지 못해 안내 문구를 반환하는 경우에는 그 안내 문구를 저장합니다. 모델이 처음 작성한 답변과 재작성한 검색 문장은 대화에 남기지 않습니다.
+출처를 확인하지 못해 안내 문구를 반환하는 경우에는 그 안내 문구를 저장합니다.<br>
+모델이 처음 작성한 답변과 재작성한 검색 문장은 대화에 남기지 않습니다.
 
 > [!TIP]
 > **[💡 참고] Spring AI 2.1에서의 ChatMemory**
 >
-> 이 실습은 08-03과 연결해 읽을 수 있도록 `ChatMemory`를 사용합니다. Spring AI는 2.1부터 이 API를 사용 중단 예정으로 표시했고, 3.0에서 제거할 계획입니다. [Spring AI 공식 문서](https://docs.spring.io/spring-ai/reference/api/chat-memory.html)
+> 이 실습은 08-03과 연결해 읽을 수 있도록 `ChatMemory`를 사용합니다.<br>
+> Spring AI는 2.1부터 이 API를 사용 중단 예정으로 표시했고, 3.0에서 제거할 계획입니다. [Spring AI 공식 문서](https://docs.spring.io/spring-ai/reference/api/chat-memory.html)
 
 ### 테스트. 같은 대화에서 두 번 묻고 저장된 메시지 읽기
 
-[Lesson06MemoryFollowUpRagLocalModelTest](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_memory/Lesson06MemoryFollowUpRagLocalModelTest.java)는 같은 대화 ID로 “미개봉 상품의 반품 기간은?”과 “그럼 개봉했으면?”을 차례대로 보냅니다. 외부 API 없이 저장소 루트에서 실행합니다.
+[로컬 모델 테스트(Lesson06MemoryFollowUpRagLocalModelTest)](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_memory/Lesson06MemoryFollowUpRagLocalModelTest.java)는 같은 대화 ID로 “미개봉 상품의 반품 기간은?”과 “그럼 개봉했으면?”을 차례대로 보냅니다.<br>
+외부 API 없이 저장소 루트에서 실행합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-06-follow-up-rag:test --tests '*Lesson06MemoryFollowUpRagLocalModelTest'
 ```
 
-콘솔에서 **후속 질문에 사용한 검색 문장**과 **ChatMemory에 저장된 고객 메시지**를 비교합니다. 저장된 내용에는 두 번의 질문과 고객에게 반환한 답변만 있습니다.
+콘솔에서 **후속 질문에 사용한 검색 문장**과 **ChatMemory에 저장된 고객 메시지**를 비교합니다.<br>
+저장된 내용에는 두 번의 질문과 고객에게 반환한 답변만 있습니다.
 
 ```text
 USER: 미개봉 상품의 반품 기간은?
@@ -152,13 +167,16 @@ ASSISTANT: 개봉 상품은 단순 변심 반품이 불가합니다. 불량·오
 ```
 
 같은 클래스의 `출처가_확인되지_않으면_모델_답변_대신_고객에게_보인_안내를_저장한다`는 모델이 확인되지 않은 출처를 적었을 때 대화에 어떤 답변이 남는지 확인합니다.<br>
-[Live 테스트](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_memory/Lesson06MemoryFollowUpRagOpenAiLiveTest.java)는 같은 흐름을 실제 OpenAI로 실행합니다. API 사용량이 발생하므로 필요할 때만 `--tests '*Lesson06MemoryFollowUpRagOpenAiLiveTest'`로 선택합니다.
+[Live 테스트(Lesson06MemoryFollowUpRagOpenAiLiveTest)](../../../labs/10-06-follow-up-rag/src/test/java/com/example/ailearning/l10followup/lesson06_memory/Lesson06MemoryFollowUpRagOpenAiLiveTest.java)는 같은 흐름을 실제 OpenAI로 실행합니다.<br>
+API 사용량이 발생하므로 필요할 때만 `--tests '*Lesson06MemoryFollowUpRagOpenAiLiveTest'`로 선택합니다.
 
 > [!TIP]
 > **[💡 참고] 질문을 잘 풀어 써도 검색 결과가 비는 경우**
 >
-> 실제 실행에서 모델은 후속 요청을 “개봉한 상품의 반품 기간과 조건은 어떻게 되나요?”로 풀어 썼습니다. 개봉 반품 정책의 유사도는 약 0.629라서 하한이 0.65일 때는 검색에서 제외됐습니다.<br>
-> [10-06의 검색 코드](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/policy/PolicySearch.java)는 이 실습 자료에 맞춰 하한을 0.55로 설정합니다. 문서나 임베딩 모델을 바꾸면 같은 질문으로 적절한 하한을 다시 확인합니다.
+> 실제 실행에서 모델은 후속 요청을 “개봉한 상품의 반품 기간과 조건은 어떻게 되나요?”로 풀어 썼습니다.<br>
+> 개봉 반품 정책의 유사도는 약 0.629라서 하한이 0.65일 때는 검색에서 제외됐습니다.<br>
+> [10-06의 검색 코드(PolicySearch)](../../../labs/10-06-follow-up-rag/src/main/java/com/example/ailearning/l10followup/policy/PolicySearch.java)는 이 실습 자료에 맞춰 하한을 0.55로 설정합니다.<br>
+> 문서나 임베딩 모델을 바꾸면 같은 질문으로 적절한 하한을 다시 확인합니다.
 
 ## 확인 질문
 

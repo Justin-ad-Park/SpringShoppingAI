@@ -101,7 +101,7 @@ Java는 이번 요청에서 도구가 반환한 총액을 예산과 비교해 �
 
 ## 테스트: 예산 초과와 조회하지 않은 정책 ID를 거부하는지 확인
 
-[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `확인하지_않은_ID와_예산_초과_선택은_거부하고_저장하지_않는다`를 실행합니다.
+[로컬 모델 테스트(Lesson04ShoppingAgentLocalModelTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `확인하지_않은_ID와_예산_초과_선택은_거부하고_저장하지_않는다`를 실행합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test \

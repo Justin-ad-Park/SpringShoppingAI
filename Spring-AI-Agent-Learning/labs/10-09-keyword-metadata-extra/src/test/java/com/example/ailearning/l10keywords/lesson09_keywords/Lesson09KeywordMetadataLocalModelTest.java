@@ -4,11 +4,14 @@ import static com.example.ailearning.testsupport.model.OpenAiChatStub.createAssi
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import com.example.ailearning.l10keywords.lesson09_keywords.support.PolicySearchPrinter;
 import com.example.ailearning.l10keywords.lesson09_keywords.support.QdrantSearchBenchmark;
 import com.example.ailearning.l10keywords.lesson09_keywords.support.SearchPerformanceTestConfiguration;
 import com.example.ailearning.testsupport.model.OpenAiStubServer;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
+import io.qdrant.client.QdrantClient;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +27,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * 모델 응답은 고정하지만 Qdrant의 저장·배열 필터·벡터 검색은 실제로 실행한다.
- * 고정 이름의 로컬 전용 컬렉션을 시작할 때 삭제·재생성한다. 같은 로컬 테스트를 동시에 실행하지 않는다.
+ * 실행마다 별도 컬렉션을 사용하고 테스트를 마치면 삭제한다.
  * 준비: 저장소 루트에서 {@code bash Spring-AI-Agent-Learning/labs/10-09-keyword-metadata/runShell/start-qdrant.sh}.
  * 종료: 같은 폴더의 {@code stop-qdrant.sh}. API 키는 필요 없다.
  */
@@ -34,7 +37,7 @@ import org.springframework.test.context.DynamicPropertySource;
 @DirtiesContext
 @Timeout(60)
 class Lesson09KeywordMetadataLocalModelTest {
-    private static final String TEST_COLLECTION = "learning10_keyword_policies_local";
+    private static final String TEST_COLLECTION = "learning10_keyword_policies_local_" + UUID.randomUUID();
     private static final OpenAiStubServer MODEL = new OpenAiStubServer();
     private static final List<String> RETURN_POLICY_IDS = List.of(
             "return-deadline", "return-defect-cost", "return-opened", "return-shipping-fee");
@@ -60,6 +63,7 @@ class Lesson09KeywordMetadataLocalModelTest {
 
     @Autowired Lesson09PolicySearchService searchService;
     @Autowired QdrantSearchBenchmark benchmark;
+    @Autowired QdrantClient qdrantClient;
 
     @DynamicPropertySource
     static void 모델과_컬렉션_분리(DynamicPropertyRegistry registry) {
@@ -94,9 +98,9 @@ class Lesson09KeywordMetadataLocalModelTest {
     }
 
     @AfterAll
-    void 모델_서버_종료() {
-        // 컬렉션은 결과 확인을 위해 남긴다. 다음 앱 시작 시 같은 이름으로 삭제·재생성한다.
+    void 테스트_자원_정리() throws Exception {
         MODEL.close();
+        qdrantClient.deleteCollectionAsync(TEST_COLLECTION).get(10, TimeUnit.SECONDS);
     }
 
     @Test

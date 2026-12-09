@@ -2,8 +2,6 @@ dependencies {
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-qdrant'
     testImplementation project(':Spring-AI-Agent-Learning:test-support')
-    testImplementation 'org.springframework:spring-aop'
-    testImplementation 'org.aspectj:aspectjweaver'
 }
 
 tasks.named('bootRun') { workingDir rootProject.projectDir }

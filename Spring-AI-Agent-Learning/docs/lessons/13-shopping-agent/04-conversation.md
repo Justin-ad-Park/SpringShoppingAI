@@ -27,7 +27,7 @@
 
 ## 조회·실행·저장 책임을 나누기
 
-[Lesson04CounselService](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04CounselService.java)는 다음 순서로 처리합니다.
+[대화형 상담 서비스(Lesson04CounselService)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04CounselService.java)는 다음 순서로 처리합니다.
 
 1. 소유자와 대화 ID를 조합한 키로 `ChatMemory`에서 이전 메시지를 읽습니다.
 2. 이전 메시지의 복사본과 현재 질문을 `Lesson02CounselWorkflow`에 전달합니다.<br>
@@ -62,7 +62,7 @@ public synchronized Reply chat(String owner, String conversationId, String quest
 ```
 
 같은 현재 질문을 두 군데에서 다루지만 쓰는 목적이 다릅니다.<br>
-[Workflow의 `processCounselRequest()`](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson02_intent/Lesson02CounselWorkflow.java)는 이전 메시지와 현재 질문으로 **이번 모델 요청에 쓸 목록**을 만듭니다.<br>
+[Workflow의 `processCounselRequest()`(Lesson02CounselWorkflow)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson02_intent/Lesson02CounselWorkflow.java)는 이전 메시지와 현재 질문으로 **이번 모델 요청에 쓸 목록**을 만듭니다.<br>
 Workflow가 결과를 반환하면 Service가 상태를 확인한 뒤, 저장할 수 있는 결과의 **현재 질문과 최종 답변 두 개**를 `conversationMemory.add(...)`로 기록합니다.<br>
 `synchronized`는 이 Service 객체의 메서드 실행이 겹치지 않게 하는 Java 문법입니다.<br>
 모델 호출까지 순서대로 처리하므로 여러 사용자의 처리량에 제약이 있으며, 운영 환경의 분산 동시성 제어를 제공하는 구성은 아닙니다.
@@ -113,7 +113,7 @@ private final ChatMemory conversationMemory = MessageWindowChatMemory.builder()
 
 ## 테스트: 바뀐 상품 종류와 예산이 다음 요청에 이어지는지 확인
 
-[Lesson04ShoppingAgentLocalModelTest](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `후속_질문에서_예산을_유지하고_결과_없는_조건도_기억한다`를 실행합니다.<br>
+[로컬 모델 테스트(Lesson04ShoppingAgentLocalModelTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentLocalModelTest.java)의 `후속_질문에서_예산을_유지하고_결과_없는_조건도_기억한다`를 실행합니다.<br>
 저장소 루트에서 실행하며, 외부 API를 사용하지 않습니다.
 
 ```bash
@@ -162,7 +162,7 @@ curl -b /tmp/learning13.cookies http://127.0.0.1:8102/api/counsel/demo
 curl -X DELETE -b /tmp/learning13.cookies http://127.0.0.1:8102/api/counsel/demo
 ```
 
-실제 모델에서 상담이 어떻게 처리되는지는 [Live 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentOpenAiLiveTest.java)로도 확인할 수 있습니다. 질문 표현에 따른 의도 해석과 도구 선택 품질을 평가하려면 별도 질문 세트가 필요합니다.
+실제 모델에서 상담이 어떻게 처리되는지는 [Live 테스트(Lesson04ShoppingAgentOpenAiLiveTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson04_conversation/Lesson04ShoppingAgentOpenAiLiveTest.java)로도 확인할 수 있습니다. 질문 표현에 따른 의도 해석과 도구 선택 품질을 평가하려면 별도 질문 세트가 필요합니다.
 
 전체 대기·모델 요청 수 제한, trace와 늦은 답변 미저장은 선택 실습 [13-8](08-execution-limits.md)에서 추가합니다.
 

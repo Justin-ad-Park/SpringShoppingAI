@@ -26,7 +26,7 @@ flowchart TD
 `run()`은 모델에 도구 선택을 맡긴 뒤 `toolExecutor`에서 실제 계산 결과를 읽습니다.<br>
 계산이 확인되고 예산을 만족하면 `VERIFIED`와 함께 그 총액을 응답에 넣습니다.
 
-[전체 소스: Lesson05McpHybridService.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson05_hybrid/Lesson05McpHybridService.java)
+[MCP 하이브리드 서비스 전체 소스(Lesson05McpHybridService)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson05_hybrid/Lesson05McpHybridService.java)
 
 <details>
 <summary>서비스 전체 코드</summary>
@@ -103,7 +103,7 @@ Agent와 같은 `requestAnswerWithTools()`를 재사용하지만 `McpToolExecuto
 | 계산 전 | 검색 결과 전체의 ID인지 확인하고 빈 데모 장바구니로 고정 | 검색 결과를 읽고 계산 도구의 인자를 구성 |
 | 응답 전 | 계산 성공·총예산 확인, 실제 금액으로 문장 작성 | 도구 선택 반복과 종료 요청 |
 
-[보조 코드 McpToolExecutor](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/tools/McpToolExecutor.java)의 `buildRestrictedArguments()`에서 실제 연결을 확인합니다.<br>
+[MCP 도구 실행 보조 코드(McpToolExecutor)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/tools/McpToolExecutor.java)의 `buildRestrictedArguments()`에서 실제 연결을 확인합니다.<br>
 `McpToolExecutor`의 `new ToolCallback() { ... }`는 인터페이스의 구현 객체를 그 자리에서 만드는 Java 익명 클래스입니다.<br>
 `getToolDefinition()`은 모델에 보낼 도구 정보를, `call()`은 실제 실행을 담당합니다.<br>
 `call()`이 `executeAndRecordToolCall()`에 위임하고, 그 메서드가 상한·인자 검사 → 원격 호출 → 결과 기록 순서를 수행합니다.

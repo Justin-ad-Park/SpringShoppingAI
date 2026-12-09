@@ -10,7 +10,7 @@
 이번에는 입력을 [return-policies.md](../../../labs/10-03-custom-rag/src/main/resources/policies/return-policies.md)로 바꿉니다.<br>
 `TextReader`로 Markdown의 글자와 줄바꿈을 그대로 읽고, 각 청크에서 원본 파일을 확인할 수 있도록 경로를 추가합니다.
 
-[Lesson0301StandardPolicyChunkLoader](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoader.java)의 전체 메서드입니다.
+[표준 정책 청크 로더(Lesson0301StandardPolicyChunkLoader)](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoader.java)의 전체 메서드입니다.
 
 ```java
 public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
@@ -27,16 +27,18 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 ```
 
 - `getCustomMetadata().put("sourcePath", policyPath)`는 읽은 문서에 클래스패스 기준 경로를 추가합니다.
-- `TextReader`가 기본으로 넣는 `source`에는 파일 이름이 담깁니다. Splitter는 원문의 메타데이터를 청크에 복사합니다.
+- `TextReader`가 기본으로 넣는 `source`에는 파일 이름이 담깁니다.<br>
+  Splitter는 원문의 메타데이터를 청크에 복사합니다.
 - `withChunkSize(chunkSize)`는 한 청크의 목표 토큰 수를 지정합니다.
-- `withMinChunkSizeChars(40)`은 앞쪽에서 잘라 너무 짧아지는 것을 피하면서 문장부호로 경계를 조정할 기준입니다. 이 비교에서는 두 호출 모두 40으로 맞춥니다.
+- `withMinChunkSizeChars(40)`은 앞쪽에서 잘라 너무 짧아지는 것을 피하면서 문장부호로 경계를 조정할 기준입니다.<br>
+  이 비교에서는 두 호출 모두 40으로 맞춥니다.
 
 > [!TIP]
 > **[💡 참고] 문장 중간에서도 청크가 나뉠 수 있습니다**
 >
 > `40`은 글자 수로, 문장부호나 줄바꿈에서 잘랐을 때 앞 조각이 너무 짧아지는지 판단하는 기준입니다.<br>
 > `120`은 청크를 만들 때 먼저 가져오는 토큰 수입니다.<br>
-> 예를 들어 긴 반품 안내 문장의 처음 120토큰 안에 마침표·물음표·느낌표나 줄바꿈이 없다면, 120토큰을 가져온 위치에서 잘라 한 문장이 두 청크에 걸칠 수 있습니다. [Spring AI 2.1.0의 분할 코드](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-commons/src/main/java/org/springframework/ai/transformer/splitter/TokenTextSplitter.java#L203-L279)
+> 예를 들어 긴 반품 안내 문장의 처음 120토큰 안에 마침표·물음표·느낌표나 줄바꿈이 없다면, 120토큰을 가져온 위치에서 잘라 한 문장이 두 청크에 걸칠 수 있습니다. [Spring AI 2.1.0의 토큰 단위 분할 소스(TokenTextSplitter)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-commons/src/main/java/org/springframework/ai/transformer/splitter/TokenTextSplitter.java#L203-L279)
 >
 > **`TokenTextSplitter`의 문장부호 설정 발췌**
 >
@@ -49,13 +51,15 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 반품 정책 파일에는 미개봉 반품, 개봉 반품, 환불 정책이 들어 있습니다.<br>
 같은 파일을 800토큰과 120토큰 기준으로 나누면 청크 수와 내용은 어떻게 달라질까요? 각 청크에서 원본 파일도 찾을 수 있을까요?
 
-저장소 루트에서 아래 명령을 실행합니다. 읽기와 분할만 수행하므로 API 키가 필요 없습니다.
+저장소 루트에서 아래 명령을 실행합니다.<br>
+읽기와 분할만 수행하므로 API 키가 필요 없습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson0301StandardPolicyChunkLoaderUnitTest'
 ```
 
-[단위 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java)가 같은 파일을 800토큰과 120토큰으로 각각 나눕니다. 교재의 파일이나 설정을 수정할 필요 없이 한 번 실행해 두 출력을 비교합니다.
+[단위 테스트(Lesson0301StandardPolicyChunkLoaderUnitTest)](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0301_standardchunking/Lesson0301StandardPolicyChunkLoaderUnitTest.java)가 같은 파일을 800토큰과 120토큰으로 각각 나눕니다.<br>
+교재의 파일이나 설정을 수정할 필요 없이 한 번 실행해 두 출력을 비교합니다.
 
 | 목표 크기 | 콘솔에 출력되는 값 | 테스트 코드의 검증 |
 |---|---|---|
@@ -81,6 +85,7 @@ public List<Document> loadPolicyChunks(String policyPath, int chunkSize) {
 
 파일 경로만으로도 어떤 문서를 검색했는지 알 수 있습니다.<br>
 쇼핑 상담에서 **어느 정책 항목을 근거로 답했는지** 표시하려면 `return-opened` 같은 항목 ID가 필요합니다.<br>
-[10-03-02](03-02-custom-indexing.md)에서는 같은 파일을 `##` 제목별로 나누고, 각 제목을 ID로 지정해 조건과 예외를 같은 청크에 넣습니다. 이후 임베딩하고 저장하는 순서는 10-1에서 배운 흐름과 같습니다.
+[10-03-02](03-02-custom-indexing.md)에서는 같은 파일을 `##` 제목별로 나누고, 각 제목을 ID로 지정해 조건과 예외를 같은 청크에 넣습니다.<br>
+이후 임베딩하고 저장하는 순서는 10-1에서 배운 흐름과 같습니다.
 
 [이전: Advisor로 답하기](02-standard-advisor.md) · [다음: 제목을 기준으로 나누기](03-02-custom-indexing.md) · [단원 목차](../10-rag.md)

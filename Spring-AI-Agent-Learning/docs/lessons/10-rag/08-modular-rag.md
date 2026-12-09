@@ -7,7 +7,8 @@
 
 ## ‘반품 기간’이 나온 문서가 모두 답을 담고 있을까?
 
-> 며칠 전에 받은 상품인데 상자를 안 열었어요. 반품 신청은 언제까지 할 수 있나요?
+> 며칠 전에 받은 상품인데 상자를 안 열었어요.<br>
+> 반품 신청은 언제까지 할 수 있나요?
 
 임베딩으로 찾으면 ‘미개봉’과 ‘반품’이라는 단어가 들어 있는 목차도 후보가 될 수 있습니다.<br>
 고객에게 **수령 후 14일 이내**라고 안내할 근거는 기간이 적힌 실제 정책 본문입니다.
@@ -28,13 +29,13 @@
 사용하려면 `spring-ai-rag` 의존성을 추가하고, `.documentRetriever(...)`에 문서 검색기를 연결합니다.<br>
 재작성·확장·선별은 이 실습에서 추가한 단계입니다. [실습 build.gradle](../../../labs/10-08-modular-rag/build.gradle) · [Spring AI 공식 모듈형 RAG 안내](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
 
-[Lesson08ModularRagService](../../../labs/10-08-modular-rag/src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagService.java)에서는 다음 순서로 사용합니다.
+[모듈형 RAG 서비스(Lesson08ModularRagService)](../../../labs/10-08-modular-rag/src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagService.java)에서는 다음 순서로 사용합니다.
 
 1. **앱 시작 시** 생성자에서 md 파일로 작성된 정책을 `SimpleVectorStore`에 적재합니다. <br> 이어서 `RetrievalAugmentationAdvisor.builder()`로 검색 단계를 연결하고, 만든 Advisor를 `modularRagAdvisor`에 보관합니다.
 2. **고객이 질문하면** `answer()`에서 `.user(customerQuestion)`으로 원래 질문을 넣고, <br> `.advisors(modularRagAdvisor)`로 이번 요청에 Advisor를 적용합니다.
 3. **`chatResponse()`를 호출하면** 실제 처리가 시작됩니다. <br> Advisor가 정책을 찾아 프롬프트를 준비한 뒤 채팅 모델이 답변합니다.<br>
    서비스는 `ChatResponse`의 메타데이터에서 선택한 정책 목록을 조회하고, 각 정책의 ID와 파일 경로를 `policyContext`로 반환합니다.<br>
-   [Spring AI ChatClient 안내](https://docs.spring.io/spring-ai/reference/api/chatclient.html) · [Spring AI 2.1.0 Advisor 구현](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java)
+   [Spring AI ChatClient 안내](https://docs.spring.io/spring-ai/reference/api/chatclient.html) · [Spring AI 2.1.0의 검색 증강 Advisor 구현(RetrievalAugmentationAdvisor)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java)
 
 ```java
 // answer()에서 시스템 메시지 설정을 생략한 발췌
@@ -56,7 +57,8 @@ Advisor는 선별·재정렬을 마친 문서 목록을 처리 중에 쓰는 `co
 
 ## 검색할 문장과 답변에 쓸 근거를 고르는 흐름
 
-10-6에서는 서비스 코드에서 검색 질문을 다시 썼습니다. 이번에는 Java 코드에서 각 단계를 Advisor에 연결합니다.<br>
+10-6에서는 서비스 코드에서 검색 질문을 다시 썼습니다.<br>
+이번에는 Java 코드에서 각 단계를 Advisor에 연결합니다.<br>
 이 실습에서는 OpenAI 채팅 모델이 검색 문장과 최종 답변을 만들고, TypeSafe Jev는 고객 질문과 문서 한 건을 받아 답할 근거가 있는지 평가합니다.
 
 ```mermaid
@@ -127,7 +129,7 @@ modularRagAdvisor = RetrievalAugmentationAdvisor.builder()
 | `Builder` | `build()` | 위 설정을 적용해 `RetrievalAugmentationAdvisor` 객체를 만듭니다. | — |
 
 `RetrievalAugmentationAdvisor`는 `BaseAdvisor`를 구현합니다.<br>
-만들어진 Advisor를 `ChatClient`에 등록하면 Spring AI가 아래 메서드를 사용합니다. [Spring AI 2.1.0의 BaseAdvisor 소스](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/api/BaseAdvisor.java)
+만들어진 Advisor를 `ChatClient`에 등록하면 Spring AI가 아래 메서드를 사용합니다. [Spring AI 2.1.0의 Advisor 기본 구현(BaseAdvisor)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/api/BaseAdvisor.java)
 
 | `RetrievalAugmentationAdvisor` 메서드 | 메서드를 정의한 인터페이스 | 이 Advisor에서 하는 일 |
 |---|---|---|
@@ -299,7 +301,7 @@ Advisor에 전달한 `.taskExecutor(taskExecutor)`는 각 검색 문장의 벡�
 <summary><strong>👉 클릭하여 스트리밍 스케줄러의 역할 펼치기</strong></summary>
 
 `.stream()`으로 응답을 조금씩 받는 요청에서는 Spring AI가 스케줄러에 Advisor의 전처리 작업을 맡깁니다.<br>
-이 샘플은 `.call()`로 일반 응답을 받으며, `.scheduler(...)` 설정은 Spring AI 기본값에 맡깁니다. [Spring AI 2.1.0의 스트리밍 Advisor 구현](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/api/BaseAdvisor.java)
+이 샘플은 `.call()`로 일반 응답을 받으며, `.scheduler(...)` 설정은 Spring AI 기본값에 맡깁니다. [Spring AI 2.1.0의 스트리밍 Advisor 구현(BaseAdvisor)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/api/BaseAdvisor.java)
 
 **🔼 ============================= 스트리밍 스케줄러 설명 끝**
 
@@ -326,7 +328,8 @@ Advisor에 전달한 `.taskExecutor(taskExecutor)`는 각 검색 문장의 벡�
 
 **서비스는 왜 `DecisionModel`을 받을까?**<br>
 블로그 본문은 TypeSafe 전용인 `JevDocumentFilter`와 `JevDocumentReranker`를 소개합니다.<br>
-이 실습은 글 상단의 Spring AI 2.1.0 갱신에 맞춰 여러 판정 모델에 공통으로 쓸 수 있는 `DecisionDocumentFilter`와 `DecisionDocumentReranker`를 사용합니다. 두 클래스의 `builder(decisionModel)`에 전달하는 객체가 실제 호출 대상을 결정합니다. [Spring Blog의 2.1.0 갱신](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/) · [Spring AI 모듈형 RAG 문서](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
+이 실습은 글 상단의 Spring AI 2.1.0 갱신에 맞춰 여러 판정 모델에 공통으로 쓸 수 있는 `DecisionDocumentFilter`와 `DecisionDocumentReranker`를 사용합니다.<br>
+두 클래스의 `builder(decisionModel)`에 전달하는 객체가 실제 호출 대상을 결정합니다. [Spring Blog의 2.1.0 갱신](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/) · [Spring AI 모듈형 RAG 문서](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
 
 **Spring Boot가 주입할 객체를 준비하는 과정**<br>
 [build.gradle](../../../labs/10-08-modular-rag/build.gradle)의 `spring-ai-starter-model-systemone`이 System One 클라이언트와 판정 모델을 준비하는 자동 설정을 추가합니다.<br>
@@ -345,13 +348,19 @@ spring:
 ```
 
 1. `spring.ai.model.decision: systemone`이 System One 방식의 판정 모델 자동 설정을 선택합니다.
-2. 자동 설정은 TypeSafe 서버 주소와 API 키로 `SystemOneClient`를 만들고, 이 클라이언트와 모델 이름을 사용하는 `SystemOneDecisionModel`을 빈으로 등록합니다. 모델 이름을 따로 설정하지 않으면 `jev-latest`를 사용합니다.
-3. `SystemOneDecisionModel`이 `DecisionModel`을 구현하므로 Spring이 `Lesson08ModularRagService`의 생성자에 이 객체를 주입합니다. 서비스는 주입받은 객체를 필터와 재정렬기에 함께 전달합니다.
+2. 자동 설정은 TypeSafe 서버 주소와 API 키로 `SystemOneClient`를 만들고, 이 클라이언트와 모델 이름을 사용하는 `SystemOneDecisionModel`을 빈으로 등록합니다.<br>
+   모델 이름을 따로 설정하지 않으면 `jev-latest`를 사용합니다.
+3. `SystemOneDecisionModel`이 `DecisionModel`을 구현하므로 Spring이 `Lesson08ModularRagService`의 생성자에 이 객체를 주입합니다.<br>
+   서비스는 주입받은 객체를 필터와 재정렬기에 함께 전달합니다.
 
 **문서 선별과 재정렬에서 Jev를 호출하는 순서**<br>
-Advisor가 검색 결과를 모은 뒤 먼저 필터를 실행합니다. 필터는 **고객의 원래 질문과 후보 문서 한 건**을 판정 모델에 보내고, Jev가 반환한 확률에 기준을 적용해 문서를 남길지 결정합니다.<br>
-필터는 문서에 모델을 향한 지시가 있는지, 질문의 전제와 충돌하는지, 주제와 관련 있는지, 답할 근거가 있는지 확인합니다. 예를 들어 고객이 잘못 알고 있는 조건을 바로잡을 문서는 남길 수 있습니다.<br>
-선별이 끝나면 재정렬기가 **남은 문서만** Jev에 보냅니다. 아래 그림은 선별을 통과한 한 문서의 판정 경로를 보여 줍니다. 후보가 여러 개면 같은 단계의 문서별 요청은 병렬로 실행될 수 있습니다.
+Advisor가 검색 결과를 모은 뒤 먼저 필터를 실행합니다.<br>
+필터는 **고객의 원래 질문과 후보 문서 한 건**을 판정 모델에 보내고, Jev가 반환한 확률에 기준을 적용해 문서를 남길지 결정합니다.<br>
+필터는 문서에 모델을 향한 지시가 있는지, 질문의 전제와 충돌하는지, 주제와 관련 있는지, 답할 근거가 있는지 확인합니다.<br>
+예를 들어 고객이 잘못 알고 있는 조건을 바로잡을 문서는 남길 수 있습니다.<br>
+선별이 끝나면 재정렬기가 **남은 문서만** Jev에 보냅니다.<br>
+아래 그림은 선별을 통과한 한 문서의 판정 경로를 보여 줍니다.<br>
+후보가 여러 개면 같은 단계의 문서별 요청은 병렬로 실행될 수 있습니다.
 
 ```mermaid
 sequenceDiagram
@@ -375,7 +384,8 @@ sequenceDiagram
     R-->>A: 점수가 가장 높은 문서 한 건
 ```
 
-마지막으로 Advisor가 남은 정책 원문을 원래 질문에 붙입니다. 이 요청을 받은 OpenAI 채팅 모델이 고객 답변을 작성합니다.<br>
+마지막으로 Advisor가 남은 정책 원문을 원래 질문에 붙입니다.<br>
+이 요청을 받은 OpenAI 채팅 모델이 고객 답변을 작성합니다.<br>
 아래 로컬 테스트에서는 Jev 대역의 `/v1/systemone` 요청 기록을 읽어 선별 요청 3건과 재정렬 요청 2건을 확인합니다.
 
 **🔼 ============================= Jev 연결 설명 끝**
@@ -384,7 +394,7 @@ sequenceDiagram
 
 ## 테스트. 검색 후보 중 어떤 정책이 최종 요청에 들어갔는지 확인하기
 
-[Lesson08ModularRagLocalModelTest](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagLocalModelTest.java)는 `POST /api/rag/modular`에 질문을 보내고 응답을 확인합니다.<br>
+[로컬 모델 테스트(Lesson08ModularRagLocalModelTest)](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagLocalModelTest.java)는 `POST /api/rag/modular`에 질문을 보내고 응답을 확인합니다.<br>
 OpenAI와 Jev의 HTTP 응답은 고정하고, Advisor, 벡터 저장소, 문서 필터와 재정렬은 실제 코드가 실행합니다.
 
 ```bash
@@ -405,7 +415,7 @@ OpenAI와 Jev의 HTTP 응답은 고정하고, Advisor, 벡터 저장소, 문서 
 
 고객이 “제가 직접 주문한 미개봉 상품입니다. 받은 날부터 며칠 안에 반품을 신청할 수 있고, 주문 내역에서 어떤 메뉴를 눌러야 하나요?”라고 묻습니다.<br>
 질문이 검색 문장으로 바뀌는 순간부터 최종 답변을 받는 순간까지 콘솔에서 확인합니다.<br>
-[단계별 출력 서비스](../../../labs/10-08-modular-rag/src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagServiceForTrace.java)는 각 단계의 Spring AI 객체를 호출하고, 받은 결과를 출력한 뒤 다음 단계로 넘깁니다.<br>
+[단계별 출력 서비스(Lesson08ModularRagServiceForTrace)](../../../labs/10-08-modular-rag/src/main/java/com/example/ailearning/l10modular/lesson08_modular/Lesson08ModularRagServiceForTrace.java)는 각 단계의 Spring AI 객체를 호출하고, 받은 결과를 출력한 뒤 다음 단계로 넘깁니다.<br>
 로컬 테스트와 Live 테스트는 이 서비스를 주입받아 기본 실습과 같은 방식으로 `answer(질문)`을 호출합니다.
 
 단계별 출력 샘플은 **고객 질문 원문, 재작성한 질문, 확장한 표현 두 개**로 각각 검색합니다.
@@ -418,10 +428,12 @@ OpenAI와 Jev의 HTTP 응답은 고정하고, Advisor, 벡터 저장소, 문서 
 고객이 말한 ‘직접 주문한’ 같은 조건이 재작성에서 빠질 수 있습니다.<br>
 샘플은 고객이 입력한 문장으로도 검색해 그 결과를 후보에 포함합니다.
 
-**1. `answer()`에서 고객 질문 원문을 이번 요청에 보관합니다.**
+**1.<br>
+`answer()`에서 고객 질문 원문을 이번 요청에 보관합니다.**
 
 아래 발췌 코드의 `.user(question)`은 고객 메시지를 등록합니다.<br>
-`.param(ORIGINAL_CUSTOMER_QUESTION, question)`은 같은 문장을 Advisor가 읽을 수 있도록 이번 요청의 정보에 보관합니다. 이때 키는 클래스에 선언된 `"trace.originalCustomerQuestion"`입니다.
+`.param(ORIGINAL_CUSTOMER_QUESTION, question)`은 같은 문장을 Advisor가 읽을 수 있도록 이번 요청의 정보에 보관합니다.<br>
+이때 키는 클래스에 선언된 `"trace.originalCustomerQuestion"`입니다.
 
 ```java
 ChatResponse response = chatClient
@@ -434,7 +446,8 @@ ChatResponse response = chatClient
         .chatResponse();
 ```
 
-**2. 재작성한 질문을 받은 확장기가 고객 질문도 검색 목록에 넣습니다.**
+**2.<br>
+재작성한 질문을 받은 확장기가 고객 질문도 검색 목록에 넣습니다.**
 
 생성자는 `MultiQueryExpander`를 만든 뒤 `withExpansionOutput(queryExpander)`가 반환한 람다를 Advisor에 등록합니다.<br>
 아래는 생성자에서 재작성·확장·검색을 연결하는 부분만 발췌한 코드입니다.
@@ -455,7 +468,8 @@ ragAdvisor = RetrievalAugmentationAdvisor.builder()
 ```
 
 고객 질문이 들어오면 Advisor는 1단계에서 보관한 정보를 `Query.context()`에 담고, 질문을 재작성한 뒤 그 결과를 람다의 `rewrittenQuestion`으로 넘깁니다.<br>
-재작성할 때 `Query`의 문장만 바뀌므로, 람다에서 같은 키로 고객 질문을 꺼낼 수 있습니다. 다음은 `withExpansionOutput()` 전체 코드입니다.
+재작성할 때 `Query`의 문장만 바뀌므로, 람다에서 같은 키로 고객 질문을 꺼낼 수 있습니다.<br>
+다음은 `withExpansionOutput()` 전체 코드입니다.
 
 ```java
 private static QueryExpander withExpansionOutput(QueryExpander queryExpander) {
@@ -473,9 +487,13 @@ private static QueryExpander withExpansionOutput(QueryExpander queryExpander) {
 }
 ```
 
-1. `context().get(...)`으로 고객이 입력한 문장을 읽습니다. `mutate().text(...).build()`로 그 문장을 담은 새 `Query`를 만들어 먼저 추가합니다.
-2. `queryExpander.expand(rewrittenQuestion)`이 **재작성한 문장**과 **확장 표현 두 개**를 반환합니다. 재작성한 문장도 반환하는 설정이 `.includeOriginal(true)`입니다. 이 세 문장을 고객 질문 뒤에 붙입니다.
-3. 중복을 제거한 검색 문장을 콘솔에 한 줄씩 출력하고 `List.copyOf(searchQuestions)`로 Advisor에 반환합니다. Advisor는 이 목록의 문장마다 등록된 검색기를 호출합니다.
+1. `context().get(...)`으로 고객이 입력한 문장을 읽습니다.<br>
+   `mutate().text(...).build()`로 그 문장을 담은 새 `Query`를 만들어 먼저 추가합니다.
+2. `queryExpander.expand(rewrittenQuestion)`이 **재작성한 문장**과 **확장 표현 두 개**를 반환합니다.<br>
+   재작성한 문장도 반환하는 설정이 `.includeOriginal(true)`입니다.<br>
+   이 세 문장을 고객 질문 뒤에 붙입니다.
+3. 중복을 제거한 검색 문장을 콘솔에 한 줄씩 출력하고 `List.copyOf(searchQuestions)`로 Advisor에 반환합니다.<br>
+   Advisor는 이 목록의 문장마다 등록된 검색기를 호출합니다.
 
 **🔼 ============================= 고객 질문 원문 검색 설명 끝**
 
@@ -490,7 +508,8 @@ private static QueryExpander withExpansionOutput(QueryExpander queryExpander) {
 | [`return-sealed`](../../../labs/10-08-modular-rag/src/main/resources/policies/trace/return-sealed.md) | 반품 기한과 정확한 메뉴 이름인 ‘반품 접수’가 모두 있는 정책 |
 
 출력 실습은 유사도 점수로 후보를 미리 걸러 내지 않고 검색 문장마다 최대 세 건을 가져옵니다.<br>
-세 문서는 모두 미개봉 반품을 다루므로 벡터 검색에 함께 나타날 수 있습니다. Jev의 선별 단계에서는 질문에 답할 정보가 있는지를 보고, 재정렬 단계에서는 남은 문서 가운데 질문에 더 구체적으로 답하는 정책을 먼저 놓습니다.
+세 문서는 모두 미개봉 반품을 다루므로 벡터 검색에 함께 나타날 수 있습니다.<br>
+Jev의 선별 단계에서는 질문에 답할 정보가 있는지를 보고, 재정렬 단계에서는 남은 문서 가운데 질문에 더 구체적으로 답하는 정책을 먼저 놓습니다.
 
 ### 🔽 함수형 인터페이스로 벡터 검색 결과 출력하기
 
@@ -498,9 +517,11 @@ private static QueryExpander withExpansionOutput(QueryExpander queryExpander) {
 <summary><strong>👉 클릭하여 검색 결과를 출력하는 람다 코드 펼치기</strong></summary>
 
 Spring AI의 `DocumentRetriever`는 검색 문장 하나를 받아 문서 목록을 돌려주는 `retrieve(Query)`를 구현하면 됩니다.<br>
-이처럼 구현할 동작이 하나인 인터페이스는 **함수형 인터페이스**라고 부릅니다. 샘플의 `question -> { ... }` 람다가 바로 그 `retrieve()`의 동작입니다.
+이처럼 구현할 동작이 하나인 인터페이스는 **함수형 인터페이스**라고 부릅니다.<br>
+샘플의 `question -> { ... }` 람다가 바로 그 `retrieve()`의 동작입니다.
 
-생성자는 실제 벡터 검색기인 `policyRetriever`를 `withSearchOutput()`에 넘깁니다. 그리고 이 메서드가 반환한 람다를 Advisor에 등록합니다.
+생성자는 실제 벡터 검색기인 `policyRetriever`를 `withSearchOutput()`에 넘깁니다.<br>
+그리고 이 메서드가 반환한 람다를 Advisor에 등록합니다.
 
 ```java
 .documentRetriever(withSearchOutput(policyRetriever))
@@ -519,8 +540,10 @@ private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetrie
 ```
 
 1. `policyRetriever.retrieve(question)`이 실제 벡터 검색을 하고 문서 목록을 반환합니다.
-2. `printf()`가 검색 문장과 찾은 정책 ID를 한 줄에 보여 줍니다. `singleLine()`은 콘솔에 표시할 때만 줄바꿈을 공백으로 바꿉니다.
-3. `return foundPolicies`가 검색한 문서 목록을 Advisor에 돌려줍니다. Advisor는 목록을 합친 뒤 선별 단계로 넘깁니다.
+2. `printf()`가 검색 문장과 찾은 정책 ID를 한 줄에 보여 줍니다.<br>
+   `singleLine()`은 콘솔에 표시할 때만 줄바꿈을 공백으로 바꿉니다.
+3. `return foundPolicies`가 검색한 문서 목록을 Advisor에 돌려줍니다.<br>
+   Advisor는 목록을 합친 뒤 선별 단계로 넘깁니다.
 
 예를 들어 로컬 테스트의 검색 결과 한 줄은 다음과 같습니다.
 
@@ -534,8 +557,9 @@ private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetrie
 
 ### 로컬 테스트로 단계별 출력 확인하기
 
-[로컬 테스트](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceLocalModelTest.java)는 채팅·임베딩 응답과 문서 판정값을 고정합니다.<br>
-벡터 검색, 중복 제거, 선별, 재정렬은 실제 Spring AI 코드가 처리합니다. 저장소 루트에서 아래 명령을 실행하면 API 키 없이 결과를 볼 수 있습니다.
+[로컬 테스트(Lesson08ModularRagTraceLocalModelTest)](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceLocalModelTest.java)는 채팅·임베딩 응답과 문서 판정값을 고정합니다.<br>
+벡터 검색, 중복 제거, 선별, 재정렬은 실제 Spring AI 코드가 처리합니다.<br>
+저장소 루트에서 아래 명령을 실행하면 API 키 없이 결과를 볼 수 있습니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-08-modular-rag:test --tests '*Lesson08ModularRagTraceLocalModelTest'
@@ -551,7 +575,7 @@ private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetrie
 
 ### 실제 OpenAI와 Jev로 같은 질문 확인하기
 
-[Live 테스트](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceOpenAiJevLiveTest.java)는 위와 같은 미개봉 반품 질문과 정책을 사용합니다.<br>
+[Live 테스트(Lesson08ModularRagTraceOpenAiJevLiveTest)](../../../labs/10-08-modular-rag/src/test/java/com/example/ailearning/l10modular/lesson08_trace/Lesson08ModularRagTraceOpenAiJevLiveTest.java)는 위와 같은 미개봉 반품 질문과 정책을 사용합니다.<br>
 [실습 README](../../../labs/10-08-modular-rag/README.md#직접-실행)에 나온 루트 `.env` 설정이 필요하며, 실행하면 OpenAI와 Jev API 사용량이 발생합니다.
 
 ```bash
@@ -568,7 +592,8 @@ private static DocumentRetriever withSearchOutput(DocumentRetriever policyRetrie
 >
 > `SimpleLoggerAdvisor`는 자신이 연결된 `ChatClient`의 요청과 응답을 로그에 남깁니다.<br>
 > 예를 들어 기본 `order`가 `0`인 RAG Advisor 뒤에 로거를 `order(1)`로 배치하면 정책 본문이 붙은 최종 모델 요청과 응답을 볼 수 있습니다.<br>
-> 도구 호출 반복 안의 로거는 각 모델 요청과 응답을 보여 줍니다. 문서 검색·병합·선별·재정렬은 RAG Advisor의 `before()` 안에서 실행되므로, 위 실습처럼 각 단계의 반환값을 출력하면 중간 목록도 확인할 수 있습니다. [SimpleLoggerAdvisor 소스](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/SimpleLoggerAdvisor.java) · [RAG Advisor 소스](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java)
+> 도구 호출 반복 안의 로거는 각 모델 요청과 응답을 보여 줍니다.<br>
+> 문서 검색·병합·선별·재정렬은 RAG Advisor의 `before()` 안에서 실행되므로, 위 실습처럼 각 단계의 반환값을 출력하면 중간 목록도 확인할 수 있습니다. [요청·응답 로깅 Advisor 소스(SimpleLoggerAdvisor)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/client/advisor/SimpleLoggerAdvisor.java) · [RAG Advisor 소스(RetrievalAugmentationAdvisor)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/advisor/RetrievalAugmentationAdvisor.java)
 
 ## 직접 실행. 미개봉 반품 기간 묻기
 
@@ -587,7 +612,8 @@ curl -sS http://127.0.0.1:8128/api/rag/modular \
   --data-raw '며칠 전에 받은 상품인데 상자를 안 열었어요. 반품 신청은 언제까지 할 수 있나요?'
 ```
 
-응답의 `answer`가 수령 후 14일이라고 안내하는지, `policyContext`가 어떤 정책을 가리키는지 확인합니다. 실제 모델에 따라 문서 선택과 답변 표현은 달라질 수 있습니다.
+응답의 `answer`가 수령 후 14일이라고 안내하는지, `policyContext`가 어떤 정책을 가리키는지 확인합니다.<br>
+실제 모델에 따라 문서 선택과 답변 표현은 달라질 수 있습니다.
 
 ## 참고 자료
 
@@ -602,4 +628,4 @@ curl -sS http://127.0.0.1:8128/api/rag/modular \
 >
 > [Spring Blog 원문](https://spring.io/blog/2026/10/02/spring-ai-modular-rag-typesafe-jev/)
 
-[이전: VectorStore 정책 갱신](07-policy-reload.md) · [10단원 목차](../10-rag.md) · [다음 선택 실습: 키워드로 후보 좁히기](09-keyword-metadata.md)
+[이전: VectorStore 정책 갱신](07-policy-reload.md) · [10단원 목차](../10-rag.md) · [다음 선택 실습: Qdrant에서 정책 유형으로 검색 범위 좁히기](09-keyword-metadata.md)

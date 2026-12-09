@@ -23,7 +23,7 @@
 
 ## 먼저 누락 확인 규칙만 실행하기
 
-[Lesson09RequiredResults](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09RequiredResults.java)는 필요한 결과 두 종류를 담는 record입니다.<br>
+[상담에 필요한 결과 자료형(Lesson09RequiredResults)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09RequiredResults.java)는 필요한 결과 두 종류를 담는 record입니다.<br>
 두 값이 모두 false인 요청은 이번 실습 범위 밖으로 거부합니다.
 
 ```java
@@ -33,10 +33,10 @@ System.out.println(result.status());
 System.out.println(result.missingResults());
 ```
 
-위는 [객체 단위 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09ResultCompletenessCheckerUnitTest.java)에서 `counselResult`를 준비한 후 실행하는 발췌입니다.<br>
+위는 [객체 단위 테스트(Lesson09ResultCompletenessCheckerUnitTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09ResultCompletenessCheckerUnitTest.java)에서 `counselResult`를 준비한 후 실행하는 발췌입니다.<br>
 상품만 있는 `VERIFIED` 결과라면 출력은 `MISSING_RESULTS`, `[정책 안내]`입니다.
 
-[Lesson09ResultCompletenessChecker](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09ResultCompletenessChecker.java)는 모델 없이 Java로 검사합니다.
+[상담 완료 여부 검사 코드(Lesson09ResultCompletenessChecker)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09ResultCompletenessChecker.java)는 모델 없이 Java로 검사합니다.
 
 | 추가 판정 | 의미 |
 |---|---|
@@ -49,7 +49,7 @@ System.out.println(result.missingResults());
 
 ## 다음으로 모델의 요구 추출과 연결하기
 
-[Lesson09CompleteCounselService](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09CompleteCounselService.java)는 위 검사기를 기존 상담에 연결합니다.
+[상담 결과를 확인하는 서비스(Lesson09CompleteCounselService)](../../../labs/13-00-shopping-agent/src/main/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09CompleteCounselService.java)는 위 검사기를 기존 상담에 연결합니다.
 
 ```mermaid
 sequenceDiagram
@@ -92,7 +92,7 @@ sequenceDiagram
 ```
 
 단위 테스트는 상품만 요청한 경우, 복합 요청의 정책 누락, 두 결과의 존재, 기본 상담 보류와 처리 범위 밖 요청을 확인합니다.<br>
-[로컬 모델 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09CompleteCounselLocalModelTest.java)는 요구 추출을 고정 응답으로 실행하고, 기존 Workflow는 Mockito 대역으로 정책이 빠진 결과를 반환하게 합니다.<br>
+[로컬 모델 테스트(Lesson09CompleteCounselLocalModelTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09CompleteCounselLocalModelTest.java)는 요구 추출을 고정 응답으로 실행하고, 기존 Workflow는 Mockito 대역으로 정책이 빠진 결과를 반환하게 합니다.<br>
 기존 도구 흐름은 13-4 테스트가 검증하며, 이 테스트가 실제 도구 실행까지 재검증하는 것은 아닙니다.
 
 두 테스트에서 고객은 상품 추천과 반품 기간을 함께 묻고, 상담 결과에는 상품 추천만 담깁니다.<br>
@@ -105,7 +105,7 @@ sequenceDiagram
 > Java 검사기는 모델이 추출한 요구를 기준으로 결과를 확인합니다.<br>
 > 모델이 반품 안내 요구를 빠뜨린 사례에서는 검사기 기준으로 상품 추천이 있어도, 고객 질문 기준으로는 여전히 반품 안내가 빠져 있습니다.
 
-[실제 모델 테스트](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09CompleteCounselOpenAiLiveTest.java)는 대역 없이 요구 추출과 기존 도구 상담을 함께 실행합니다.
+[실제 모델 테스트(Lesson09CompleteCounselOpenAiLiveTest)](../../../labs/13-00-shopping-agent/src/test/java/com/example/ailearning/l13shopping/lesson09_completeness/Lesson09CompleteCounselOpenAiLiveTest.java)는 대역 없이 요구 추출과 기존 도구 상담을 함께 실행합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:13-00-shopping-agent:test --tests '*Lesson09CompleteCounselOpenAiLiveTest'

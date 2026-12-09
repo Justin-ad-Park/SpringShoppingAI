@@ -7,7 +7,7 @@
 “1만 5천 원 이하 음료를 하나씩 모두 사면 배송비까지 얼마인가요?”라는 질문에서 모델은 음료와 가격 상한을 읽습니다.<br>
 찾은 상품 전체의 가격을 계산하려면 Java가 검색을 먼저 실행하고, 검색에서 얻은 ID를 계산 도구에 넘겨야 합니다.
 
-04단원의 구조화 응답을 사용하는 [Lesson03SearchConditionExtractor](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03SearchConditionExtractor.java)가 질문을 `SearchConditions`로 바꿉니다.
+04단원의 구조화 응답을 사용하는 [검색 조건 추출 코드(Lesson03SearchConditionExtractor)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03SearchConditionExtractor.java)가 질문을 `SearchConditions`로 바꿉니다.
 
 | 필드 | 의미 |
 |---|---|
@@ -66,7 +66,7 @@ sequenceDiagram
 | 마지막 `null` | 추가 검색 조건을 강제로 덮어쓰지 않음. 조건 고정이 필요한 Hybrid 방식은 11-5에서 학습 |
 
 
-[전체 소스: Lesson03McpWorkflowService.java](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03McpWorkflowService.java)
+[MCP 워크플로우 서비스 전체 소스(Lesson03McpWorkflowService)](../../../labs/11-00-mcp-workflow-agent/src/main/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03McpWorkflowService.java)
 
 <details>
 <summary>서비스 전체 코드</summary>

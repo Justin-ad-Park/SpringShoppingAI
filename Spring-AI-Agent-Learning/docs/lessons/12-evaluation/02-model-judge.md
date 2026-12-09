@@ -51,7 +51,7 @@ Controller는 평가를 위임하고, Service가 `EvaluationRequest`를 만들�
 
 ## Service를 한 메서드씩 읽기
 
-[Lesson02AnswerEvaluator.java](../../../labs/12-02-model-evaluation/src/main/java/com/example/ailearning/l12judge/lesson02_modeljudge/Lesson02AnswerEvaluator.java) 전체입니다.
+[답변 평가기(Lesson02AnswerEvaluator)](../../../labs/12-02-model-evaluation/src/main/java/com/example/ailearning/l12judge/lesson02_modeljudge/Lesson02AnswerEvaluator.java) 전체입니다.
 
 ```java
 package com.example.ailearning.l12judge.lesson02_modeljudge;
@@ -107,7 +107,7 @@ question 필드도 유효한 문자열로 전달합니다.<br>
 
 ## 테스트: 평가 모델에 보내는 입력과 판정 변환 확인하기
 
-[Lesson02EvaluationApiLocalModelTest](../../../labs/12-02-model-evaluation/src/test/java/com/example/ailearning/l12judge/lesson02_modeljudge/Lesson02EvaluationApiLocalModelTest.java)는 평가 모델 대신 준비된 응답을 돌려주는 로컬 서버를 사용합니다. API 키는 필요 없습니다.
+[로컬 모델 테스트(Lesson02EvaluationApiLocalModelTest)](../../../labs/12-02-model-evaluation/src/test/java/com/example/ailearning/l12judge/lesson02_modeljudge/Lesson02EvaluationApiLocalModelTest.java)는 평가 모델 대신 준비된 응답을 돌려주는 로컬 서버를 사용합니다. API 키는 필요 없습니다.
 
 | 테스트 메서드 | 검증문에서 볼 값 |
 |---|---|

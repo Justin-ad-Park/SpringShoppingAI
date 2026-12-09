@@ -12,9 +12,11 @@
 
 ![같은 return-policies.md를 두 방식으로 나눈 그림. 토큰 수 기준에서는 크기에 맞춰 경계를 잡습니다. 정책 제목 기준에서는 개봉 반품 제한과 불량·오배송 예외가 return-opened 청크에 함께 들어갑니다.](img/rag-chunking-comparison.jpg)
 
-위쪽 줄은 토큰 수에 따라 경계를 잡는 원리를 보여 줍니다. 실제 120토큰 설정에서는 `## return-opened` 제목이 두 번째 청크 끝에, 개봉 반품 정책의 본문은 세 번째와 네 번째 청크에 들어갔습니다. [10-03-01 테스트](03-01-standard-indexing-extension.md#테스트-같은-정책-파일을-두-청크-크기로-나눠-비교하기)
+위쪽 줄은 토큰 수에 따라 경계를 잡는 원리를 보여 줍니다.<br>
+실제 120토큰 설정에서는 `## return-opened` 제목이 두 번째 청크 끝에, 개봉 반품 정책의 본문은 세 번째와 네 번째 청크에 들어갔습니다. [10-03-01 테스트](03-01-standard-indexing-extension.md#테스트-같은-정책-파일을-두-청크-크기로-나눠-비교하기)
 
-아래쪽 줄은 정책 제목으로 나눈 결과입니다. 개봉 후 단순 변심 제한부터 불량·오배송 예외까지 하나의 `return-opened` 문서에 담깁니다.
+아래쪽 줄은 정책 제목으로 나눈 결과입니다.<br>
+개봉 후 단순 변심 제한부터 불량·오배송 예외까지 하나의 `return-opened` 문서에 담깁니다.
 
 | 10-03-01에서 맡긴 작업 | 10-03-02의 코드 |
 |---|---|
@@ -90,7 +92,7 @@ flowchart LR
 
 ## 문서를 읽고 Document 목록 만들기
 
-다음은 [Lesson0302PolicyLoader.java](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoader.java)의 전체 코드입니다.<br>
+다음은 [정책 항목 로더(Lesson0302PolicyLoader)](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoader.java)의 전체 코드입니다.<br>
 먼저 `loadDocuments()`에서 파일 찾기 → 파일별 정책 읽기 → 결과 합치기 순서를 읽습니다.<br>
 세부 규칙은 아래 메서드에서 각각 확인합니다.
 
@@ -213,15 +215,17 @@ public final class Lesson0302PolicyLoader {
 > `findPolicyFiles()`는 클래스패스에서 발견한 파일을 일정한 순서로 읽기 위해 `getDescription()`이 반환한 설명 문자열을 기준으로 정렬합니다.<br>
 >
 > Resource::getDescription은
-> - 일반 폴더의 `FileSystemResource`는 절대 경로를 담아 `file [/…/build/resources/main/policies/delivery-policies.md]`처럼 반환합니다. [FileSystemResource.getDescription()](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/io/FileSystemResource.html#getDescription())
-> - JAR 내부의 `UrlResource`는 JAR 위치와 그 안의 파일 경로를 담아 `URL [jar:file:/…/policy-fixture.jar!/policies/delivery-policies.md]`처럼 반환합니다. [UrlResource.getDescription()](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/io/UrlResource.html#getDescription())
+> - 일반 폴더의 `FileSystemResource`는 절대 경로를 담아 `file [/…/build/resources/main/policies/delivery-policies.md]`처럼 반환합니다.<br>
+>   [FileSystemResource.getDescription()](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/io/FileSystemResource.html#getDescription())
+> - JAR 내부의 `UrlResource`는 JAR 위치와 그 안의 파일 경로를 담아 `URL [jar:file:/…/policy-fixture.jar!/policies/delivery-policies.md]`처럼 반환합니다.<br>
+>   [UrlResource.getDescription()](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/io/UrlResource.html#getDescription())
 >
 > IntelliJ에서 `getResources(...)` 다음 줄에 중단점을 두고 `policyFiles[0].getDescription()`을 평가하면 현재 실행에서 정렬에 쓰이는 값을 볼 수 있습니다.
 
 
 ## 만든 문서를 벡터 저장소에 적재하기
 
-다음은 [Lesson0302PolicySearch](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java)의 생성자 발췌입니다.<br>
+다음은 [정책 검색 코드(Lesson0302PolicySearch)](../../../labs/10-03-custom-rag/src/main/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicySearch.java)의 생성자 발췌입니다.<br>
 서버 시작 시 Spring이 이 객체를 만들면서 정책 문서를 적재합니다.
 
 ```java
@@ -245,14 +249,14 @@ public Lesson0302PolicySearch(EmbeddingModel embeddingModel) throws IOException 
 
 [실습 모듈 README](../../../labs/10-03-custom-rag/README.md)의 10-03-02 행에서 `lesson0302_customchunking`의 구현과 테스트를 함께 찾을 수 있습니다.
 
-[Lesson0302PolicyLoaderUnitTest](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java)는 모델 없이 실제 정책 파일을 읽습니다.<br>
+[단위 테스트(Lesson0302PolicyLoaderUnitTest)](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyLoaderUnitTest.java)는 모델 없이 실제 정책 파일을 읽습니다.<br>
 콘솔에서 두 파일의 여섯 항목 원문과 출처를 확인하고, 개봉 반품의 제한과 예외가 같은 조각에 남는지 검사합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-03-custom-rag:test --tests '*Lesson0302*UnitTest'
 ```
 
-[JAR 호환성 테스트](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyJarLoadingUnitTest.java)는 보조 검증용입니다.<br>
+[JAR 호환성 테스트(Lesson0302PolicyJarLoadingUnitTest)](../../../labs/10-03-custom-rag/src/test/java/com/example/ailearning/l10rag/lesson0302_customchunking/Lesson0302PolicyJarLoadingUnitTest.java)는 보조 검증용입니다.<br>
 JAR 안의 하위 폴더를 포함해 `.md`만 읽고, 파일 이름이 같아도 원본 경로를 구분하는지 확인합니다.
 
 ## 확인 질문

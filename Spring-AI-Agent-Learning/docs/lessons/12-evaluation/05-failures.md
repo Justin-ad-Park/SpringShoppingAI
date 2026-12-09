@@ -24,7 +24,7 @@
 
 ## 테스트: 실패 상태와 요청 횟수 확인하기
 
-[Lesson01EvaluationLocalModelTest](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationLocalModelTest.java)는 모델 응답과 오류를 고정합니다.<br>
+[로컬 모델 테스트(Lesson01EvaluationLocalModelTest)](../../../labs/12-00-evaluation/src/test/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationLocalModelTest.java)는 모델 응답과 오류를 고정합니다.<br>
 저장소 루트에서 실행한 뒤 아래 메서드의 검증문을 읽습니다.
 
 ```bash
@@ -49,7 +49,7 @@ usage의 10/5 토큰 등은 **테스트 API가 제공하는 고정 값**입니�
 
 ## 실패는 어디서 확인할까?
 
-[`RagService.answer()`](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)의 `try`는 질문 임베딩·검색부터 답변 변환·검증까지 감쌉니다.<br>
+[질문 처리 메서드 `answer()`(RagService)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)의 `try`는 질문 임베딩·검색부터 답변 변환·검증까지 감쌉니다.<br>
 검색이 정상적으로 끝났는데 결과가 비면 `NO_CONTEXT`로 반환합니다.<br>
 처리 중 예외가 발생하면 `catch`에서 `FAILED`와 `failureKind`를 만들고, 평가 실행기에 넘겨 다음 사례를 계속 처리합니다.
 
@@ -118,15 +118,15 @@ SDK 재시도는 0회, 요청 타임아웃은 교육 샘플의 기본값인 5초
 ## 앞에서 배운 기능을 RAG 평가에 결합하기
 
 12-1은 준비된 답변의 규칙 검사, 12-3은 검색 없는 채팅 사용량 조회였습니다.<br>
-여기서는 [Lesson01EvaluationRunner](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationRunner.java)가 실제 RAG를 호출한 뒤 같은 Lesson01RuleBasedEvaluator로 결과를 비교합니다.<br>
-[RagService](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)는 `.responseEntity(...)`로 구조화 답변과 사용량을 함께 읽고 전체 검색·생성 시간과 실패 종류를 보관합니다.<br>
+여기서는 [평가 실행 코드(Lesson01EvaluationRunner)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/lesson01_cases/Lesson01EvaluationRunner.java)가 실제 RAG를 호출한 뒤 같은 Lesson01RuleBasedEvaluator로 결과를 비교합니다.<br>
+[RAG 서비스(RagService)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)는 `.responseEntity(...)`로 구조화 답변과 사용량을 함께 읽고 전체 검색·생성 시간과 실패 종류를 보관합니다.<br>
 이 통합 실행은 usage-only 프로필 없이 시작합니다.
 
 ## 구조화 답변과 원래 응답을 함께 받기
 
 12-3은 답변 텍스트와 사용량을 읽었습니다.<br>
 여기서는 답변 가능 여부·본문·출처 ID를 담은 `UnverifiedAnswer` 객체도 필요합니다.<br>
-[RagService.requestGroundedAnswer()](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)는 `.call().responseEntity(UnverifiedAnswer.class)`로 구조화 객체와 원래 모델 응답을 함께 받습니다.
+[근거 기반 답변 요청 메서드 `requestGroundedAnswer()`(RagService)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)는 `.call().responseEntity(UnverifiedAnswer.class)`로 구조화 객체와 원래 모델 응답을 함께 받습니다.
 
 | 메서드 | 결과 | 사용하는 이유 |
 |---|---|---|
@@ -137,11 +137,11 @@ SDK 재시도는 0회, 요청 타임아웃은 교육 샘플의 기본값인 5초
 
 이 Spring AI 응답 객체는 Spring MVC의 HTTP 상태·헤더·본문을 담는 `ResponseEntity`와 다른 타입입니다.
 
-`RequestMetrics`는 [이 실습의 RagService](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java) 안에 정의한 측정값 보관 클래스입니다.<br>
+`RequestMetrics`는 [이 실습의 RAG 서비스(RagService)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java) 안에 정의한 측정값 보관 클래스입니다.<br>
 사용자 요청마다 새로 만들며 채팅 요청 시도 수와 응답의 입력·출력 토큰을 모읍니다.<br>
 Spring AI가 제공하는 응답 타입과 구분해서 읽으세요.
 
-다음은 [RagService.requestGroundedAnswer()](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)의 응답 처리 발췌입니다.<br>
+다음은 [근거 기반 답변 요청 메서드 `requestGroundedAnswer()`(RagService)](../../../labs/12-00-evaluation/src/main/java/com/example/ailearning/l12evaluation/RagService.java)의 응답 처리 발췌입니다.<br>
 `answerResponse`는 해당 메서드에서 `chatClient.prompt()...call().responseEntity(UnverifiedAnswer.class)`로 받은 결과이며, `requestMetrics`는 현재 요청에서 새로 만든 계측 객체입니다.
 
 ```java

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: keyword-metadata-rag
+  main:
+    web-application-type: none
+  config:
+    import: "optional:file:.env[.properties]"
+  ai:
+    openai:
+      base-url: https://api.openai.com/v1
+      api-key: ${OPENAI_API_KEY}
+      timeout: 30s
+      chat:
+        max-retries: 0
+        options:
+          model: ${OPENAI_MODEL}
+      embedding:
+        max-retries: 0
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL}
+    vectorstore:
+      qdrant:
+        host: ${QDRANT_HOST:127.0.0.1}
+        port: ${QDRANT_GRPC_PORT:6334}
+        use-tls: false
+        # 학습용 전용 이름: 앱·Live 시작 시 이 컬렉션을 삭제·재생성하므로 상용 컬렉션을 지정하지 않는다.
+        collection-name: learning10_keyword_policies
+        initialize-schema: true

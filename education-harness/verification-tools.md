@@ -33,6 +33,13 @@ node education-harness/scripts/check-markdown-links.mjs Spring-AI-Agent-Learning
 참조형 링크·복잡한 HTML·플랫폼별 특수 앵커는 수동 확인이 필요합니다.<br>
 코드 블록 안의 예제 링크는 제외하고, 오류가 있으면 `파일:줄 번호:원인`을 출력하며 종료 코드 1을 반환합니다.
 
+교재의 Java 소스 링크를 변경했다면 `--java-labels` 옵션으로 링크 문구가 `역할(클래스명)` 형식이며 괄호 안의 이름이 대상 `.java` 파일명과 일치하는지 확인합니다.<br>
+이 옵션은 지정한 교재의 로컬 Java 링크에 적용합니다.
+
+```bash
+node education-harness/scripts/check-markdown-links.mjs --java-labels Spring-AI-Agent-Learning/docs/lessons/10-rag/09-keyword-metadata.md
+```
+
 ## Mermaid 문법 검사
 
 프로젝트 소스·Gradle에 의존성을 추가하지 않습니다.<br>
