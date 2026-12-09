@@ -77,7 +77,7 @@ var candidates = policyVectorStore.similaritySearch(SearchRequest.builder()
 |---|---|
 | `.query(question)` | “불량 상품을 돌려보내려는데 배송비는 누가 내나요?” 같은 검색 질문 설정 |
 | `.topK(settings.candidateCount())` | 벡터 유사도가 높은 순으로 최대 8건 요청 |
-| `.similarityThreshold(...ACCEPT_ALL)` | 고정 유사도 하한으로 정책을 미리 제외하지 않도록 설정 |
+| `.similarityThreshold(...ACCEPT_ALL)` | 이 샘플의 `SimpleVectorStore`에서 유사도 0.0 이상을 후보로 삼도록 설정 |
 | `similaritySearch(...)` | 질문을 **OpenAI로 임베딩**하고, 메모리 저장소에서 유사도를 비교해 `List<Document>` 반환 |
 
 `SearchRequest`를 만드는 동안에는 모델을 호출하지 않습니다. `similaritySearch(...)`가 질문 벡터를 만들 때 임베딩 API를 호출합니다. 문서 벡터는 [앱 시작 시](01-policy-documents.md#구현-3-앱-시작-시-임베딩하고-저장소-빈-준비하기) 이미 만들었으므로 질문마다 다시 임베딩하지 않습니다.
@@ -165,7 +165,36 @@ return new PolicyEvidence(question,
 
 이 두 목록을 반환하더라도 후보를 다시 검색하지 않습니다. `findEvidence(question)` 한 번 안에서 후보 검색과 재정렬을 마쳤기 때문에 호출자는 중간 단계를 따로 조합하지 않습니다.
 
-## 테스트 로그: Jev에 무엇을 보내고 받았는지 확인하기
+## 테스트. 검색 1위와 답변에 쓸 정책 비교하기
+
+[Lesson03PolicyEvidenceLocalModelTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다()`를 실행합니다. 선정된 문서가 답변 모델까지 전달됐는지 확인하는 통합 테스트입니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test \
+  --tests '*Lesson03PolicyEvidenceLocalModelTest.반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다'
+```
+
+`===== [ 반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다 ] ======` 아래에 Jev 요청·응답이 여러 건 나옵니다. 처음 읽을 때는 콘솔에서 `벡터 검색 후보 (14건):`와 `답변 모델에 전달한 근거 (1건):`를 각각 검색하세요. 아래에 각 목록의 첫 줄을 발췌했습니다.
+
+```text
+벡터 검색 후보 (14건):
+  return-deadline | 유사도=1.0 | 근거 점수=null | 반품 정책 > 미사용 상품 반품 신청 기한
+답변 모델에 전달한 근거 (1건):
+  return-defect-cost | 유사도=0.9938837488013375 | 근거 점수=0.98 | 반품 정책 > 불량 상품 반품 배송비
+```
+
+두 목록만 읽으면 탈락한 정책이 Jev에서 몇 점을 받았는지 안 보입니다. 첫 목록의 `근거 점수=null`은 벡터 검색 결과를 만들 때 이 점수가 아직 없었다는 뜻입니다. 실제로 이 실행의 Jev 요청·응답에서 각 정책의 점수를 찾아 검색 결과와 함께 놓으면 다음과 같습니다.
+
+| 정책 ID | 벡터 유사도 | Jev 응답의 판단 점수 | 기준 0.55 적용 결과 |
+|---|---:|---:|---|
+| `return-deadline` | 1.0 | 0.05 | 제외 |
+| `return-defect-cost` | 약 0.994 | 0.98 | 답변 모델에 전달 |
+
+로컬 OpenAI 서버는 질문과 기한 정책에 같은 벡터를 돌려주므로 기한 정책이 유사도 1.0으로 먼저 나옵니다. [테스트 설정](../../../../labs/10-10-policy-evidence/src/test/resources/application-test.yml)에서는 14건이 모두 후보에 들어옵니다. 재정렬 단계에서 **판단 점수 0.55 이상을 받은 정책이 배송비 정책 한 건뿐**이어서, 답변 모델에 최대 네 건을 보낼 수 있어도 이번에는 한 건만 보냅니다.
+
+로컬 테스트에서는 벡터와 판단 점수를 정해 둡니다. 실제 모델에서는 필요한 정책이 검색에서 이미 첫 번째로 나올 수 있습니다. 이 콘솔을 열어 두면 다음 수업에서 같은 실행의 채팅 모델 입력까지 읽을 수 있습니다.
+
+## 선택 보충. Jev에 무엇을 보내고 받았는지 확인하기
 
 앞의 `Query`와 `YesNoQuestion`은 Java 객체입니다. 실제 HTTP 요청에서는 Spring AI의 System One 연동이 이 자료를 다음 필드에 담아 Jev API로 보냅니다. **고객 질문과 문서를 평가하기 위한 판단 질문은 서로 다른 필드**입니다.
 
@@ -258,38 +287,6 @@ JSON 문자열의 `\n`을 해석해 표시한 정책 원문입니다. 별도의 
 
 </details>
 
-## 후속 질문의 생략된 대상 보완하기
-
-이전 대화가 “불량 상품을 반품하려고 해요”이고 현재 질문이 “그럼 배송비는?”이면 질문만 임베딩했을 때 불량 반품 조건이 빠집니다. 서비스는 이전 대화가 있을 때 `CompressionQueryTransformer`로 독립적인 검색 질문을 만듭니다. 검색과 재정렬·답변은 이 문맥을 보완한 질문을 공유합니다.
-
-이전 대화는 요청의 `previousTurns`로 전달하며 서버에 대화를 저장하지 않습니다. 첫 질문에는 이 변환 모델 호출을 생략합니다. 고객이 말하지 않은 불량·개봉 여부를 만들어 내지 않는지도 실제 출력에서 확인해야 합니다.
-
-이 분기는 [Lesson03PolicyRagService.answer(...)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)에 있습니다. 전체 처리 중 질문을 준비하는 부분의 발췌입니다.
-
-```java
-String searchQuestion = request.question();
-if (!request.previousTurns().isEmpty()) {
-    var conversationQuery = Query.builder()
-            .text(request.question())
-            .history(request.historyMessages())
-            .build();
-    searchQuestion = followUpQuestionTransformer.transform(conversationQuery).text();
-}
-```
-
-`historyMessages()`는 이전 질문을 `UserMessage`, 이전 답변을 `AssistantMessage`로 바꾸어 대화 순서대로 반환하는 **샘플 메서드**입니다. `.history(...)`로 전달한 대화와 `.text(...)`의 현재 질문을 `CompressionQueryTransformer.transform(...)`이 함께 읽습니다. 이 `transform(...)` 호출이 검색 질문을 구성하는 채팅 모델 요청입니다. 결과 `Query`에서 `.text()`를 읽으면 보완한 질문 문자열을 얻습니다.
-
-예를 들어 `그럼 배송비는요?`가 `불량 상품의 반품 배송비는 누가 부담하나요?`로 바뀌면, 이 문자열이 `findEvidence(...)`와 이후 답변 생성에 전달됩니다. 변환 결과는 모델이 작성하므로 고객이 말하지 않은 사실이 추가되지 않았는지 확인해야 합니다. [10-10-3의 요청 진입점](03-grounded-answer.md#구현-1-http-요청에서-전체-처리-순서로-들어가기)에서 이 코드가 전체 흐름에 연결되는 위치를 봅니다.
-
-## 테스트: 순위가 바뀌는 이유 확인하기
-
-[Lesson03PolicyEvidenceLocalModelTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다()`를 실행합니다.<br>
-테스트는 고정 벡터로 반품 기한 문서가 먼저 검색되게 하고, 고정 판단 점수로 배송비 문서가 선정되게 합니다. 선정된 본문이 답변 모델에 전달되는 것까지 확인하므로 이 테스트는 10-10-3의 `lesson03_answer` 패키지에 있습니다.
-
-Live 테스트는 실제 임베딩과 Jev를 사용합니다. 최초 검색부터 답변에 필요한 정책이 먼저 나올 수도 있으므로, **순위가 반드시 바뀐다고 검증하지 않습니다.** 필요한 정책의 포함 여부·선정 결과·최종 출처를 검사합니다.
-
-로컬 테스트는 `application-test.yml`에서 후보 수를 14로 바꾸고 고정 벡터와 고정 판단 점수를 사용합니다. 따라서 로컬 테스트의 판단 요청 14건과 기본 Live 설정의 최대 8건은 모순이 아닙니다. 로컬 테스트에서 `candidates.getFirst().id()`와 `selectedPolicies`의 ID·점수를 비교하고, 채팅 HTTP 요청에 선정한 정책 본문만 들어가는지도 확인합니다.
-
 공식 근거: [Spring AI DecisionModel](https://docs.spring.io/spring-ai/reference/api/decision.html), [재정렬·후속 질문 변환](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), [DecisionDocumentReranker API](https://docs.spring.io/spring-ai/docs/current/api/org/springframework/ai/rag/postretrieval/document/DecisionDocumentReranker.html).
 
-다음: [10-10-3. 근거 기반 답변과 테스트](03-grounded-answer.md) · [전체 흐름](../10-policy-evidence.md)
+다음: [10-10-3. 선정한 정책으로 답변 만들기](03-grounded-answer.md) · [전체 흐름](../10-policy-evidence.md)

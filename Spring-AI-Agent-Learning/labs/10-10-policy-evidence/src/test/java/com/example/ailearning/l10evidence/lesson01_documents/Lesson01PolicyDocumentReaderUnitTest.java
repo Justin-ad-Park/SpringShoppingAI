@@ -41,6 +41,9 @@ class Lesson01PolicyDocumentReaderUnitTest {
                 .findFirst().orElseThrow();
         assertThat(defectPolicy.getText()).contains("상품에 하자", "판매자가 전액 부담", "단순 변심");
         assertThat(defectPolicy.getMetadata().get("sourcePath")).isEqualTo("반품 정책 > 불량 상품 반품 배송비");
+        System.out.println("검색 문서 수: " + documents.size());
+        System.out.println("검색 문서 ID: " + defectPolicy.getId());
+        System.out.println("메타데이터의 sourcePath: " + defectPolicy.getMetadata().get("sourcePath"));
         System.out.println("검색 문서로 변환한 정책:\n" + defectPolicy.getText());
     }
 

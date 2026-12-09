@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.lesson03_answer;
+package com.example.ailearning.l10evidence;
 
 /** 샘플의 응답 규약. Spring AI가 정한 상태값이 아니다. */
 public enum AnswerStatus {

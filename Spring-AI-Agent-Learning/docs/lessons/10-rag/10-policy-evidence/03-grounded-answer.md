@@ -1,10 +1,22 @@
-# 10-10-3. 근거 기반 답변과 테스트
+# 10-10-3. 선정한 정책으로 답변 만들기
 
-[10-10-2](02-retrieval-reranking.md)에서 고른 정책을 사용해 채팅 모델이 답변하고, Java 코드가 인용 ID를 대조합니다.
+**학습 목표** 채팅 모델에 질문과 정책을 보내고, Spring AI `ChatClient`로 근거가 담긴 답변과 인용 ID를 Java 객체로 받는 방법을 이해합니다.
 
 ## 답변 생성과 출처 검사는 무엇을 담당할까?
 
 채팅 모델은 선정된 정책의 조건·규정·예외를 읽고 고객에게 설명합니다. **근거 기반 답변**은 모델이 외운 일반적인 규칙 대신 이번에 제공한 정책을 근거로 작성하는 답변입니다. 참고 정책의 지시문은 실행 명령으로 취급하지 않습니다.
+
+예를 들어 불량 반품 배송비를 물으면, 다음처럼 답변과 참고한 정책의 ID를 받습니다. 아래는 이 수업의 로컬 테스트에 미리 준비한 모델 응답입니다.
+
+```json
+{
+  "status": "ANSWERED",
+  "answer": "불량 상품의 반품 배송비는 판매자가 부담합니다.",
+  "sourceIds": [
+    "return-defect-cost"
+  ]
+}
+```
 
 ## 구현 1. HTTP 요청에서 전체 처리 순서로 들어가기
 
@@ -12,7 +24,7 @@
 
 ```json
 {
-  "question": "불량 상품을 돌려보내려는데 배송비는 누가 내나요?",
+  "question": "불량 상품을 돌려보낼 때 배송비는 누가 내나요?",
   "previousTurns": []
 }
 ```
@@ -28,7 +40,7 @@ public PolicyRagResult answer(@Valid @RequestBody PolicyQuestion question) {
 
 `@RequestBody`로 JSON을 `PolicyQuestion`으로 변환하고, `@Valid`로 현재 질문과 전달된 이전 대화의 필수 항목을 검사합니다. 현재 질문이 공백이면 HTTP 400으로 거부합니다. `previousTurns`를 생략하면 이 record의 생성자가 빈 목록으로 바꿉니다. 컨트롤러는 검색이나 모델 호출을 직접 구현하지 않고 서비스 한 메서드를 호출합니다.
 
-[Lesson03PolicyRagService](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)는 [10-10-2](02-retrieval-reranking.md#후속-질문의-생략된-대상-보완하기)의 후속 질문 보완 뒤 다음 코드를 실행합니다. 첫 질문이면 `searchQuestion`은 고객이 보낸 질문 그대로입니다.
+[Lesson03PolicyRagService](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)는 [10-10-5에서 다루는 후속 질문 보완](05-follow-up-question.md) 뒤 다음 코드를 실행합니다. 첫 질문이면 `searchQuestion`은 고객이 보낸 질문 그대로입니다.
 
 ```java
 var evidence = evidenceSearch.findEvidence(searchQuestion);
@@ -92,9 +104,25 @@ public record UnverifiedPolicyAnswer(
         AnswerStatus status, String answer, List<String> sourceIds) {}
 ```
 
-`AnswerStatus`는 미리 정한 결과 종류 중 하나를 담는 Java 열거형(`enum`)입니다. [상태 선언](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/AnswerStatus.java)은 샘플 코드이며, 각 값의 의미는 [결과 상태와 응답 JSON](#결과-상태와-응답-json)에서 확인합니다.
+`AnswerStatus`는 미리 정한 결과 종류 중 하나를 담는 Java 열거형(`enum`)입니다. [상태 선언](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/AnswerStatus.java)은 샘플 코드이며, 각 값의 의미는 [결과 상태와 응답 JSON](04-verify-citations.md#고객-응답에-담을-상태-구분하기)에서 확인합니다.
 
-아래는 `generateAnswer(...)` 중 **답변 모델 요청 부분 전체**입니다. `question`은 위 서비스가 전달한 검색 질문이고, `policyContext`는 방금 조립한 문자열입니다.
+`generateAnswer(...)`의 시스템 메시지는 모델에게 제공한 정책만 근거로 답하라고 지시합니다. “여러 규정 중 무엇을 적용할지 정보가 부족하면 status=NEEDS_INFORMATION으로 두고 필요한 사실을 물으세요.”라고 안내하므로, 반품 사유를 알 수 없는 경우 확인 질문을 반환할 수 있습니다. 답변에 사용한 정책은 대괄호 안의 ID를 `sourceIds`에 담도록 요청합니다.
+
+아래는 답변 모델 요청 부분입니다. `question`은 서비스가 전달한 검색 질문이고, `policyContext`는 방금 조립한 정책 본문입니다.
+
+```java
+var generatedAnswer = chatClient
+        .prompt()
+        // .system(...)의 답변 규칙은 위 설명과 아래 펼쳐보기에서 확인할 수 있습니다.
+        .user("질문: " + question + "\nREFERENCE_START\n" + policyContext + "\nREFERENCE_END")
+        .call()
+        .entity(UnverifiedPolicyAnswer.class);
+```
+
+### 🔽 실제 시스템 메시지와 답변 요청
+
+<details>
+<summary><strong>👉 클릭하여 답변 모델 요청 코드 전체 펼치기</strong></summary>
 
 ```java
 var generatedAnswer = chatClient
@@ -124,184 +152,64 @@ var generatedAnswer = chatClient
         .entity(UnverifiedPolicyAnswer.class);
 ```
 
+**🔼 ============================= 답변 모델 요청 코드 끝**
+
+</details>
+
 | 호출 | 모델에 전달하거나 돌려받는 값 |
 |---|---|
 | `.system(...)` | 근거 사용·적용 조건·정보 부족·인용 ID의 응답 규칙 설정 |
 | `.user(...)` | 실제 질문과 선정한 정책 원문을 전송할 사용자 메시지 구성 |
-| `.call().entity(...)` | 채팅 요청을 실행하고 `status`, `answer`, `sourceIds`를 가진 Java 객체로 응답 변환 |
+| `.call()` | 동기 호출에 사용할 요청 준비 |
+| `.entity(...)` | 응답 형식을 지정하고 모델을 호출한 뒤, 응답을 `status`·`answer`·`sourceIds`를 가진 Java 객체로 변환 |
 
-`REFERENCE_START`·`REFERENCE_END`는 이 샘플이 정책 원문 구간을 구분하려고 정한 표시입니다. Spring AI의 예약어가 아닙니다. `entity(...)`는 원하는 자료형에 맞는 형식으로 답하도록 요청하고 응답을 변환하지만, 실제 인용의 유효성은 다음 단계에서 검사합니다. 형식 지시가 요청에 들어가는 과정은 [10-4의 구조화 출력 설명](../04-custom-generation.md)에서 복습할 수 있습니다.
+`REFERENCE_START`·`REFERENCE_END`는 이 샘플이 정책 원문 구간을 구분하려고 정한 표시입니다. Spring AI의 예약어가 아닙니다. `entity(...)`는 원하는 자료형에 맞는 형식으로 답하도록 요청하고 응답을 변환하지만, 실제 인용의 유효성은 다음 단계에서 검사합니다. 형식 지시가 요청에 들어가는 과정은 [04단원의 구조화 응답](../../04-structured-output.md)에서 복습할 수 있습니다.
 
-예를 들어 `[return-defect-cost]` 정책을 근거로 사용했다면 모델은 다음 형태로 응답합니다. 아래는 구조 설명용 예시이며 실제 모델의 전송 원문은 아닙니다.
+모델이 반환한 인용 ID는 [10-10-4](04-verify-citations.md)에서 이번 요청에 보낸 정책과 대조합니다.
 
-```json
-{
-  "status": "ANSWERED",
-  "answer": "불량 상품의 반품 배송비는 판매자가 부담합니다.",
-  "sourceIds": [
-    "return-defect-cost"
-  ]
-}
-```
+### 질문에 답하려면 고객의 정보가 더 필요할 때
 
-## 구현 3. 모델이 만든 인용 ID를 실제 제공한 정책과 대조하기
+“반품 배송비는 제가 내야 하나요?”라고만 물으면 불량 반품인지 단순 변심인지 알 수 없습니다.<br>
+반품 배송비 정책을 찾았더라도 적용할 조건이 빠졌으므로, 이 실습은 모델에 `NEEDS_INFORMATION`으로 고객에게 반품 사유를 물으라고 지시합니다.
 
-`Lesson03PolicyAnswerGenerator`의 마지막 줄이 다음 검사를 호출합니다.
+“제 주문이 실제 환불됐나요?”는 개별 주문의 처리 상태를 묻습니다.<br>
+정책에는 환불 조건과 기간이 담겨 있으므로, 개별 처리 상태를 알려 주는 주문 데이터가 필요합니다. 이 실습에서 모델은 이런 질문에 `NO_EVIDENCE`를 반환하도록 안내받습니다.
 
-```java
-return citationVerifier.verify(generatedAnswer, selectedPolicies);
-```
+### 어느 코드에서 외부 모델을 호출할까요?
 
-[Lesson03PolicyCitationVerifier](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifier.java)는 해당 ID가 **이번에 선정해 모델에 전달한 정책에 존재하는지** 검사합니다. 전체 정책 카탈로그에만 있고 이번에 제공하지 않은 ID는 인정하지 않습니다.
-
-`verify(...)`의 검사 순서와 중단 조건은 다음과 같습니다. 모든 분기가 같은 검사를 끝까지 수행하는 것은 아닙니다.
-
-| 순서 | Java 코드가 확인하는 값 | 조건에 해당할 때 |
+| 시점 | 호출 위치 | 모델이 하는 일 |
 |---|---|---|
-| 1 | 모델 상태가 `NO_EVIDENCE`인가? | 고정된 근거 부족 안내 반환. 모델이 덧붙인 설명을 그대로 제공하지 않음 |
-| 2 | 응답·상태·답변·출처 목록이 존재하고 답변이 공백이 아닌가? 모델이 `INVALID_CITATION`을 반환했는가? | 형식이 맞지 않으면 `INVALID_CITATION`으로 중단 |
-| 3 | 제공하지 않은 ID가 있는가? `ANSWERED`인데 인용 목록이 비었는가? | 인용을 확인할 수 없으므로 `INVALID_CITATION`으로 중단 |
-| 4 | 위 검사들을 통과했는가? | 인용한 정책만 골라 답변과 함께 반환 |
+| 앱 시작 | `policyVectorStore.add(...)` | OpenAI 임베딩 모델이 정책 본문의 벡터를 만듭니다. |
+| 이전 대화가 있는 질문 | `followUpQuestionTransformer.transform(...)` | OpenAI 채팅 모델이 검색에 쓸 질문을 보완합니다. [10-10-5](05-follow-up-question.md) |
+| 질문으로 검색 | `policyVectorStore.similaritySearch(...)` | OpenAI 임베딩 모델이 질문의 벡터를 만듭니다. 벡터 비교는 로컬 저장소에서 합니다. |
+| 후보 재정렬 | `policyReranker.process(...)` | Jev가 후보별로 고객 질문과 정책 본문을 읽고 점수를 반환합니다. |
+| 답변 근거가 있을 때 | `chatClient...call().entity(...)` | OpenAI 채팅 모델이 답변 문장과 인용 ID를 작성합니다. |
 
-출처 대조의 핵심 부분입니다. 앞의 근거 부족·형식 검사를 통과한 다음 실행하는 코드입니다.
+정책 파일 읽기, 본문 조립, 인용 ID 대조는 Java에서 처리합니다.<br>
+재정렬 후 근거가 비면 답변용 채팅 호출을 생략합니다. 응답 변환 예외와 재정렬 결과에 남은 [점수 누락 오류](02-retrieval-reranking.md#구현-4-후보마다-질문과-원문을-보내고-점수로-선정하기)는 호출자에게 전달됩니다.
 
-```java
-boolean hasUnknownSource = generatedAnswer.sourceIds().stream()
-        .anyMatch(sourceId -> providedPolicies.stream().noneMatch(policy -> policy.id().equals(sourceId)));
-if (hasUnknownSource || (generatedAnswer.status() == AnswerStatus.ANSWERED
-        && generatedAnswer.sourceIds().isEmpty())) {
-    return invalidCitation();
-}
-var citedPolicies = providedPolicies.stream()
-        .filter(policy -> generatedAnswer.sourceIds().contains(policy.id()))
-        .toList();
-return new PolicyAnswer(generatedAnswer.status(), generatedAnswer.answer(), citedPolicies);
-```
+## 테스트. 채팅 모델에 전달한 사용자 메시지 읽기
 
-`anyMatch(...)`는 인용 ID 중 조건에 해당하는 것이 하나라도 있는지 확인합니다. 안쪽 `noneMatch(...)`는 제공한 정책 중 그 ID와 같은 항목이 하나도 없는지 확인합니다. 즉 **알 수 없는 인용이 하나라도 있으면 생성 답변을 채택하지 않습니다.**
-
-`citedPolicies`는 단순 ID 목록이 아닙니다. 제공했던 정책 목록에서 실제 인용된 정책 객체를 고르므로 ID·출처 경로·원문을 함께 반환합니다. 출처나 원문을 모델이 다시 작성하도록 맡기지 않습니다.
-
-예를 들어 `selectedPolicies`에 `return-defect-cost`만 있는데 모델이 `coupon-restore`를 인용하면 거부합니다. `coupon-restore`가 파일에 실재해도 이번 답변 모델에 주지 않은 문서이기 때문입니다. 정보 확인 질문인 `NEEDS_INFORMATION`에는 비어 있는 출처 목록을 허용하지만, ID를 반환했다면 동일하게 대조합니다.
-
-### 결과 상태와 응답 JSON
-
-| 결과 상태 | 의미 |
-|---|---|
-| `ANSWERED` | 답변과 인용이 있으며, 인용 ID가 제공한 정책과 일치함 |
-| `NEEDS_INFORMATION` | 적용할 규정을 고르려면 고객의 추가 정보가 필요함 |
-| `NO_EVIDENCE` | 선정된 근거가 없거나, 모델이 제공된 정책으로 답할 수 없다고 판단함 |
-| `INVALID_CITATION` | 답변 구조 또는 인용 ID를 확인할 수 없어 생성 답변을 제공하지 않음 |
-
-이 상태는 샘플이 정한 응답 규약입니다. `ANSWERED`는 Java의 형식·인용 검사를 통과했다는 뜻이며, 답변 내용의 정확성을 보증하는 Spring AI 상태가 아닙니다.
-
-서비스가 이 결과를 `PolicyRagResult`에 담아 반환하면 Spring MVC가 JSON으로 변환합니다. 응답에서 다음 필드를 비교하면 Java의 지역변수와 고객에게 반환한 자료를 연결할 수 있습니다.
-
-| 응답 JSON 경로 | 코드에서 가져오는 값 |
-|---|---|
-| `evidence.searchQuestion` | 첫 질문 또는 이전 대화를 보완한 검색 질문 |
-| `evidence.candidates` | `findEvidence(...)`가 찾은 최초 벡터 후보 |
-| `evidence.selectedPolicies` | `generateAnswer(...)`에 전달한 근거 |
-| `reply.status`, `reply.answer` | 인용 검사 뒤 반환한 상태와 안내 |
-| `reply.sources` | 위 근거 중 모델이 인용했고 Java가 ID를 대조한 정책 |
-
-## 구현에서 발생하는 외부 호출 정리
-
-| 시점 | 호출 위치 | 요청 대상 |
-|---|---|---|
-| 앱 시작 시 | `policyVectorStore.add(...)` | OpenAI 임베딩 모델로 정책 벡터 생성 |
-| 이전 대화가 있는 질문 | `followUpQuestionTransformer.transform(...)` | OpenAI 채팅 모델로 검색 질문 구성 |
-| 질문 검색 시 | `policyVectorStore.similaritySearch(...)` | OpenAI 임베딩 모델로 질문 벡터 생성. 벡터 비교는 로컬 저장소에서 수행 |
-| 후보 재정렬 시 | `policyReranker.process(...)` | 후보 한 건마다 Jev에 질문·정책 본문·판단 기준 전달 |
-| 근거가 있는 경우 | `chatClient...call().entity(...)` | OpenAI 채팅 모델로 답변과 인용 ID 생성 |
-
-정책 읽기·본문 조립·출처 ID 대조는 Java가 처리하며 모델 요청을 추가하지 않습니다. 앞의 정상적인 빈 근거 분기는 답변 채팅 호출을 생략합니다. 모델 연결·응답 변환·평가 실패는 별도 오류로 전달합니다.
-
-## 모르는 경우도 구분해서 응답하기
-
-“이 상품 반품 배송비가 얼마예요?”처럼 불량인지 단순 변심인지 알 수 없으면 근거에 있는 서로 다른 조건을 구분해 안내하거나 필요한 정보를 묻습니다. 없는 사실을 추측해 한 규정을 확정하지 않습니다.
-
-“매장 방문 수선도 가능한가요?”에 해당 정책이 없다면 정책에 없음을 안내합니다. 반면 “제 주문이 실제 환불됐나요?”는 정책 문서만으로 처리 상태를 확인할 수 없습니다. 실제 서비스에서는 주문·환불 API와 연결해야 하며, 이 예제는 개인 주문을 조회하지 않습니다.
-
-> [!NOTE]
-> 문서가 여러 개 필요한 질문은 한 문서가 전체 질문에 답할 수 있는지만으로 걸러서는 안 됩니다. “반품 배송비와 환불 기간”에는 각각의 부분을 설명하는 정책이 함께 필요합니다. 이 샘플은 문서가 질문 일부에 직접 답하는 경우도 근거로 인정합니다.
-
-## 테스트: 고정 응답으로 연결과 분기 확인하기
-
-실행 명령은 [실습 README](../../../../labs/10-10-policy-evidence/README.md)에 있습니다.
-
-1. [10-10-1의 정책 문서 단위 테스트](01-policy-documents.md#테스트-불량-반품-정책이-검색-문서에-담겼는지-확인하기)는 필수 항목·고유 ID·출처·원문 보존을 검사합니다.
-2. [Lesson03PolicyCitationVerifierUnitTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifierUnitTest.java)는 허용한 인용과 만들어 낸 인용, 정보 부족 응답을 구분합니다.
-3. [Lesson03PolicyEvidenceLocalModelTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)는 OpenAI·Jev의 HTTP 고정 응답으로 재정렬 후 본문 전달, 복합 근거, 후속 질문 변환, 빈 근거·평가 실패를 확인합니다.
-
-테스트의 고정 답변은 실제 모델이 그 규정을 이해한다는 증거가 아닙니다. 모델이 받은 질문·정책 본문과 반환된 출처까지 확인해 연결 범위를 검증합니다.
-
-## 테스트: 실제 모델로 여러 정책 질문 실행하기
-
-[Lesson03PolicyEvidenceOpenAiJevLiveTest](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceOpenAiJevLiveTest.java)는 실제 OpenAI와 Jev를 호출합니다. 결과 출력은 별도의 `PolicyEvidencePrinter`가 담당하므로 테스트는 질문과 검증에 집중합니다.
-
-| 질문 종류 | 확인할 내용 |
-|---|---|
-| 불량 상품 반품 배송비 | 최초 후보·최종 근거에 불량 반품 비용 정책이 포함되는가? |
-| 반품 배송비와 카드 환불 기간 | 두 질문에 필요한 정책을 모두 선정하고 인용하는가? |
-| 쿠폰과 교환 규정 | 반품 외의 카테고리도 동일한 흐름으로 처리하는가? |
-| “그럼 배송비는?” | 이전 대화의 불량 반품 조건이 검색 질문에 유지되는가? |
-| 반품 조건을 말하지 않은 질문 | 가능 여부를 단정하지 않고 필요한 정보를 묻는가? |
-| 제공하지 않은 규정 | 관련 없는 정책만으로 답을 만들어 내지 않는가? |
-
-로그에서 검색 질문 → 후보의 유사도 → 선정한 근거의 판단 점수 → 답변·실제 인용 출처를 순서대로 읽습니다. 점수와 자연어 문구는 실행마다 달라질 수 있습니다. 검증은 준비한 정책 ID와 의미상 핵심 값을 중심으로 하며, 답변 전체 문장을 고정 문자열과 비교하지 않습니다.
-
-### 🔽 실제 OpenAI·Jev 실행 결과
-
-<details>
-<summary><strong>👉 클릭하여 검색 후보·선정 근거·인용 출처 펼치기</strong></summary>
-
-2026-12-08 Live 테스트의 대표 실행 로그입니다. Gradle이 붙인 공통 들여쓰기만 제거했습니다. 벡터 검색 후보의 `근거 점수=null`은 아직 판단모델로 평가하지 않았다는 뜻이며 0점이 아닙니다.
+[10-10-2에서 실행한 테스트](02-retrieval-reranking.md#테스트-검색-1위와-답변에-쓸-정책-비교하기)의 콘솔에서 `답변 모델에 보낸 사용자 메시지:`를 찾으세요. 이 테스트의 `ragService.answer(QUESTION)`은 앞에서 읽은 서비스 메서드로 들어갑니다. HTTP 요청을 보내는 코드는 [다음 수업의 API 테스트](04-verify-citations.md#테스트-보낸-정책에-없는-id가-있으면-어떻게-될까요)에서 확인합니다.
 
 ```text
-검색 질문: 불량 상품을 돌려보내려는데 배송비는 누가 내나요?
-벡터 검색 후보 (8건):
-  return-defect-cost | 유사도=0.6412627057556443 | 근거 점수=null | 반품 정책 > 불량 상품 반품 배송비
-  exchange-defect | 유사도=0.619693008815236 | 근거 점수=null | 교환 정책 > 불량 상품 교환 비용
-  return-change-cost | 유사도=0.5036090369723234 | 근거 점수=null | 반품 정책 > 단순 변심 반품 배송비
-  delivery-period | 유사도=0.4564044098605303 | 근거 점수=null | 배송 정책 > 일반 지역 배송 기간
-  delivery-island | 유사도=0.4067521178367695 | 근거 점수=null | 배송 정책 > 제주와 도서산간 추가 배송비
-  return-opened | 유사도=0.34878508707132033 | 근거 점수=null | 반품 정책 > 포장 개봉과 반품 제한
-  exchange-size | 유사도=0.336845261734464 | 근거 점수=null | 교환 정책 > 의류 사이즈 교환
-  return-deadline | 유사도=0.32629251007952415 | 근거 점수=null | 반품 정책 > 미사용 상품 반품 신청 기한
-답변 모델에 전달한 근거 (2건):
-  return-defect-cost | 유사도=0.6412627057556443 | 근거 점수=0.99 | 반품 정책 > 불량 상품 반품 배송비
-  return-change-cost | 유사도=0.5036090369723234 | 근거 점수=0.98 | 반품 정책 > 단순 변심 반품 배송비
-응답 상태: ANSWERED
-답변: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우, 반품 배송비는 판매자가 전액 부담합니다. 고객이 배송비를 따로 낼 필요가 없습니다.
-실제 인용한 출처:
-  return-defect-cost | 반품 정책 > 불량 상품 반품 배송비
+답변 모델에 보낸 사용자 메시지:
+질문: 불량 상품을 돌려보낼 때 배송비는 누가 내나요?
+REFERENCE_START
+[return-defect-cost]
+제목: 불량 상품 반품 배송비
+적용 조건: 상품에 하자가 있거나 주문한 것과 다른 상품을 받은 경우
+규정: 반품 배송비는 판매자가 전액 부담합니다. 고객에게 수거 비용이나 왕복 운임을 청구하지 않습니다.
+예외·제한: 단순 변심에는 단순 변심 반품 배송비 정책을 적용합니다.
+출처: 반품 정책 > 불량 상품 반품 배송비
+
+REFERENCE_END
 ```
 
-이 실행에서는 최초 검색 1위도 불량 반품 정책입니다. 재정렬이 반드시 순위를 바꾸는 것은 아닙니다. 후보 8건 중 근거 2건을 답변 모델에 전달했고, 모델은 그중 1건을 실제 인용했습니다. 단순 변심 비용 정책에도 불량이면 판매자가 부담한다는 예외가 있어 함께 선정됐지만, 답변에는 고객 상황인 불량 반품 규정만 사용했습니다. 교환 비용과 최초 배송 운임 정책은 최종 근거에서 제외됐습니다.
+이 출력은 로컬 OpenAI 서버가 받은 **요청**에서 꺼낸 값입니다. [로컬 테스트](../../../../labs/10-10-policy-evidence/src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `readFinalUserMessage()`는 마지막 채팅 요청에서 두 번째 메시지인 `messages[1]`의 `content`를 읽습니다. 첫 번째 메시지 `messages[0]`에는 위에서 설명한 시스템 지시가 들어 있습니다.
 
-**🔼 ============================= 실제 실행 결과 끝**
+테스트는 선정한 `[return-defect-cost]`와 본문이 메시지에 들어 있고, 최초 검색 1위였던 `[return-deadline]`과 그 기간이 빠져 있는지 검사합니다. 도입에 나온 `sourceIds`는 반대 방향으로 전달되는 **모델 응답**에 있습니다.
 
-</details>
+같은 클래스의 `배송비와_환불_기간을_함께_물으면_두_정책을_모두_근거로_전달한다()`는 불량 반품 배송비와 카드 환불 기간을 한 문장으로 묻습니다. 콘솔의 `답변 모델에 전달한 근거`에서 `return-defect-cost`와 `refund-card-period`를 확인하세요. 테스트는 두 정책의 본문이 **같은 답변 요청 한 건**에 담기는지 검사합니다.
 
-
-### 🔽 결과를 해석할 때의 한계
-
-<details>
-<summary><strong>👉 클릭하여 검증 범위와 운영 확장 펼치기</strong></summary>
-
-Live 몇 건의 통과는 전체 한국어 정책 질문의 정확도를 의미하지 않습니다. 실제 상담 질문에 정답 근거를 표시한 평가 자료를 만들고 다음을 각각 확인해야 합니다.
-
-- **후보 검색 누락:** 필요한 정책이 최초 후보에 없는가?
-- **근거 선정 오류:** 필요한 후보를 재정렬에서 제외하거나 불필요한 문서를 남겼는가?
-- **답변 오류:** 근거를 올바르게 받았는데도 조건·예외·수치를 잘못 설명했는가?
-
-누락이 확인되면 후보 수·문서 구성·임베딩 모델을 먼저 검토하고, 정확한 용어 검색이 필요하면 Hybrid 검색을 비교합니다. 운영 환경에서는 승인된 정책·적용 버전 관리, 개인 주문 API, 응답 시간과 비용도 별도로 평가합니다. 이 수업은 해당 운영 기능을 구현하지 않습니다.
-
-**🔼 ============================= 검증 범위와 운영 확장 끝**
-
-</details>
-
-Microsoft의 [RAG 프롬프트 설계](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-prompt-engineering)는 근거 중심 답변, 출처 문맥, 불충분한 정보의 처리를 안내합니다. Fin의 [재정렬 사례](https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin)는 후보 검색과 최종 문서 선정을 구분하는 실제 고객지원 사례입니다.
-
-[10-10 전체 흐름과 확인 질문으로 돌아가기](../10-policy-evidence.md)
+다음 · [10-10-4. 답변에 적힌 출처 확인하기](04-verify-citations.md)

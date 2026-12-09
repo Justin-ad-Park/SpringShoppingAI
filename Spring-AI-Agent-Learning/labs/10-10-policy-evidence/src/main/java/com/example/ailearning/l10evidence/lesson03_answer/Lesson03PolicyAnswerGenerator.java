@@ -1,6 +1,10 @@
 package com.example.ailearning.l10evidence.lesson03_answer;
 
+import com.example.ailearning.l10evidence.AnswerStatus;
+import com.example.ailearning.l10evidence.PolicyAnswer;
+import com.example.ailearning.l10evidence.UnverifiedPolicyAnswer;
 import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
+import com.example.ailearning.l10evidence.lesson04_citations.Lesson04PolicyCitationVerifier;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.ai.chat.client.ChatClient;
@@ -10,9 +14,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class Lesson03PolicyAnswerGenerator {
     private final ChatClient chatClient;
-    private final Lesson03PolicyCitationVerifier citationVerifier;
+    private final Lesson04PolicyCitationVerifier citationVerifier;
 
-    public Lesson03PolicyAnswerGenerator(ChatClient.Builder builder, Lesson03PolicyCitationVerifier citationVerifier) {
+    public Lesson03PolicyAnswerGenerator(ChatClient.Builder builder, Lesson04PolicyCitationVerifier citationVerifier) {
         chatClient = builder.build();
         this.citationVerifier = citationVerifier;
     }

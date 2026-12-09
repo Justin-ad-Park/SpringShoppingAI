@@ -1,6 +1,6 @@
 # 실습 10-10. 고객 질문에 답할 정책 찾기
 
-[교재](../../docs/lessons/10-rag/10-policy-evidence.md) · [문서 작성](../../docs/lessons/10-rag/10-policy-evidence/01-policy-documents.md) · [검색·재정렬](../../docs/lessons/10-rag/10-policy-evidence/02-retrieval-reranking.md) · [답변과 테스트](../../docs/lessons/10-rag/10-policy-evidence/03-grounded-answer.md)
+[10-10 교재](../../docs/lessons/10-rag/10-policy-evidence.md)
 
 여섯 카테고리의 가상 정책 14건에서 고객 질문에 답할 근거를 찾습니다. OpenAI 임베딩으로 후보를 검색하고 Jev로 재정렬한 뒤, 선정된 근거만 채팅 모델에 전달합니다. 키워드 선택이나 필터·검색 속도 비교는 넣지 않습니다. **10-9는 별도 모듈로 그대로 유지합니다.**
 
@@ -10,7 +10,11 @@
 |---|---|---|
 | [10-10-1 정책을 검색 문서로 변환](../../docs/lessons/10-rag/10-policy-evidence/01-policy-documents.md) | [Lesson01PolicyDocumentReader](src/main/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReader.java)의 `readDocuments()` → [PolicyArticle](src/main/java/com/example/ailearning/l10evidence/lesson01_documents/PolicyArticle.java)의 `toDocument()` | [Lesson01PolicyDocumentReaderUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReaderUnitTest.java)에서 정책 본문·ID·출처 확인 |
 | [10-10-2 검색과 재정렬](../../docs/lessons/10-rag/10-policy-evidence/02-retrieval-reranking.md) | [Lesson02PolicyEvidenceSearch](src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/Lesson02PolicyEvidenceSearch.java)의 `findEvidence(질문)` | [Lesson03PolicyEvidenceLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)의 `반품_기한이_먼저_검색돼도_배송비_근거를_선정해_답변_모델에_보낸다()`에서 검색 후보와 선정 결과 비교 |
-| [10-10-3 근거로 답변하고 출처 확인](../../docs/lessons/10-rag/10-policy-evidence/03-grounded-answer.md) | [Lesson03PolicyRagService](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)의 `answer(...)` → [Lesson03PolicyAnswerGenerator](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyAnswerGenerator.java)의 `generateAnswer(...)` → [Lesson03PolicyCitationVerifier](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifier.java)의 `verify(...)` | [Lesson03PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifierUnitTest.java)에서 인용 확인. [전체 흐름 로컬 테스트](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java)에서 모델에 전달한 본문부터 고객 응답까지 확인 |
+| [10-10-3 선정한 정책으로 답변 만들기](../../docs/lessons/10-rag/10-policy-evidence/03-grounded-answer.md) | [Lesson03PolicyAnswerGenerator](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyAnswerGenerator.java)의 `generateAnswer(...)` | [10-10-2와 같은 테스트의 채팅 요청 출력](../../docs/lessons/10-rag/10-policy-evidence/03-grounded-answer.md#테스트-채팅-모델에-전달한-사용자-메시지-읽기) |
+| [10-10-4 답변에 적힌 출처 확인하기](../../docs/lessons/10-rag/10-policy-evidence/04-verify-citations.md) | [Lesson04PolicyCitationVerifier](src/main/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifier.java)의 `verify(...)` | [Lesson04PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifierUnitTest.java)에서 확인한 인용과 보류 상태 |
+| [10-10-5 이전 대화로 후속 질문 보완하기 (확장)](../../docs/lessons/10-rag/10-policy-evidence/05-follow-up-question.md) | [Lesson05FollowUpQuestionRewriter](src/main/java/com/example/ailearning/l10evidence/lesson05_followup/Lesson05FollowUpQuestionRewriter.java)의 `rewriteForSearch(...)` | [Lesson05FollowUpQuestionLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson05_followup/Lesson05FollowUpQuestionLocalModelTest.java)에서 질문 보완과 답변 생성 요청을 비교 |
+
+[Lesson03PolicyRagService](src/main/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyRagService.java)는 질문 보완 → 검색 및 재정렬 → 답변 생성을 연결합니다. 답변 생성기는 모델 응답과 선정한 정책을 인용 검증기에 전달합니다.
 
 [PolicyEvidenceConfiguration](src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java)은 앱 시작 시 저장소와 재정렬기를 준비합니다. 이후 요청자는 `ragService.answer(...)`를 호출합니다. 테스트 결과는 [PolicyEvidencePrinter](src/test/java/com/example/ailearning/l10evidence/support/PolicyEvidencePrinter.java)가 출력합니다.
 
@@ -25,8 +29,9 @@
 | 테스트 | 확인할 내용 |
 |---|---|
 | [Lesson01PolicyDocumentReaderUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReaderUnitTest.java) | 여러 카테고리·필수 항목·고유 ID·조건과 원문 보존 |
-| [Lesson03PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyCitationVerifierUnitTest.java) | 인용 연결·알 수 없는 ID·정보 부족·근거 부족 |
-| [Lesson03PolicyEvidenceLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java) | 검색과 재정렬의 차이, 복합 질문, 후속 질문, 평가 실패, HTTP 계약 |
+| [Lesson04PolicyCitationVerifierUnitTest](src/test/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifierUnitTest.java) | 인용 연결·알 수 없는 ID·정보 부족·근거 부족 |
+| [Lesson03PolicyEvidenceLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceLocalModelTest.java) | 검색과 재정렬의 차이, 복합 질문, 평가 실패, HTTP 계약 |
+| [Lesson05FollowUpQuestionLocalModelTest](src/test/java/com/example/ailearning/l10evidence/lesson05_followup/Lesson05FollowUpQuestionLocalModelTest.java) | 이전 대화를 넣은 질문 보완 요청, 보완한 질문의 검색·답변 재사용 |
 
 고정 응답 테스트가 모델의 한국어 판단 정확도를 평가하는 것은 아닙니다.
 
@@ -43,6 +48,12 @@
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test --tests '*Lesson03PolicyEvidenceOpenAiJevLiveTest'
+```
+
+이전 대화로 검색 질문을 보완하는 예제만 실행하려면 [Lesson05FollowUpQuestionOpenAiJevLiveTest](src/test/java/com/example/ailearning/l10evidence/lesson05_followup/Lesson05FollowUpQuestionOpenAiJevLiveTest.java)를 선택합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:10-10-policy-evidence:test --tests '*Lesson05FollowUpQuestionOpenAiJevLiveTest'
 ```
 
 [Live 테스트](src/test/java/com/example/ailearning/l10evidence/lesson03_answer/Lesson03PolicyEvidenceOpenAiJevLiveTest.java)는 앱 시작 시 정책 14건을 한 번 임베딩합니다. 질문마다 검색 질문 임베딩 1회, 후보 최대 8건의 판단모델 호출, 선정된 근거가 있으면 답변 모델 호출 1회가 발생합니다. 이전 대화를 제공한 질문은 검색 질문 변환 모델 호출이 1회 추가됩니다. 모델이 일부 요청을 처리하지 못하면 실제 성공 횟수는 달라질 수 있습니다.

@@ -1,4 +1,4 @@
-package com.example.ailearning.l10evidence.lesson03_answer;
+package com.example.ailearning.l10evidence;
 
 import java.util.List;
 

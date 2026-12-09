@@ -1,7 +1,9 @@
-package com.example.ailearning.l10evidence.lesson03_answer;
+package com.example.ailearning.l10evidence.lesson04_citations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.ailearning.l10evidence.AnswerStatus;
+import com.example.ailearning.l10evidence.UnverifiedPolicyAnswer;
 import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
 import java.util.List;
@@ -9,8 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
-class Lesson03PolicyCitationVerifierUnitTest {
-    private final Lesson03PolicyCitationVerifier verifier = new Lesson03PolicyCitationVerifier();
+class Lesson04PolicyCitationVerifierUnitTest {
+    private final Lesson04PolicyCitationVerifier verifier = new Lesson04PolicyCitationVerifier();
     private final PolicyPassage providedPolicy = new PolicyPassage("return-defect-cost",
             "반품 정책 > 불량 상품 반품 배송비", "판매자가 부담합니다.", 0.7, 0.98);
 
@@ -26,6 +28,8 @@ class Lesson03PolicyCitationVerifierUnitTest {
 
         var reply = verifier.verify(generated, List.of(providedPolicy));
 
+        var citedPolicyIds = reply.sources().stream().map(PolicyPassage::id).toList();
+        System.out.printf("검사 결과: %s, 인용 출처: %s%n", reply.status(), citedPolicyIds);
         assertThat(reply.status()).isEqualTo(AnswerStatus.ANSWERED);
         assertThat(reply.sources()).containsExactly(providedPolicy);
     }
@@ -37,6 +41,7 @@ class Lesson03PolicyCitationVerifierUnitTest {
 
         var reply = verifier.verify(generated, List.of(providedPolicy));
 
+        System.out.printf("검사 결과: %s, 고객 안내: %s%n", reply.status(), reply.answer());
         assertThat(reply.status()).isEqualTo(AnswerStatus.INVALID_CITATION);
         assertThat(reply.answer()).doesNotContain("환불 약속");
         assertThat(reply.sources()).isEmpty();
@@ -72,8 +77,9 @@ class Lesson03PolicyCitationVerifierUnitTest {
 
         var reply = verifier.verify(generated, List.of(providedPolicy));
 
+        System.out.printf("모델 응답 상태: %s, 고객 안내: %s%n", generated.status(), reply.answer());
         assertThat(reply.status()).isEqualTo(AnswerStatus.NO_EVIDENCE);
-        assertThat(reply.answer()).doesNotContain("확인되지 않은 설명");
+        assertThat(reply.answer()).isEqualTo("제공된 정책에서 답변 근거를 확인할 수 없습니다.");
         assertThat(reply.sources()).isEmpty();
     }
 }

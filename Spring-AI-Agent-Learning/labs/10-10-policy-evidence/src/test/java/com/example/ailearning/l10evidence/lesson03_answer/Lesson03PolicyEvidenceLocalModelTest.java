@@ -1,9 +1,9 @@
 package com.example.ailearning.l10evidence.lesson03_answer;
 
-import static com.example.ailearning.testsupport.model.OpenAiChatStub.createAssistantTextMessage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.ailearning.l10evidence.AnswerStatus;
 import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
 import com.example.ailearning.l10evidence.support.JevHttpLoggingConfiguration;
 import com.example.ailearning.l10evidence.support.PolicyDecisionStub;
@@ -12,7 +12,6 @@ import com.example.ailearning.testsupport.http.LocalTestHttpClient;
 import com.example.ailearning.testsupport.model.OpenAiStubServer;
 import com.example.ailearning.testsupport.output.TestNamePrinter;
 import com.example.ailearning.testsupport.output.TestOutput;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,8 +78,11 @@ class Lesson03PolicyEvidenceLocalModelTest {
                 .isGreaterThan(result.evidence().selectedPolicies().getFirst().similarityScore());
         assertThat(DECISIONS.requests()).hasSize(14).allSatisfy(request ->
                 assertThat(request.at("/state/query").asString()).isEqualTo(QUESTION));
-        assertThat(finalChatMessages()).contains("판매자가 전액 부담", "단순 변심에는")
-                .doesNotContain("수령 후 14일", "할인 쿠폰 한 장");
+        // 최종 요청에 담긴 사용자 메시지만 꺼내 정책의 ID와 본문을 확인한다.
+        String finalUserMessage = readFinalUserMessage();
+        System.out.println("답변 모델에 보낸 사용자 메시지:\n" + finalUserMessage);
+        assertThat(finalUserMessage).contains("[return-defect-cost]", "판매자가 전액 부담", "단순 변심에는")
+                .doesNotContain("[return-deadline]", "수령 후 14일", "할인 쿠폰 한 장");
         assertThat(result.reply().status()).isEqualTo(AnswerStatus.ANSWERED);
         assertThat(result.reply().sources()).extracting(PolicyPassage::id).containsExactly("return-defect-cost");
         assertThat(OPEN_AI.chat().getRequests()).hasSize(1);
@@ -105,34 +107,12 @@ class Lesson03PolicyEvidenceLocalModelTest {
     }
 
     @Test
-    void 후속_질문은_이전_대상과_조건을_보완한_질문으로_검색하고_답한다() {
-        String standaloneQuestion = "불량 상품의 반품 배송비는 누가 부담하나요?";
-        OPEN_AI.chat().setResponseSequence(
-                createAssistantTextMessage(standaloneQuestion),
-                createAssistantTextMessage("""
-                        {"status":"ANSWERED","answer":"불량 상품은 판매자가 반품 배송비를 부담합니다.",
-                         "sourceIds":["return-defect-cost"]}
-                        """));
-        var request = new PolicyQuestion("그럼 배송비는요?", List.of(new PolicyQuestion.PreviousTurn(
-                "받은 상품이 불량이라 반품하고 싶어요.", "불량 반품의 비용 정책을 확인해 드릴게요.")));
-
-        var result = ragService.answer(request);
-        PolicyEvidencePrinter.print(result);
-
-        assertThat(result.evidence().searchQuestion()).isEqualTo(standaloneQuestion);
-        assertThat(OPEN_AI.chat().getRequests()).hasSize(2);
-        assertThat(OPEN_AI.chat().getRequests().getFirst().toString()).contains("그럼 배송비는요", "불량이라");
-        assertThat(DECISIONS.requests()).allSatisfy(decision ->
-                assertThat(decision.at("/state/query").asString()).isEqualTo(standaloneQuestion));
-        assertThat(finalChatMessages()).contains(standaloneQuestion);
-    }
-
-    @Test
     void 모든_후보가_낮은_점수면_답변_모델을_호출하지_않는다() {
         DECISIONS.respondWithScores(Map.of());
 
         var result = ragService.answer("매장 방문 수선 서비스를 제공하나요?");
         PolicyEvidencePrinter.print(result);
+        System.out.println("채팅 모델 요청 수: " + OPEN_AI.chat().getRequests().size());
 
         assertThat(result.evidence().candidates()).isNotEmpty();
         assertThat(result.evidence().selectedPolicies()).isEmpty();
@@ -203,6 +183,12 @@ class Lesson03PolicyEvidenceLocalModelTest {
 
     private String finalChatMessages() {
         return OPEN_AI.chat().getRequests().getLast().path("messages").toString();
+    }
+
+    private String readFinalUserMessage() {
+        return OPEN_AI.chat().getRequests().getLast()
+                .at("/messages/1/content")
+                .asString();
     }
 
     private static OpenAiStubServer createOpenAiStub() {
