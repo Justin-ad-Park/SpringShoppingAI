@@ -53,49 +53,90 @@
 
 ## 파일에서 벡터 저장소로 이어지는 과정
 
-[정책 문서 변환 코드(Lesson01PolicyDocumentReader)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReader.java)의 `readDocuments()`가 파일 읽기·필수 항목 검사·`Document` 변환을 한 번의 호출로 수행합니다.<br>
-아래 코드는 실제 클래스에서 단계별로 발췌했습니다.<br>
-import와 단계 사이의 검사 코드를 생략한 발췌는 해당 위치에서 밝힙니다.
+[정책 문서 변환 코드(Lesson01PolicyDocumentReader)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson01_documents/Lesson01PolicyDocumentReader.java)의 전체 클래스입니다.<br>
+생성자가 파일과 변환 객체를 받아 두면, 앱 시작 시 호출하는 `readDocuments()`가 그 파일을 읽어 검색 문서 목록을 반환합니다.
 
-### 구현 1. JSON 파일을 정책 객체 배열로 읽기
-
-파일 위치와 JSON 변환 객체는 생성자에서 받습니다.
+### 구현 1. JSON 파일을 읽어 검색 문서 목록으로 만들기
 
 ```java
-public Lesson01PolicyDocumentReader(@Value("classpath:policies.json") Resource policyFile, ObjectMapper objectMapper) {
-    this.policyFile = policyFile;
-    this.objectMapper = objectMapper;
+package com.example.ailearning.l10evidence.lesson01_documents;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import org.springframework.ai.document.Document;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
+
+/** 파일 읽기·정책 형식 검사·검색 문서 변환을 한 번의 호출로 제공한다. 색인이나 검색은 하지 않는다. */
+@Component
+public class Lesson01PolicyDocumentReader {
+    private final Resource policyFile;
+    private final ObjectMapper objectMapper;
+
+    // ① 정책 파일과 JSON 변환 객체를 받는다.
+    public Lesson01PolicyDocumentReader(@Value("classpath:policies.json") Resource policyFile, ObjectMapper objectMapper) {
+        this.policyFile = policyFile;
+        this.objectMapper = objectMapper;
+    }
+
+    public List<Document> readDocuments() throws IOException {
+        // ② JSON 배열을 정책 객체들로 읽는다.
+        PolicyArticle[] policies;
+        try (var input = policyFile.getInputStream()) {
+            policies = objectMapper.readValue(input, PolicyArticle[].class);
+        }
+        // ③ 목록에 빠진 항목이나 중복 ID가 있는지 검사한다.
+        if (policies == null || policies.length == 0) {
+            throw new IllegalArgumentException("정책 파일에 정책을 한 건 이상 준비하세요.");
+        }
+        if (Arrays.stream(policies).anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("정책 항목에 null을 넣을 수 없습니다.");
+        }
+        long distinctIdCount = Arrays.stream(policies)
+                .map(PolicyArticle::id)
+                .distinct()
+                .count();
+        if (distinctIdCount != policies.length) {
+            throw new IllegalArgumentException("정책 ID는 중복될 수 없습니다.");
+        }
+        // ④ 정책 객체마다 검색 문서를 만들고 목록으로 반환한다.
+        return Arrays.stream(policies)
+                .map(PolicyArticle::toDocument)
+                .toList();
+    }
 }
 ```
 
-`classpath:policies.json`은 모듈의 `src/main/resources/policies.json`을 가리킵니다.<br>
-Spring은 이 파일을 읽을 수 있는 `Resource`와 JSON 변환을 담당하는 Jackson `ObjectMapper`를 전달합니다.<br>
-**생성자는 이 객체들을 보관하며, 파일 읽기는 `readDocuments()`를 호출할 때 수행합니다.**
+**① 파일과 JSON 변환 객체 받기**<br>
+Spring이 `classpath:policies.json`을 읽을 수 있는 `Resource`와 Jackson의 `ObjectMapper`를 생성자에 전달합니다.<br>
+생성자는 두 객체를 필드에 보관합니다.
 
-`readDocuments()`의 첫 부분은 다음과 같습니다.
+**② JSON 배열 읽기**<br>
+`readDocuments()`가 파일을 열고, `readValue(..., PolicyArticle[].class)`로 JSON 배열을 정책 객체들의 배열로 읽습니다.<br>
+`id`, `category`, `title`, `conditions`, `rule`, `exceptions`는 같은 이름의 record 필드에 들어갑니다.<br>
+`try (...)`는 읽기가 끝나거나 오류가 발생하면 파일 스트림을 닫습니다.
 
-```java
-PolicyArticle[] policies;
-try (var input = policyFile.getInputStream()) {
-    policies = objectMapper.readValue(input, PolicyArticle[].class);
-}
-```
+**③ 적재하기 전에 정책 확인하기**<br>
+`PolicyArticle`의 생성자가 JSON을 읽는 중에 필수 항목의 누락과 공백을 검사합니다.<br>
+배열을 받은 Reader는 빈 목록, `null` 항목, 중복 ID를 검사합니다.<br>
+오류를 발견하면 이 단계에서 예외가 발생하므로, 검색 문서 목록을 반환하기 전에 잘못된 정책을 찾을 수 있습니다.
 
-`PolicyArticle[].class`는 JSON 배열을 `PolicyArticle` 객체들의 배열로 읽으라는 뜻입니다.<br>
-파일의 `id`, `category`, `title`, `conditions`, `rule`, `exceptions`가 같은 이름의 record 필드에 들어갑니다.<br>
-`try (...)`는 읽기가 끝나거나 예외가 나면 파일 스트림을 닫습니다.
-
-정책 객체의 생성자는 필수 항목이 `null`이거나 공백이면 거부합니다.<br>
-이어서 Reader가 빈 정책 목록·`null` 항목·중복 ID를 검사합니다.<br>
-따라서 잘못된 정책으로 빈 저장소를 만든 뒤 질문을 받는 대신 적재 단계에서 오류를 알립니다.<br>
-이 과정에는 LLM이 관여하지 않습니다.
+**④ 검색 문서 목록 만들기**<br>
+`map(PolicyArticle::toDocument)`는 각 정책에 `policy -> policy.toDocument()`를 적용하는 것과 같습니다.<br>
+변환한 검색 문서를 `toList()`로 모아 반환합니다.<br>
+제공된 정책 파일에서는 검색 문서 14건을 만듭니다.
 
 ### 구현 2. 정책 객체 한 건을 검색 문서 한 건으로 변환하기
 
-[정책 항목 자료형(PolicyArticle)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson01_documents/PolicyArticle.java)의 `toDocument()` 전체입니다.
+④에서 호출하는 [정책 항목 자료형(PolicyArticle)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson01_documents/PolicyArticle.java)의 `toDocument()` 전체입니다.
 
 ```java
 public Document toDocument() {
+    // ⑤ 정책의 출처와 본문을 조립한다.
     String sourcePath = category + " > " + title;
     String policyText = """
             제목: %s
@@ -104,6 +145,7 @@ public Document toDocument() {
             예외·제한: %s
             출처: %s
             """.formatted(title, conditions, rule, exceptions, sourcePath);
+    // ⑥ ID, 본문, 메타데이터를 Document에 넣는다.
     return Document.builder()
             .id(id)
             .text(policyText)
@@ -112,22 +154,13 @@ public Document toDocument() {
 }
 ```
 
-`formatted(...)`가 `%s` 자리에 제목·조건·규정·예외·출처 경로를 순서대로 넣습니다.<br>
-`Document.builder()`는 이 본문과 ID·메타데이터를 가진 검색 문서를 만듭니다.<br>
-**검색 문서를 만드는 시점에는 벡터를 계산하지 않습니다.**
+**⑤ 정책 본문과 출처 조립하기**<br>
+`category + " > " + title`로 출처 경로를 만들고, `formatted(...)`로 제목·조건·규정·예외·출처를 본문의 `%s` 자리에 순서대로 넣습니다.<br>
+이 문자열이 앞에서 본 불량 반품 정책의 본문입니다.
 
-Reader의 마지막 부분은 배열의 각 정책에 이 변환을 적용합니다.<br>
-앞의 유효성 검사 부분은 생략한 발췌입니다.
-
-```java
-return Arrays.stream(policies)
-        .map(PolicyArticle::toDocument)
-        .toList();
-```
-
-`PolicyArticle::toDocument`는 `policy -> policy.toDocument()`라는 람다와 같은 역할입니다.<br>
-`map(...)`에 정책 하나를 검색 문서 하나로 바꾸는 메서드를 전달하고, `toList()`로 결과를 모읍니다.<br>
-이 샘플은 **검색 문서 14건**을 반환합니다.
+**⑥ 검색 문서 반환하기**<br>
+`Document.builder()`는 정책 ID, ⑤의 본문, 분류·제목·출처 메타데이터를 한 건으로 묶습니다.<br>
+질문과 비교할 벡터는 다음 단계의 `add(...)`에서 계산합니다.
 
 ### 구현 3. 앱 시작 시 임베딩하고 저장소 빈 준비하기
 

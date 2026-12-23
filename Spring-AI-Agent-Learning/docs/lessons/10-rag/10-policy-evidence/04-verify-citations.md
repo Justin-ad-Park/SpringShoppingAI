@@ -29,35 +29,71 @@
 
 ## 1. 모델이 쓴 ID를 보낸 정책에서 찾기
 
-[앞 수업의 답변 생성 코드](03-grounded-answer.md#답변-규칙과-질문근거를-보내-구조화된-응답-받기)에서 채팅 모델의 응답을 Java 객체로 받았습니다.<br>
-`Lesson03PolicyAnswerGenerator.generateAnswer(...)`의 마지막 줄은 `citationVerifier.verify(generatedAnswer, selectedPolicies)`를 호출합니다.<br>
-모델이 쓴 인용 ID와 이번 요청에 실제로 보낸 정책을 함께 전달합니다.
-
-[인용 검증 코드(Lesson04PolicyCitationVerifier)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifier.java)의 `verify(...)` 중 ID를 대조하는 부분입니다.<br>
-응답 상태와 필수 값을 확인하는 앞부분은 발췌에서 생략했습니다.
-
-이 메서드는 먼저 모델이 반환한 `NO_EVIDENCE`를 안내 문장으로 바꿉니다.<br>
-그 외에는 응답 객체·상태·답변·인용 목록을 검사합니다.<br>
-필수 값이 빠졌거나 답변이 공백이거나 모델이 `INVALID_CITATION`을 보냈으면 여기서 `INVALID_CITATION`으로 반환합니다.<br>
-이 검사를 통과한 응답에는 아래의 ID 대조를 적용합니다.
+[앞 수업의 답변 생성 코드](03-grounded-answer.md#구현-2-선정한-정책을-답변-모델의-입력으로-만들기) 마지막 줄은 `citationVerifier.verify(generatedAnswer, selectedPolicies)`를 호출합니다.<br>
+[인용 검증 코드(Lesson04PolicyCitationVerifier)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson04_citations/Lesson04PolicyCitationVerifier.java)가 받는 `generatedAnswer`는 채팅 모델의 응답이고, `providedPolicies`는 이번 요청에 실제로 보낸 `selectedPolicies`입니다.<br>
+다음은 상태 확인부터 최종 안내 생성까지 담은 클래스 전체입니다.
 
 ```java
-boolean hasUnknownSource = generatedAnswer.sourceIds().stream()
-        .anyMatch(sourceId -> providedPolicies.stream().noneMatch(policy -> policy.id().equals(sourceId)));
-if (hasUnknownSource || (generatedAnswer.status() == AnswerStatus.ANSWERED
-        && generatedAnswer.sourceIds().isEmpty())) {
-    return invalidCitation();
+package com.example.ailearning.l10evidence.lesson04_citations;
+
+import com.example.ailearning.l10evidence.AnswerStatus;
+import com.example.ailearning.l10evidence.PolicyAnswer;
+import com.example.ailearning.l10evidence.UnverifiedPolicyAnswer;
+import com.example.ailearning.l10evidence.lesson02_retrieval.PolicyPassage;
+import java.util.List;
+import org.springframework.stereotype.Component;
+
+/** 응답 형식과 인용 ID만 대조한다. 답변의 모든 주장이 원문에서 도출되는지 판정하는 모델은 아니다. */
+@Component
+public class Lesson04PolicyCitationVerifier {
+    public PolicyAnswer verify(UnverifiedPolicyAnswer generatedAnswer, List<PolicyPassage> providedPolicies) {
+        // ① 근거 부족 응답은 고객 안내로 반환한다.
+        if (generatedAnswer != null && generatedAnswer.status() == AnswerStatus.NO_EVIDENCE) {
+            return new PolicyAnswer(AnswerStatus.NO_EVIDENCE, "제공된 정책에서 답변 근거를 확인할 수 없습니다.", List.of());
+        }
+        // ② 응답에 필요한 값이 있는지 확인한다.
+        if (generatedAnswer == null || generatedAnswer.status() == null
+                || generatedAnswer.answer() == null || generatedAnswer.answer().isBlank()
+                || generatedAnswer.sourceIds() == null
+                || generatedAnswer.status() == AnswerStatus.INVALID_CITATION) {
+            return invalidCitation();
+        }
+        // ③ 보낸 적 없는 ID나 답변의 빈 인용 목록을 확인한다.
+        boolean hasUnknownSource = generatedAnswer.sourceIds().stream()
+                .anyMatch(sourceId -> providedPolicies.stream().noneMatch(policy -> policy.id().equals(sourceId)));
+        if (hasUnknownSource || (generatedAnswer.status() == AnswerStatus.ANSWERED
+                && generatedAnswer.sourceIds().isEmpty())) {
+            return invalidCitation();
+        }
+        // ④ 확인된 출처를 고객에게 반환한다.
+        var citedPolicies = providedPolicies.stream()
+                .filter(policy -> generatedAnswer.sourceIds().contains(policy.id()))
+                .toList();
+        return new PolicyAnswer(generatedAnswer.status(), generatedAnswer.answer(), citedPolicies);
+    }
+
+    private PolicyAnswer invalidCitation() {
+        return new PolicyAnswer(AnswerStatus.INVALID_CITATION,
+                "생성한 답변의 출처를 확인할 수 없습니다.", List.of());
+    }
 }
-var citedPolicies = providedPolicies.stream()
-        .filter(policy -> generatedAnswer.sourceIds().contains(policy.id()))
-        .toList();
-return new PolicyAnswer(generatedAnswer.status(), generatedAnswer.answer(), citedPolicies);
 ```
 
-여기서 `providedPolicies`는 서비스가 실제로 보낸 `selectedPolicies`입니다.<br>
-`sourceIds`를 하나씩 꺼내 이 목록과 비교하면, `return-defect-cost`는 찾을 수 있고 `refund-card-period`는 찾을 수 없습니다.<br>
-이렇게 **보낸 목록에 없는 ID가 하나라도 있으면** `hasUnknownSource`가 `true`가 되어 안내 문장을 반환합니다.<br>
-검사를 통과하면 `filter(...)`로 인용된 정책만 꺼내 경로와 본문을 함께 반환합니다.
+**① 근거 부족 응답 처리**<br>
+모델이 `NO_EVIDENCE`를 반환하면 코드가 정한 안내 문장과 빈 출처 목록을 반환합니다.
+
+**② 필요한 응답 값 확인**<br>
+응답 객체·상태·답변·인용 목록이 있는지 확인합니다.<br>
+답변이 공백이거나 모델 응답에 이미 `INVALID_CITATION`이 들어 있어도 `invalidCitation()`의 안내 문장을 반환합니다.
+
+**③ 이번에 보낸 정책과 인용 ID 대조**<br>
+`sourceIds`의 ID를 하나씩 `providedPolicies`에서 찾습니다.<br>
+불량 반품 배송비 정책 한 건만 보냈다면 `return-defect-cost`는 목록에 있고 `refund-card-period`는 목록에 없습니다.<br>
+보낸 적 없는 ID가 하나라도 있거나, `ANSWERED`의 인용 목록이 비어 있으면 `invalidCitation()`으로 답변을 보류합니다.
+
+**④ 확인한 출처 돌려주기**<br>
+`filter(...)`로 제공한 정책 중 모델이 실제로 인용한 항목을 고릅니다.<br>
+고객 응답에는 생성한 답변과 함께 골라낸 정책의 ID·경로·본문이 들어갑니다.
 
 ## 고객 응답에 담을 상태 구분하기
 
@@ -84,7 +120,7 @@ flowchart TD
 > [!TIP]
 > **[💡 참고] 같은 `NO_EVIDENCE`가 발생하는 두 경우**
 >
-> - **모델 호출 전** 보낼 정책이 0건이면 `generateAnswer(...)`가 “관련 정책 근거를 찾지 못했습니다.”를 반환합니다. [빈 근거 처리 코드](03-grounded-answer.md#근거가-없으면-채팅-모델-호출-전에-반환하기)
+> - **모델 호출 전** 보낼 정책이 0건이면 `generateAnswer(...)`가 “관련 정책 근거를 찾지 못했습니다.”를 반환합니다. [빈 근거 처리 코드](03-grounded-answer.md#구현-2-선정한-정책을-답변-모델의-입력으로-만들기)
 > - **모델 응답 후** 모델이 `NO_EVIDENCE`를 반환하면 `verify(...)`가 이를 “제공된 정책에서 답변 근거를 확인할 수 없습니다.”라는 안내로 바꿉니다.
 
 ## 테스트. 보낸 정책에 없는 ID가 있으면 어떻게 될까요?

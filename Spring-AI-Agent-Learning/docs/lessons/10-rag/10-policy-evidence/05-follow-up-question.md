@@ -32,36 +32,78 @@ var request = new PolicyQuestion("그럼 배송비는요?", List.of(new PolicyQu
         "받은 상품이 불량이라 반품하고 싶어요.", "불량 반품의 비용 정책을 확인해 드릴게요.")));
 ```
 
-[정책 질문 자료형(PolicyQuestion)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/PolicyQuestion.java)의 `historyMessages()`는 각 이전 질문을 `UserMessage`로, 그 답변을 `AssistantMessage`로 바꿔 순서대로 담습니다. 변환기는 메시지 목록을 역할이 표시된 문자열로 묶고, 현재 질문과 함께 질문 보완용 프롬프트에 넣습니다. [Spring AI 2.1.0의 후속 질문 압축 변환기 소스(CompressionQueryTransformer)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/preretrieval/query/transformation/CompressionQueryTransformer.java)
-
-## 2. 검색에 사용할 질문 하나를 반환하기
-
-[후속 질문 보완 코드(Lesson05FollowUpQuestionRewriter)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson05_followup/Lesson05FollowUpQuestionRewriter.java)의 `rewriteForSearch(...)`는 현재 질문과 이전 대화를 받아 검색에 쓸 문장 하나를 돌려줍니다.
+[정책 질문 자료형(PolicyQuestion)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson03_answer/PolicyQuestion.java)의 `historyMessages()` 전체입니다.<br>
+서비스는 `rewriteForSearch(request.question(), request.historyMessages())`로 현재 질문과 이 메서드가 반환한 이전 대화를 함께 넘깁니다.
 
 ```java
-public String rewriteForSearch(String question, List<Message> history) {
-    if (history.isEmpty()) {
-        return question;
+public List<Message> historyMessages() {
+    List<Message> messages = new ArrayList<>();
+    // ① 이전 질문과 답변을 역할이 있는 메시지로 바꾼다.
+    for (var turn : previousTurns) {
+        messages.add(new UserMessage(turn.question()));
+        messages.add(new AssistantMessage(turn.answer()));
     }
-    var conversationQuery = Query.builder()
-            .text(question)
-            .history(history)
-            .build();
-    return followUpQuestionTransformer.transform(conversationQuery).text();
+    return messages;
 }
 ```
 
-- **이전 대화가 없는 요청**은 받은 질문을 그대로 검색에 사용합니다.
-- **이전 대화가 있는 요청**은 `.text(...)`에 현재 질문을, `.history(...)`에 대화를 넣습니다.<br>
-  변환기가 돌려준 `Query`에서 `.text()`를 읽으면 검색에 쓸 문장이 됩니다.<br>
-  이 실습은 이전 대화가 있으면 현재 질문의 길이와 관계없이 변환합니다.
+**① 질문과 답변에 역할 붙이기**<br>
+이전 대화의 고객 질문은 `UserMessage`, 그에 대한 답변은 `AssistantMessage`가 됩니다.<br>
+예를 들어 “받은 상품이 불량이라 반품하고 싶어요.”와 “불량 반품의 비용 정책을 확인해 드릴게요.”가 이 순서대로 목록에 담깁니다.
 
-[정책 RAG 구성(PolicyEvidenceConfiguration)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java)의 `followUpQuestionTransformer(...)`가 Spring AI 변환기를 준비합니다.<br>
-실제 채팅 모델 요청은 `transform(...)`을 실행할 때 발생합니다.
+## 2. 검색에 사용할 질문 하나를 반환하기
+
+[후속 질문 보완 코드(Lesson05FollowUpQuestionRewriter)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson05_followup/Lesson05FollowUpQuestionRewriter.java) 전체입니다.<br>
+[정책 RAG 구성(PolicyEvidenceConfiguration)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java)의 `followUpQuestionTransformer(...)`가 생성자에 전달할 Spring AI 변환기를 준비합니다.
+
+```java
+package com.example.ailearning.l10evidence.lesson05_followup;
+
+import java.util.List;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.rag.Query;
+import org.springframework.ai.rag.preretrieval.query.transformation.CompressionQueryTransformer;
+import org.springframework.stereotype.Component;
+
+/** 앞선 대화에서 생략된 대상이나 조건을 찾아 검색 질문을 보완한다. */
+@Component
+public class Lesson05FollowUpQuestionRewriter {
+    private final CompressionQueryTransformer followUpQuestionTransformer;
+
+    public Lesson05FollowUpQuestionRewriter(CompressionQueryTransformer followUpQuestionTransformer) {
+        this.followUpQuestionTransformer = followUpQuestionTransformer;
+    }
+
+    public String rewriteForSearch(String question, List<Message> history) {
+        // ② 이전 대화가 비어 있으면 현재 질문을 그대로 사용한다.
+        if (history.isEmpty()) {
+            return question;
+        }
+        // ③ 현재 질문과 이전 대화를 Query에 함께 담는다.
+        var conversationQuery = Query.builder()
+                .text(question)
+                .history(history)
+                .build();
+        // ④ 변환 결과에서 검색에 쓸 문장을 꺼낸다.
+        return followUpQuestionTransformer.transform(conversationQuery).text();
+    }
+}
+```
+
+**② 이전 대화가 비어 있으면 현재 질문 사용하기**<br>
+`history.isEmpty()`가 참이면 메서드는 `question`을 그대로 반환합니다.
+
+**③ 현재 질문과 이전 대화를 함께 넣기**<br>
+`.text(question)`에는 “그럼 배송비는요?”가, `.history(history)`에는 ①에서 만든 메시지 목록이 들어갑니다.<br>
+이 실습은 이전 대화가 있으면 현재 질문의 길이와 관계없이 두 값을 변환기에 전달합니다.
+
+**④ 변환기가 만든 검색 질문 읽기**<br>
+`transform(...)`이 현재 질문과 역할이 표시된 대화를 채팅 모델에 보내고, 반환한 `Query`에서 `.text()`로 보완된 문장을 꺼냅니다.<br>
+로컬 테스트에서는 이 문장이 “불량 상품의 반품 배송비는 누가 부담하나요?”입니다. [Spring AI 2.1.0의 변환기 소스(CompressionQueryTransformer)](https://github.com/spring-projects/spring-ai/blob/v2.1.0/spring-ai-rag/src/main/java/org/springframework/ai/rag/preretrieval/query/transformation/CompressionQueryTransformer.java)
 
 ## 3. 보완한 질문을 검색과 답변 생성에 재사용하기
 
-`answer(...)`는 보완된 질문을 `searchQuestion`으로 받습니다.<br>
+[10-10-3의 서비스 코드](03-grounded-answer.md#구현-1-http-요청에서-전체-처리-순서로-들어가기)에서 `answer(...)`는 보완된 질문을 `searchQuestion`으로 받습니다.<br>
 이후에는 10-10-2~4에서 본 처리 순서를 그대로 따릅니다.
 
 | 순서 | 모델 또는 Java 코드 | 받는 입력과 반환하는 값 |
@@ -73,7 +115,7 @@ public String rewriteForSearch(String question, List<Message> history) {
 
 이 예에서 **채팅 모델 두 번**은 질문 보완 한 번과 답변 작성 한 번을 가리킵니다.<br>
 중간의 임베딩과 Jev 평가 요청도 실행되지만, 채팅 모델 요청 수에는 포함되지 않습니다.<br>
-질문을 보완한 뒤 선정된 정책이 0건이라면, [10-10-3의 빈 근거 처리](03-grounded-answer.md#근거가-없으면-채팅-모델-호출-전에-반환하기)에 따라 두 번째 채팅 요청이 생략됩니다.<br>
+질문을 보완한 뒤 선정된 정책이 0건이라면, [10-10-3의 빈 근거 처리](03-grounded-answer.md#구현-2-선정한-정책을-답변-모델의-입력으로-만들기)에 따라 두 번째 채팅 요청이 생략됩니다.<br>
 이 실습은 대화를 서버에 저장하지 않으므로 다음 요청에서도 과거 대화가 필요하면 호출자가 보내야 합니다.
 
 ## 테스트. 원래 질문과 보완된 검색 질문 비교하기

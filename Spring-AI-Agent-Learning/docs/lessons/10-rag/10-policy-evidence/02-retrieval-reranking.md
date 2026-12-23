@@ -72,137 +72,112 @@ public record PolicyRetrievalSettings(
 | `selected-count` | 4 | 재정렬 후 답변 모델에 전달할 최대 근거 수 |
 | `minimum-evidence-score` | 0.55 | 답변 근거로 채택할 최소 판단 점수 |
 
-## 구현 2. 벡터 검색으로 후보 가져오기
+## 구현 2. 판단 질문을 정하고 재정렬기를 빈으로 준비하기
 
-[정책 검색·재정렬 코드(Lesson02PolicyEvidenceSearch)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/Lesson02PolicyEvidenceSearch.java)의 `findEvidence(String question)`는 다음 코드부터 실행합니다.
-
-```java
-var candidates = policyVectorStore.similaritySearch(SearchRequest.builder()
-        .query(question)
-        .topK(settings.candidateCount())
-        .similarityThreshold(SearchRequest.SIMILARITY_THRESHOLD_ACCEPT_ALL)
-        .build());
-```
-
-| 호출 | 이 샘플에서 수행하는 작업 |
-|---|---|
-| `.query(question)` | “불량 상품을 돌려보내려는데 배송비는 누가 내나요?” 같은 검색 질문 설정 |
-| `.topK(settings.candidateCount())` | 벡터 유사도가 높은 순으로 최대 8건 요청 |
-| `.similarityThreshold(...ACCEPT_ALL)` | 이 샘플의 `SimpleVectorStore`에서 유사도 0.0 이상을 후보로 삼도록 설정 |
-| `similaritySearch(...)` | 질문을 **OpenAI로 임베딩**하고, 메모리 저장소에서 유사도를 비교해 `List<Document>` 반환 |
-
-`SearchRequest`를 만드는 동안에는 모델을 호출하지 않습니다.<br>
-`similaritySearch(...)`가 질문 벡터를 만들 때 임베딩 API를 호출합니다.<br>
-문서 벡터는 [앱 시작 시](01-policy-documents.md#구현-3-앱-시작-시-임베딩하고-저장소-빈-준비하기) 이미 만들었으므로 질문마다 다시 임베딩하지 않습니다.
-
-이 시점의 `candidates`에는 정책 원문·출처와 `Document.getScore()`로 읽을 수 있는 유사도가 있습니다.<br>
-답변 근거 여부는 아직 판단하지 않았습니다.<br>
-`ACCEPT_ALL`도 전체 정책 14건을 모두 반환한다는 뜻은 아닙니다.<br>
-후보 수 상한 8건은 그대로 적용됩니다.
-
-## 구현 3. 판단 질문을 정하고 재정렬기를 빈으로 준비하기
-
-벡터 후보를 판단모델에 보내기 전에 **어떤 기준으로 예·아니요를 판단할지** 설정합니다.<br>
-[재정렬기 설정 메서드 `policyReranker(...)`(PolicyEvidenceConfiguration)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java)는 `YesNoQuestion`의 세 메서드로 다음 기준을 정의합니다.
-
-| `evidenceQuestion` 구성 메서드 | 실제 영문 기준의 의미 |
-|---|---|
-| `.text(...)` | 질문 전체 또는 일부에 직접 답하거나 잘못된 전제를 바로잡는 근거인가? 조건·예외를 함께 읽고 반품·교환·최초 배송을 구분할 것 |
-| `.whenYes(...)` | **같은 업무**에 관해 질문의 한 부분 이상에 직접 답하는 규정·조건·예외·사실이 있음 |
-| `.whenNo(...)` | 주제만 비슷하거나 다른 업무의 규정임. 교환·최초 배송 비용은 반품 비용의 답이 아니며 다른 정책을 보라는 말만으로는 근거가 되지 않음 |
-
-예를 들어 “개봉했으니 무조건 반품이 안 되죠?”에 예외를 설명하는 정책도 유용한 근거입니다.<br>
-“반품 배송비와 환불 기간”이라는 복합 질문에는 각 부분에 답하는 문서를 모두 인정합니다.<br>
-이 판단 기준은 `YesNoQuestion` 객체에 담으며 문자열 키워드 일치로 구현하지 않습니다.
-
-이 기준을 만든 뒤 같은 설정 메서드가 반환하는 부분입니다.<br>
-`decisionModel`과 `settings`는 Spring이 매개변수로 전달하고, `evidenceQuestion`은 위에서 설명한 기준을 담은 지역변수입니다.
+[정책 RAG 구성(PolicyEvidenceConfiguration)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/PolicyEvidenceConfiguration.java)의 `policyReranker(...)` 전체입니다.<br>
+Spring이 `DecisionModel`과 1절에서 준비한 `PolicyRetrievalSettings`를 전달합니다.
 
 ```java
-return DecisionDocumentReranker.builder(decisionModel)
-        .question(evidenceQuestion)
-        .minimumScore(settings.minimumEvidenceScore())
-        .topK(settings.selectedCount())
-        .timeout(Duration.ofSeconds(20))
-        .concurrency(4)
-        .build();
-```
-
-`.question(...)`으로 기준을 연결하고, `.minimumScore(...)`로 판단 점수의 하한, `.topK(...)`로 최종 문서 수 상한을 정합니다.<br>
-`.concurrency(4)`는 이 재정렬기를 통하는 문서 평가를 최대 4건까지 동시에 실행하도록 제한합니다.<br>
-`.timeout(...)`은 한 번의 재정렬에서 문서 평가를 기다리는 시간을 20초로 제한합니다.
-
-이 설정 메서드는 `@Bean`으로 재정렬 객체를 준비할 뿐, 문서를 평가하지 않습니다.<br>
-Jev를 호출하는 `DecisionModel` 빈은 System One starter와 YAML의 `spring.ai.model.decision: systemone`, `spring.ai.systemone.*` 설정으로 준비합니다.<br>
-실제 API 키·모델 설정은 [실습 README](../../../../labs/10-10-policy-evidence/README.md#실제-모델-테스트)에서 확인합니다.
-
-## 구현 4. 후보마다 질문과 원문을 보내고 점수로 선정하기
-
-`findEvidence(...)`는 검색한 후보를 준비된 재정렬기에 전달합니다.
-
-```java
-var selectedPolicies = policyReranker.process(new Query(question), candidates);
-```
-
-`new Query(question)`은 판단 기준으로 사용할 질문을 Spring AI 자료형에 담습니다.<br>
-**`process(...)` 안에서 재정렬기가 후보 한 건마다 `DecisionModel`을 호출**합니다.<br>
-이때 `query`에는 질문 문자열이, `passage`에는 그 후보의 `Document.text`가 들어갑니다.<br>
-판단 기준인 `evidenceQuestion`도 함께 사용합니다.<br>
-유사도 숫자만 보고 점수를 바꾸는 처리가 아닙니다.
-
-정상적으로 점수를 받으면 프레임워크가 다음 순서로 처리합니다.
-
-1. `answers_query`에 대한 예의 가능성을 문서별 점수로 읽습니다.
-2. `0.55` 미만 문서를 제외하고, 점수가 높은 순서로 정렬합니다.
-3. 최대 4건을 반환하며, 문서 메타데이터의 `decision.rerank.score`에 판단 점수를 남깁니다.
-
-따라서 후보 8건이 모두 정상 평가되면 판단모델 요청은 8건입니다.<br>
-`.concurrency(4)`는 그중 최대 4건을 동시에 실행한다는 뜻이며 전체 호출 횟수를 4회로 제한하지 않습니다.<br>
-기준 점수를 넘은 문서가 2건이면 `selectedPolicies`도 2건입니다.
-
-`0.55`는 이 예제를 실행해 볼 초기 기준이며, 한국어 정책 전반에서 정답을 보장하는 값이 아닙니다.<br>
-기준을 높이면 잘못된 근거를 줄일 수 있지만 필요한 문서도 빠질 수 있습니다.<br>
-문서가 많아지면 최초 후보 수와 최종 근거 수를 각각 평가해야 합니다.
-
-> [!IMPORTANT]
-> **모델 평가 실패와 근거 없음은 다릅니다.**<br>
-> Spring AI 재정렬기는 판단 실패 문서를 점수 없이 유지할 수 있습니다.<br>
-> 샘플은 최종 결과의 판단 점수를 확인하고, 미평가 문서가 남으면 오류를 전달합니다.<br>
-> 미평가 문서를 근거로 쓰거나 평가 실패를 `NO_EVIDENCE`로 바꾸지 않습니다.
-
-그 확인을 담당하는 실제 코드는 다음과 같습니다.<br>
-반환된 문서 중 점수 키가 없는 항목이 하나라도 있으면 예외를 전달해 답변 생성을 진행하지 않습니다.
-
-```java
-boolean hasUnjudgedPolicy = selectedPolicies.stream()
-        .anyMatch(policy -> !policy.getMetadata().containsKey(DecisionDocumentReranker.SCORE_METADATA_KEY));
-if (hasUnjudgedPolicy) {
-    throw new IllegalStateException("일부 정책의 근거 평가를 완료하지 못했습니다. 모델 연결과 로그를 확인하세요.");
+@Bean
+DecisionDocumentReranker policyReranker(DecisionModel decisionModel, PolicyRetrievalSettings settings) {
+    // ① 어떤 정책을 답변 근거로 인정할지 정한다.
+    var evidenceQuestion = YesNoQuestion.builder()
+            .text("Does passage contain direct evidence to answer all or part of query, including evidence "
+                    + "that corrects a false premise? The business operation must match: returning an item, "
+                    + "exchanging it, and initial delivery are different operations. "
+                    + "Read applicability conditions and exceptions together.")
+            .whenYes("The passage states a rule, condition, exception or fact that directly answers at least "
+                    + "one part of the query about the SAME operation, or corrects its premise. "
+                    + "Partial evidence for a multi-part query counts.")
+            .whenNo("Only the general topic matches, or the rule is for a different operation. "
+                    + "Exchange shipping rules do not answer return shipping questions. "
+                    + "Initial delivery charges do not answer return shipping questions. "
+                    + "Merely saying another policy applies provides no answer to the requested rule.")
+            .build();
+    // ② 점수 기준과 최대 근거 수를 지정한다.
+    return DecisionDocumentReranker.builder(decisionModel)
+            .question(evidenceQuestion)
+            .minimumScore(settings.minimumEvidenceScore())
+            .topK(settings.selectedCount())
+            .timeout(Duration.ofSeconds(20))
+            .concurrency(4)
+            .build();
 }
 ```
 
-### 검색 후보와 선정 근거를 함께 반환하는 이유
+**① 무엇을 근거로 인정할지 정하기**<br>
+`text(...)`는 정책에 고객 질문의 전부나 일부에 답할 정보가 있는지 묻습니다.<br>
+`whenYes(...)`는 같은 업무의 규정·조건·예외가 질문에 직접 답하거나 잘못된 전제를 바로잡는 경우입니다.<br>
+`whenNo(...)`는 주제만 비슷하거나 다른 업무에 해당하는 경우입니다.<br>
+예를 들어 교환 비용과 최초 배송 운임은 반품 배송비 질문의 답이 될 수 없지만, “개봉하면 무조건 반품이 안 되나요?”의 전제를 바로잡는 예외 규정은 근거가 될 수 있습니다.
 
-`findEvidence(...)`의 마지막 부분은 두 목록을 구분해 반환합니다.
+**② 점수 기준과 선정 규모 정하기**<br>
+`question(evidenceQuestion)`이 ①의 기준을 재정렬기에 연결합니다.<br>
+`minimumScore(...)`와 `topK(...)`는 실제 설정에서 각각 0.55와 4를 사용합니다.<br>
+`concurrency(4)`로 최대 4건의 문서 평가를 동시에 진행하고, `timeout(...)`으로 평가를 기다리는 시간을 20초로 제한합니다.<br>
+이 `@Bean` 메서드는 앱 시작 시 재정렬기를 준비하며, Jev 평가 요청은 아래 ④에서 발생합니다.
+
+Jev를 호출하는 `DecisionModel` 빈은 System One starter와 YAML의 `spring.ai.model.decision: systemone`, `spring.ai.systemone.*` 설정으로 준비합니다.<br>
+실제 API 키·모델 설정은 [실습 README](../../../../labs/10-10-policy-evidence/README.md#실제-모델-테스트)에서 확인합니다.
+
+## 구현 3. 한 요청에서 후보 검색과 근거 선정을 실행하기
+
+[정책 검색·재정렬 코드(Lesson02PolicyEvidenceSearch)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/Lesson02PolicyEvidenceSearch.java)의 `findEvidence(...)` 전체입니다.<br>
+질문을 한 번 전달하면, 벡터 검색에서 받은 후보가 같은 메서드 안에서 재정렬과 점수 검사를 거쳐 반환값에 담깁니다.
 
 ```java
-return new PolicyEvidence(question,
-        candidates.stream().map(PolicyPassage::fromDocument).toList(),
-        selectedPolicies.stream().map(PolicyPassage::fromDocument).toList());
+public PolicyEvidence findEvidence(String question) {
+    // ③ 벡터 유사도로 정책 후보를 찾는다.
+    var candidates = policyVectorStore.similaritySearch(SearchRequest.builder()
+            .query(question)
+            .topK(settings.candidateCount())
+            .similarityThreshold(SearchRequest.SIMILARITY_THRESHOLD_ACCEPT_ALL)
+            .build());
+    // ④ 후보마다 답에 필요한 정보가 있는지 평가한다.
+    var selectedPolicies = policyReranker.process(new Query(question), candidates);
+
+    // 프레임워크는 판단 실패 문서를 점수 없이 유지할 수 있다. 미평가를 근거 없음으로 처리하지 않는다.
+    // ⑤ 선정된 문서에 판단 점수가 빠졌는지 확인한다.
+    boolean hasUnjudgedPolicy = selectedPolicies.stream()
+            .anyMatch(policy -> !policy.getMetadata().containsKey(DecisionDocumentReranker.SCORE_METADATA_KEY));
+    if (hasUnjudgedPolicy) {
+        throw new IllegalStateException("일부 정책의 근거 평가를 완료하지 못했습니다. 모델 연결과 로그를 확인하세요.");
+    }
+    // ⑥ 최초 후보와 최종 근거를 함께 반환한다.
+    return new PolicyEvidence(question,
+            candidates.stream().map(PolicyPassage::fromDocument).toList(),
+            selectedPolicies.stream().map(PolicyPassage::fromDocument).toList());
+}
 ```
 
-[검색한 정책 자료형(PolicyPassage)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/PolicyPassage.java)는 문서의 `id`, `sourcePath`, `text`, `similarityScore`, `evidenceScore`를 담는 샘플 자료형입니다.<br>
-`fromDocument(...)`가 `getScore()`의 유사도와 메타데이터의 판단 점수를 따로 읽습니다.<br>
-[검색 후보와 근거 자료형(PolicyEvidence)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/PolicyEvidence.java)는 검색 질문·최초 후보·선정 근거를 묶습니다.
+**③ 벡터 유사도로 후보 가져오기**<br>
+`SearchRequest`에는 검색 질문, 후보 상한 8건, 유사도 기준을 넣습니다.<br>
+`SIMILARITY_THRESHOLD_ACCEPT_ALL`을 적용하면 이 실습의 `SimpleVectorStore`는 유사도 0.0 이상인 문서 중 상위 후보를 돌려줍니다.<br>
+`similaritySearch(...)`가 질문을 OpenAI로 임베딩하며, 후보에서 `Document.getScore()`로 읽는 값은 벡터 유사도입니다.<br>
+저장할 문서의 벡터는 [앱 시작 시](01-policy-documents.md#구현-3-앱-시작-시-임베딩하고-저장소-빈-준비하기) 이미 만듭니다.
+
+**④ 후보마다 Jev 판단 점수 받기**<br>
+`process(...)`는 `new Query(question)`의 질문 문자열과 후보 한 건의 `Document.text`를 Jev에 보내며, ①에서 설정한 판단 기준을 사용합니다.<br>
+정상적으로 평가되면 예의 가능성을 점수로 읽어 0.55 미만인 문서를 제외하고 높은 점수 순으로 최대 4건을 남깁니다.<br>
+판단 점수는 문서 메타데이터의 `decision.rerank.score`에 담깁니다.<br>
+후보 8건이 모두 정상 평가되면 Jev 요청도 8건이며, 최대 4건씩 동시에 진행됩니다.<br>
+이 실습에서 사용하는 0.55는 초기 기준입니다.<br>
+기준을 높이면 불필요한 문서와 함께 질문에 필요한 문서도 빠질 수 있습니다.
+
+**⑤ 점수 없이 남은 문서 확인하기**<br>
+Spring AI 재정렬기는 평가에 실패한 문서를 점수 없이 남길 수 있습니다.<br>
+재정렬 결과에 점수 키가 없는 문서가 하나라도 있으면 샘플은 예외를 전달합니다.<br>
+정상적으로 평가를 마쳤지만 선정된 문서가 0건이면, 다음 단계에서 `NO_EVIDENCE` 안내를 반환할 수 있습니다.
+
+**⑥ 최초 후보와 최종 근거 함께 반환하기**<br>
+[검색한 정책 자료형(PolicyPassage)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/PolicyPassage.java)의 `fromDocument(...)`는 `getScore()`의 벡터 유사도와 메타데이터의 판단 점수를 따로 읽습니다.<br>
+[검색 후보와 근거 자료형(PolicyEvidence)](../../../../labs/10-10-policy-evidence/src/main/java/com/example/ailearning/l10evidence/lesson02_retrieval/PolicyEvidence.java)는 그 결과를 다음처럼 묶습니다.
 
 | 반환 필드 | 담는 값 | 다음 단계에서의 사용 |
 |---|---|---|
 | `searchQuestion` | 검색·판단에 사용한 질문 | 학습용 출력과 확인 |
 | `candidates` | 벡터 검색 후보, 아직 판단 점수 없음 | 최초 검색과 재정렬 결과 비교 |
 | `selectedPolicies` | 기준을 넘은 최종 근거, 판단 점수 있음 | **이 목록만 답변 모델에 전달** |
-
-이 두 목록을 반환하더라도 후보를 다시 검색하지 않습니다.<br>
-`findEvidence(question)` 한 번 안에서 후보 검색과 재정렬을 마쳤기 때문에 호출자는 중간 단계를 따로 조합하지 않습니다.
 
 ## 테스트. 검색 1위와 답변에 쓸 정책 비교하기
 
