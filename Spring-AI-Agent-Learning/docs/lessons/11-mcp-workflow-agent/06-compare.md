@@ -29,23 +29,24 @@ Hybrid에선 같은 콜백을 쓰되, MCP에 보내기 전에 Java가 검색 조
 
 ## 테스트: 세 방식의 호출 비교하기
 
-[로컬 모델 테스트(Lesson06McpComparisonLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 다음 세 메서드부터 봅니다.
+아래 세 테스트는 음료 검색과 배송비 포함 금액이라는 같은 상황에서 각 방식의 동작을 확인합니다.<br>
+로컬 사례마다 질문 문구와 고정 모델 응답이 다릅니다.<br>
+묶음 명령을 실행한 뒤, 아래 표의 호출 인자·모델 입력·고객 답변을 나란히 확인합니다.
 
 ```bash
 ./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
-  --tests '*Lesson06McpComparisonLocalModelTest.Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다' \
-  --tests '*Lesson06McpComparisonLocalModelTest.Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다' \
-  --tests '*Lesson06McpComparisonLocalModelTest.Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다'
+  --tests '*Lesson03McpWorkflowLocalModelTest.Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다' \
+  --tests '*Lesson04McpAgentLocalModelTest.Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다' \
+  --tests '*Lesson05McpHybridLocalModelTest.Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다'
 ```
 
 | 방식 | 테스트 메서드 | 검증문에서 볼 값 |
 |---|---|---|
-| Workflow | `Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다` | 두 번째 `toolCalls`의 `additionalProductIds`가 `["P004","P005"]`입니다. |
-| Agent | `Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다` | 마지막 모델 요청의 `messages`에 도구 결과 `25400`이 들어갑니다. |
-| Hybrid | `Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다` | 전송한 검색 인자의 `maxPrice`는 `15000`, 최종 `answer`의 금액은 `25400`입니다. |
+| Workflow | [로컬 테스트(Lesson03McpWorkflowLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03McpWorkflowLocalModelTest.java)의 `Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다` | 두 번째 `toolCalls`의 `additionalProductIds`가 `["P004","P005"]`입니다. |
+| Agent | [로컬 테스트(Lesson04McpAgentLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson04_agent/Lesson04McpAgentLocalModelTest.java)의 `Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다` | 마지막 모델 요청의 `messages`에 도구 결과 `25400`이 들어갑니다. |
+| Hybrid | [로컬 테스트(Lesson05McpHybridLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson05_hybrid/Lesson05McpHybridLocalModelTest.java)의 `Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다` | 전송한 검색 인자의 `maxPrice`는 `15000`, 최종 `answer`의 금액은 `25400`입니다. |
 
-로컬 테스트는 `McpTestServer`로 실제 `shopping-mcp`를 임의 포트에 띄웁니다.<br>
-모델의 조건 추출과 도구 선택은 고정 응답으로 준비합니다. 이 선택에 따라 앱과 MCP 서버가 어떻게 연결되는지 확인하는 테스트입니다.
+세 로컬 테스트는 [11-2의 MCP 테스트 서버 시작·연결·종료 과정](02-direct-call.md#mcp-테스트-서버는-언제-시작하고-종료할까)을 공유합니다.
 
 ### 테스트: 입력이 없거나 도구가 실패하는 경우
 
@@ -66,14 +67,20 @@ Hybrid에선 같은 콜백을 쓰되, MCP에 보내기 전에 Java가 검색 조
 
 ## 실제 OpenAI 테스트
 
-루트 `.env` 설정을 준비한 뒤 [Live 클래스(Lesson06McpComparisonOpenAiLiveTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonOpenAiLiveTest.java)를 실행합니다.
+루트 `.env` 설정을 준비한 뒤 아래 세 클래스를 실행합니다.<br>
+세 Live 테스트는 공통으로 정의한 질문을 실제 OpenAI에 보냅니다.
+
+[Workflow Live 테스트(Lesson03McpWorkflowOpenAiLiveTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03McpWorkflowOpenAiLiveTest.java) · [Agent Live 테스트(Lesson04McpAgentOpenAiLiveTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson04_agent/Lesson04McpAgentOpenAiLiveTest.java) · [Hybrid Live 테스트(Lesson05McpHybridOpenAiLiveTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson05_hybrid/Lesson05McpHybridOpenAiLiveTest.java)
 
 ```bash
-./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test --tests '*OpenAiLiveTest'
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
+  --tests '*Lesson03McpWorkflowOpenAiLiveTest' \
+  --tests '*Lesson04McpAgentOpenAiLiveTest' \
+  --tests '*Lesson05McpHybridOpenAiLiveTest'
 ```
 
 실제 모델 선택은 비결정적이므로 테스트가 실패하면 출력의 도구 인자와 결과부터 확인합니다.<br>
-Agent는 마지막 호출을 계산 도구로 가정하지 않고, `quoteCart` 호출 기록 중 기대 총액이 있는지 검사합니다.<br>
+Agent는 마지막 호출을 계산 도구로 가정하지 않고, `simulateCartPricing` 호출 기록 중 기대 총액이 있는지 검사합니다.<br>
 금액 assertions는 고정된 서버 상품·배송 정책 기준입니다.<br>
 전체 `test`에도 Live가 포함되므로 로컬 검증은 반드시 클래스 필터를 사용합니다.
 

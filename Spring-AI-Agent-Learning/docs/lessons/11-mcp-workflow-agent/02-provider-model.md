@@ -63,7 +63,19 @@ curl http://127.0.0.1:8106/api/mcp/basic -H 'Content-Type: text/plain; charset=U
 
 이 요청은 실제 채팅 모델과 MCP 서버를 사용합니다.<br>
 모델을 호출하지 않는 [11-2의 도구 목록·배송 정책 조회 API](02-direct-call.md)와 구분하세요.<br>
-[로컬 테스트(Lesson06McpComparisonLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson06_comparison/Lesson06McpComparisonLocalModelTest.java)의 `제공_Provider만으로_원격_도구_결과를_모델에_전달한다`는 도구 이름을 Provider에서 얻어 고정 모델이 선택하게 하고, 실제 MCP 결과가 다음 모델 입력에 들어갔는지 검사합니다.
+
+## 테스트. Provider가 실행한 도구 결과를 모델에 전달하기
+
+[Provider 로컬 테스트(Lesson02BasicMcpLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson02_modelcall/Lesson02BasicMcpLocalModelTest.java)의 `제공_Provider만으로_원격_도구_결과를_모델에_전달한다`를 실행합니다.<br>
+Provider에서 받은 도구 이름을 고정 응답 모델이 선택하면 실제 MCP 배송 정책이 다음 모델 요청에 담기는지 확인합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test --tests '*Lesson02BasicMcpLocalModelTest'
+```
+
+실제 OpenAI로 같은 연결을 확인할 때는 [Provider Live 테스트(Lesson02BasicMcpOpenAiLiveTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson02_modelcall/Lesson02BasicMcpOpenAiLiveTest.java)를 선택합니다.<br>
+[실제 모델 설정과 실행 명령](../../../labs/11-00-mcp-workflow-agent/README.md#실제-모델-테스트)에서 키 설정과 클래스 필터를 확인하세요.
+
 
 ## 직접 호출과 비교하기
 

@@ -33,20 +33,20 @@ class ShoppingDomainTest {
     }
     @Test void domainQuoteHasNoRecommendationBudgetAndDoesNotMutateCart() {
         assertThat(store.cart("standard").subtotal()).isEqualTo(42000);
-        assertThat(pricing.quoteCart("standard", List.of("P003")).subtotal()).isEqualTo(50900);
-        assertThat(pricing.quoteCart("standard", List.of("P003")).shippingFee()).isZero();
-        assertThat(pricing.quoteCart("standard", List.of("P009")).valid()).isTrue();
-        assertThat(pricing.quoteCart("standard", List.of("P008")).shippingFee()).isEqualTo(3000);
+        assertThat(pricing.simulateCartPricing("standard", List.of("P003")).subtotal()).isEqualTo(50900);
+        assertThat(pricing.simulateCartPricing("standard", List.of("P003")).shippingFee()).isZero();
+        assertThat(pricing.simulateCartPricing("standard", List.of("P009")).valid()).isTrue();
+        assertThat(pricing.simulateCartPricing("standard", List.of("P008")).shippingFee()).isEqualTo(3000);
         assertThat(store.cart("standard").subtotal()).isEqualTo(42000);
     }
     @Test void domainQuoteRejectsUnavailableUnsupportedAndUnknownProducts() {
-        assertThat(pricing.quoteCart("standard", List.of("P006")).valid()).isFalse();
-        assertThat(pricing.quoteCart("standard", List.of("P007")).valid()).isFalse();
-        assertThatThrownBy(() -> pricing.quoteCart("standard", List.of("invented"))).isInstanceOf(IllegalArgumentException.class);
+        assertThat(pricing.simulateCartPricing("standard", List.of("P006")).valid()).isFalse();
+        assertThat(pricing.simulateCartPricing("standard", List.of("P007")).valid()).isFalse();
+        assertThatThrownBy(() -> pricing.simulateCartPricing("standard", List.of("invented"))).isInstanceOf(IllegalArgumentException.class);
     }
     @Test void quoteHandlesEmptyAndAlreadyFree() {
-        assertThat(pricing.quoteCart("empty", List.of()).shippingFee()).isZero();
-        assertThat(pricing.quoteCart("already-free", List.of()).shippingFee()).isZero();
+        assertThat(pricing.simulateCartPricing("empty", List.of()).shippingFee()).isZero();
+        assertThat(pricing.simulateCartPricing("already-free", List.of()).shippingFee()).isZero();
     }
     @Test void rejectsInvalidFilters() {
         assertThatThrownBy(() -> catalog.searchProducts(query(-1L, null, null, null, null))).isInstanceOf(IllegalArgumentException.class);

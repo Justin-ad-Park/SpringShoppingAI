@@ -34,7 +34,7 @@ sequenceDiagram
     break 상품 ID가 없음
         J-->>C: NO_RESULTS 반환 후 종료
     end
-    J->>M: quoteCart(empty, 상품 ID 목록)
+    J->>M: simulateCartPricing(empty, 상품 ID 목록)
     M-->>J: 상품 합계·배송비·총액과 valid
     J->>J: 견적의 valid 확인
     break 유효하지 않은 견적
@@ -49,7 +49,7 @@ sequenceDiagram
 ## Java가 검색 결과를 다음 도구에 넘기는 코드
 
 `run()`에서 먼저 `executeTool("searchProducts", ...)`를 호출합니다.<br>
-그 결과에서 상품 ID를 모아 다음 `executeTool("quoteCart", ...)`의 `additionalProductIds`에 넣습니다.<br>
+그 결과에서 상품 ID를 모아 다음 `executeTool("simulateCartPricing", ...)`의 `additionalProductIds`에 넣습니다.<br>
 기본 데이터에서는 Java가 P004와 P005를 모두 넘깁니다.
 
 이 비교 실습은 `McpToolExecutor`라는 보조 객체로 원격 도구를 실행합니다.<br>
@@ -115,7 +115,7 @@ public class Lesson03McpWorkflowService {
         if (productIds.isEmpty()) {
             return new McpRunResult("NO_RESULTS", "조건에 맞는 상품이 없습니다.", toolExecutor.toolCalls());
         }
-        JsonNode cartQuote = toolExecutor.executeTool("quoteCart",
+        JsonNode cartQuote = toolExecutor.executeTool("simulateCartPricing",
                 Map.of("scenario", "empty", "additionalProductIds", productIds));
         if (!cartQuote.path("valid").asBoolean()) {
             throw new IllegalStateException("장바구니 금액을 계산할 수 없습니다.");
@@ -143,7 +143,13 @@ public class Lesson03McpWorkflowService {
 
 ## 테스트: 검색한 상품 ID가 모두 계산에 넘어가는지 확인
 
-[11-6의 대표 테스트 표](06-compare.md#테스트-세-방식의-호출-비교하기)에서 `Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다`를 실행합니다.<br>
+[Workflow 로컬 테스트(Lesson03McpWorkflowLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson03_workflow/Lesson03McpWorkflowLocalModelTest.java)의 `Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다`를 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
+  --tests '*Lesson03McpWorkflowLocalModelTest.Workflow는_검색된_두_상품의_ID를_모두_계산에_전달한다'
+```
+
 검증문에서 두 번째 호출의 `additionalProductIds`가 `["P004","P005"]`이고 계산 결과의 `total`이 `25400`인지 확인합니다.
 
 ## 직접 실행: 음료 검색과 묶음 배송 계산하기

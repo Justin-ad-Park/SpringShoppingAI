@@ -72,7 +72,7 @@ public class McpLesson {
             var result =
                     client.callTool(
                             new McpSchema.CallToolRequest(
-                                    "quoteCart",
+                                    "simulateCartPricing",
                                     Map.of(
                                             "scenario",
                                             fixture,

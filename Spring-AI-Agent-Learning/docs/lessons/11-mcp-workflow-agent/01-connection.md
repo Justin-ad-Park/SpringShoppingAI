@@ -85,6 +85,8 @@ spring:
 서버는 기존 [설정](../../../../shopping-mcp/src/main/resources/application.yml)과 [도구 등록(ToolsConfiguration)](../../../../shopping-mcp/src/main/java/com/example/shopping/mcp/ToolsConfiguration.java)을 그대로 사용합니다.<br>
 서버 구현을 이 모듈에 복사하지 않습니다.
 
+[11-2의 연결 테스트](02-direct-call.md#테스트-모델-없이-배송-정책-조회하기)에서 실제 MCP 서버의 도구 목록과 배송 정책을 자동으로 확인할 수 있습니다.
+
 ## 확인 질문
 
 모델이 `searchProducts`를 선택하면 모델이 직접 MCP 서버에 접속할까요?

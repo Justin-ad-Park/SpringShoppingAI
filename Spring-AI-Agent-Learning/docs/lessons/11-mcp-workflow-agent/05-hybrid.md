@@ -122,7 +122,13 @@ Agent와 같은 `requestAnswerWithTools()`를 재사용하지만 `McpToolExecuto
 
 ## 테스트: 모델 문장 대신 실제 총액을 사용하는지 확인
 
-[11-6의 대표 테스트 표](06-compare.md#테스트-세-방식의-호출-비교하기)에서 `Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다`를 실행합니다.<br>
+[Hybrid 로컬 테스트(Lesson05McpHybridLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson05_hybrid/Lesson05McpHybridLocalModelTest.java)의 `Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다`를 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
+  --tests '*Lesson05McpHybridLocalModelTest.Hybrid는_검색_조건을_고정하고_잘못된_답변_대신_실제_총액을_사용한다'
+```
+
 검증문에서 MCP에 보낸 검색 상한은 `15000`이고, 최종 상태는 `VERIFIED`이며 `answer`에는 `25400`이 들어가는지 확인합니다.
 
 ## 실험: 총예산을 낮추면 어떤 결과가 나올까?

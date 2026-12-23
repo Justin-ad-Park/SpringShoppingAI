@@ -14,7 +14,7 @@ public class PricingTools {
     public Policy getShippingPolicy() { return policy; }
 
     @Tool(description = "추가 상품을 각 1개씩 넣은 가상 장바구니의 합계와 배송비를 계산합니다. 실제 장바구니는 변경하지 않습니다. additionalProductIds는 빈 배열도 가능합니다. 추천 여부나 예산 상한은 판정하지 않습니다. Mock 견적은 같은 배송그룹만 지원하고 품절은 거부합니다.")
-    public CartQuote quoteCart(String scenario, List<String> additionalProductIds) {
+    public CartQuote simulateCartPricing(String scenario, List<String> additionalProductIds) {
         if (additionalProductIds == null || additionalProductIds.size() > 20)
             throw new IllegalArgumentException("추가 상품 목록은 최대 20개입니다.");
         Cart cart = store.cart(scenario);

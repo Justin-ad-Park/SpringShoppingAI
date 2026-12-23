@@ -41,7 +41,7 @@ public class Lesson03McpWorkflowService {
         if (productIds.isEmpty()) {
             return new McpRunResult("NO_RESULTS", "조건에 맞는 상품이 없습니다.", toolExecutor.toolCalls());
         }
-        JsonNode cartQuote = toolExecutor.executeTool("quoteCart",
+        JsonNode cartQuote = toolExecutor.executeTool("simulateCartPricing",
                 Map.of("scenario", "empty", "additionalProductIds", productIds));
         if (!cartQuote.path("valid").asBoolean()) {
             throw new IllegalStateException("장바구니 금액을 계산할 수 없습니다.");

@@ -14,7 +14,7 @@ public class McpShoppingAgentApplication {
 
     @Bean
     McpToolFilter counselToolFilter() {
-        Set<String> counselToolNames = Set.of("searchProducts", "quoteCart", "getReturnPolicy");
+        Set<String> counselToolNames = Set.of("searchProducts", "simulateCartPricing", "getReturnPolicy");
         return (connection, tool) -> counselToolNames.contains(tool.name());
     }
 }

@@ -22,7 +22,7 @@ sequenceDiagram
     S-->>T: 상품 목록
     T-->>L: 기록 후 검색 결과 반환
     L->>M: 체인을 통해 검색 결과 전달
-    M-->>L: quoteCart 실행 요청
+    M-->>L: simulateCartPricing 실행 요청
     L->>T: 도구 관리자에게 콜백 실행 위임
     T->>S: 연결된 MCP 콜백으로 계산 요청
     S-->>T: 금액 계산 결과
@@ -78,7 +78,7 @@ public class Lesson04McpAgentService {
             제공된 MCP 도구 중 필요한 도구와 인자를 선택하세요.
             상품 가격 상한에 맞는 MALL 배송그룹의 재고 있는 상품을 검색하세요.
             모두 구매한다면 검색된 상품 전체를 각 1개씩 계산하세요.
-            quoteCart의 scenario는 empty로 지정합니다. 실제 장바구니는 변경하지 않습니다.
+            simulateCartPricing의 scenario는 empty로 지정합니다. 실제 장바구니는 변경하지 않습니다.
             상품 가격, 배송비, 총액은 도구 결과로 확인하고 총예산이 있으면 비교하세요.
             도구가 필요 없는 인사에는 도구 없이 답하세요.
             """;
@@ -127,9 +127,18 @@ public class Lesson04McpAgentService {
 
 ## 테스트: MCP 계산 결과가 다음 모델 요청으로 전달되는지 확인
 
-[11-6의 대표 테스트 표](06-compare.md#테스트-세-방식의-호출-비교하기)에서 `Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다`를 실행합니다.<br>
+[Agent 로컬 테스트(Lesson04McpAgentLocalModelTest)](../../../labs/11-00-mcp-workflow-agent/src/test/java/com/example/ailearning/l11mcp/lesson04_agent/Lesson04McpAgentLocalModelTest.java)의 `Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다`를 실행합니다.
+
+```bash
+./gradlew :Spring-AI-Agent-Learning:labs:11-00-mcp-workflow-agent:test \
+  --tests '*Lesson04McpAgentLocalModelTest.Agent가_선택한_원격_도구의_결과가_다음_모델_입력에_포함된다'
+```
+
 검증문에서 실제 MCP 계산 결과가 `25400`이고, 마지막 모델 요청의 `messages`에도 그 값이 도구 결과로 들어가는지 확인합니다.<br>
-이 테스트의 모델은 마지막에 “총액은 1원”이라는 문장을 반환하도록 준비되어 있습니다. 서비스는 `ANSWERED`로 응답하고 모델의 최종 문장을 그대로 사용합니다.
+이 테스트의 모델은 마지막에 “총액은 1원”이라는 문장을 반환하도록 준비되어 있습니다.<br>
+서비스는 `ANSWERED`로 응답하고 모델의 최종 문장을 그대로 사용합니다.
+
+같은 클래스의 `인사는_도구를_생략하고_반복_호출은_상한에서_중단한다`에서는 인사에 도구를 호출하지 않고 반복 검색을 상한에서 중단하는지도 확인합니다.
 
 ## 직접 실행: 모델이 고른 도구 확인하기
 

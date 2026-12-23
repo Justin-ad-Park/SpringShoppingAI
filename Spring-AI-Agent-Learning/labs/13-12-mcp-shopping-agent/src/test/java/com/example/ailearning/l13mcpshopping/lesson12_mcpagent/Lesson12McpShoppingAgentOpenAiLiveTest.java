@@ -86,7 +86,7 @@ class Lesson12McpShoppingAgentOpenAiLiveTest {
 
     private void verifyShoppingAndReturnAnswer(String answer) {
         System.out.println("실행한 MCP 도구: " + toolCallLog.toolNames);
-        assertThat(toolCallLog.toolNames).contains("searchProducts", "quoteCart", "getReturnPolicy");
+        assertThat(toolCallLog.toolNames).contains("searchProducts", "simulateCartPricing", "getReturnPolicy");
         assertThat(answer).containsAnyOf("허브티", "드립 커피");
         assertThat(answer).containsPattern("(?:12[,]?900|15[,]?500)\\s*원");
         assertReturnPolicyAnswer(answer);

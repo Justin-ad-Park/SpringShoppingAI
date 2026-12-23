@@ -68,7 +68,7 @@ class Lesson12McpShoppingAgentLocalModelTest {
                 .valueStream()
                 .map(tool -> tool.path("function").path("name").asString())
                 .toList();
-        assertThat(offeredTools).containsExactlyInAnyOrder("searchProducts", "quoteCart", "getReturnPolicy");
+        assertThat(offeredTools).containsExactlyInAnyOrder("searchProducts", "simulateCartPricing", "getReturnPolicy");
         assertShoppingAndReturnResults(answer);
     }
 
@@ -137,7 +137,7 @@ class Lesson12McpShoppingAgentLocalModelTest {
                         createAssistantToolCallMessage("products-1", "searchProducts", """
                                 {"query":{"category":"음료","maxPrice":30000,"shippingGroups":["MALL"]}}
                                 """),
-                        createAssistantToolCallMessage("quote-1", "quoteCart", """
+                        createAssistantToolCallMessage("quote-1", "simulateCartPricing", """
                                 {"scenario":"empty","additionalProductIds":["P004"]}
                                 """),
                         createAssistantToolCallMessage("return-1", "getReturnPolicy", """

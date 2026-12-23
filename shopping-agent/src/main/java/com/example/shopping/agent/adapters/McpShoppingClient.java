@@ -13,7 +13,7 @@ public class McpShoppingClient implements Catalog, CartPricing, Benefits {
     public List<Product> search(ProductQuery query) { return session.call("searchProducts", Map.of("query", query), new TypeReference<>() {}); }
     public Cart cart() { return session.call("getCart", Map.of("scenario", scenario), new TypeReference<>() {}); }
     public Policy policy() { return session.call("getShippingPolicy", Map.of(), new TypeReference<>() {}); }
-    public Quote quote(List<String> ids) { return session.call("quoteCart", Map.of("scenario", scenario, "additionalProductIds", ids), new TypeReference<>() {}); }
+    public Quote quote(List<String> ids) { return session.call("simulateCartPricing", Map.of("scenario", scenario, "additionalProductIds", ids), new TypeReference<>() {}); }
     public Map<String,Object> coupons() { return session.call("getCoupons", Map.of(), new TypeReference<>() {}); }
     public Map<String,Object> points() { return session.call("getPoints", Map.of(), new TypeReference<>() {}); }
 }

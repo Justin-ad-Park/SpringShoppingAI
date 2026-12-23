@@ -37,13 +37,13 @@ P010 비스킷은 no-match 장바구니 전용입니다.
 | searchProducts | query 객체 | 범용 상품 검색 |
 | getCart | scenario | 고정 고객 장바구니 조회 |
 | getShippingPolicy | 없음 | 실제 배송 정책 조회 |
-| quoteCart | scenario, additionalProductIds | 추가 상품의 가상 장바구니 금액/배송비 |
+| simulateCartPricing | scenario, additionalProductIds | 추가 상품의 가상 장바구니 금액/배송비 |
 | getCoupons | 없음 | 웰컴 쿠폰 2,000원 / 최소 구매 30,000원 |
 | getPoints | 없음 | 적립금 3,500원 |
 
 기존 calculateShippingGap/quoteAdditionalProduct 도구는 제거했습니다.
-차액과 추천 상한은 Agent 업무에서 계산하고, 배송비는 quoteCart가 계산합니다.
-quoteCart는 추가 상품 목록을 각 1개씩 합산합니다. 실제 장바구니는 변경하지 않습니다.
+차액과 추천 상한은 Agent 업무에서 계산하고, 배송비는 simulateCartPricing가 계산합니다.
+simulateCartPricing는 추가 상품 목록을 각 1개씩 합산합니다. 실제 장바구니는 변경하지 않습니다.
 Mock 견적은 동일 배송그룹만 지원하며 다른 그룹/품절이면 valid=false입니다.
 견적 자체에는 추천 예산이나 이미 장바구니에 있는 상품 제외 정책이 없습니다.
 

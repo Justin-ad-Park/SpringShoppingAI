@@ -41,11 +41,11 @@ public final class McpToolExecutor {
     public ToolCallback[] createToolCallbacks() {
         return new ToolCallback[] {
                 createRecordedToolCallback("searchProducts"),
-                createRecordedToolCallback("quoteCart") };
+                createRecordedToolCallback("simulateCartPricing") };
     }
 
     private ToolCallback createRecordedToolCallback(String toolName) {
-        if (!List.of("searchProducts", "quoteCart").contains(toolName)) {
+        if (!List.of("searchProducts", "simulateCartPricing").contains(toolName)) {
             throw new IllegalArgumentException("이 요청에서 허용하지 않은 도구입니다.");
         }
         ToolCallback remoteToolCallback = shoppingMcpGateway.getToolCallback(toolName);

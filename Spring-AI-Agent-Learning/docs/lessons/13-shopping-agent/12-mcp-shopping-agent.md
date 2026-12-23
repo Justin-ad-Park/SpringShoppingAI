@@ -15,11 +15,11 @@
 | 고객 요청을 처리하는 데 필요한 일 | `shopping-mcp`의 도구 | 반환값 |
 |---|---|---|
 | 조건에 맞는 상품 찾기 | `searchProducts` | 상품 ID, 상품명, 상품가 |
-| 상품 한 개의 배송비 포함 총액 확인 | `quoteCart` | 상품가 합계, 배송비, 총액 |
+| 상품 한 개의 배송비 포함 총액 확인 | `simulateCartPricing` | 상품가 합계, 배송비, 총액 |
 | 개봉 상태에 맞는 반품 기준 확인 | `getReturnPolicy` | 정책 문장과 출처 ID |
 
 상품과 배송비 계산에는 기존 서버의 상품 데이터와 배송 기준을 사용합니다.<br>
-`quoteCart`에 `scenario: "empty"`와 상품 ID 하나를 주면 빈 가상 장바구니에 그 상품만 추가했을 때의 총액을 계산합니다.<br>
+`simulateCartPricing`에 `scenario: "empty"`와 상품 ID 하나를 주면 빈 가상 장바구니에 그 상품만 추가했을 때의 총액을 계산합니다.<br>
 반품 정책은 이 실습에서 서버의 `shopping.mcp.return-policy.enabled=true`로 열어 주는 조회 도구입니다. [반품 정책 도구 소스(ReturnPolicyTools)](../../../../shopping-mcp/src/main/java/com/example/shopping/mcp/ReturnPolicyTools.java)
 
 ## 모델이 도구를 선택한 뒤 생기는 일
